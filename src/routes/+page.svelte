@@ -45,7 +45,7 @@
 			{#if data.consoleLive}
 				<a class="button primary" href={SIGN_IN_URL}>Get started</a>
 			{:else}
-				<a class="button primary" href="#install">Install skf</a>
+				<a class="button primary" href="/skills">Browse skills</a>
 			{/if}
 			<a class="scroll-link" href="#action">See it in action ↓</a>
 		</div>
