@@ -170,6 +170,15 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			<h3>Instructions per project</h3>
 			<p>An instruction variant renders the shared rules plus project specifics into that repo's <code>AGENTS.md</code> or <code>CLAUDE.md</code>.</p>
 		</li>
+		<li class="panel">
+			<h3>Share a skill and improve it in the open</h3>
+			<p>
+				Open a pull request to the public <a href="https://github.com/more-than-code/skill-forge">skill-forge</a>
+				repository; once it is merged, anyone can install your skill. To adapt someone else's skill, fork
+				the repository or copy the skill into your own registry and change it there.
+			</p>
+			<p class="small"><strong>Coming:</strong> evaluations on each skill pull request, and feedback from real use.</p>
+		</li>
 	</ul>
 </section>
 
@@ -346,7 +355,7 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 		padding: 0;
 		margin: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
 		gap: var(--space-4);
 	}
 
