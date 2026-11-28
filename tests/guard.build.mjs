@@ -24,7 +24,7 @@ const ALLOWED_URL = [
 	/^https:\/\/console\.skillforgecloud\.com\//,
 	/^https:\/\/github\.com\/more-than-code\/skill-forge(\.git)?(\/|$)/,
 	// Sources for the home page comparison.
-	/^https:\/\/code\.claude\.com\/docs\/en\/discover-plugins$/,
+	/^https:\/\/code\.claude\.com\/docs\/en\/(discover-plugins|plugins-reference)$/,
 	/^https:\/\/github\.com\/vercel-labs\/skills$/,
 	/^https:\/\/github\.com\/numman-ali\/openskills$/,
 	/^https:\/\/skillry\.dev\/(learn\/agents\/claude-code|pricing)$/,

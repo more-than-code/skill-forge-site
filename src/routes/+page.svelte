@@ -205,7 +205,7 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 		<h2 id="compare">Other ways to share agent skills</h2>
 		<p>
 			If your team only uses Claude Code, its built-in skill folders and plugin marketplaces may be all you
-			need. Skill Forge is for teams that run more than one agent tool and want one reviewed registry
+			need. Skill Forge is for teams that run more than one agent tool and want one registry
 			for their skills, agent instructions and subagents. It installs into the folders each tool already
 			reads, such as <code>.claude/skills</code>, so it works alongside the built-ins. Skillry is a
 			different kind of tool: a catalog of ready-made skills to install, rather than a way to share your
@@ -228,7 +228,7 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			<tr>
 				<th scope="row">Which agents?</th>
 				<td data-label="Skill Forge">Claude Code, Codex, Copilot CLI and Grok.</td>
-				<td data-label="Claude Code plugins">Claude Code.</td>
+				<td data-label="Claude Code plugins">Claude Code; the same plugin format also installs on claude.ai and in Cowork, and the Agent SDK can load plugins.</td>
 				<td data-label="skills CLI (skills.sh)">Claude Code, Codex, Cursor, OpenCode and many more.</td>
 				<td data-label="OpenSkills">Claude Code, Cursor, Windsurf, Aider, Codex and any agent that reads <code>AGENTS.md</code>.</td>
 				<td data-label="Skillry">Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode and more.</td>
@@ -238,7 +238,7 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 				<td data-label="Skill Forge">A version range in the manifest, an exact sha256 hash in the lock.</td>
 				<td data-label="Claude Code plugins">A marketplace can be pinned to a branch or tag; each plugin carries a version.</td>
 				<td data-label="skills CLI (skills.sh)">A lockfile records a hash per skill, and the commit for skills from git.</td>
-				<td data-label="OpenSkills">Skills are copied into the repo; commit them to keep a version.</td>
+				<td data-label="OpenSkills">Skills install into the project, where they can be versioned with it.</td>
 				<td data-label="Skillry">Its CLI installs a chosen skill version.</td>
 			</tr>
 			<tr>
@@ -252,7 +252,7 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			<tr>
 				<th scope="row">Can I check the whole registry before a release?</th>
 				<td data-label="Skill Forge">Yes: <code>skf validate</code> fails on a stale lock or bad metadata.</td>
-				<td data-label="Claude Code plugins">None described in its docs.</td>
+				<td data-label="Claude Code plugins">Per plugin: <code>claude plugin validate</code> checks its manifest and paths.</td>
 				<td data-label="skills CLI (skills.sh)">None described in its docs.</td>
 				<td data-label="OpenSkills">None described in its docs.</td>
 				<td data-label="Skillry">None described in its docs.</td>
@@ -269,7 +269,8 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 	</table>
 	<p class="note">
 		From each tool's own documentation, checked 28 November 2026:
-		<a href="https://code.claude.com/docs/en/discover-plugins">Claude Code plugins</a>,
+		<a href="https://code.claude.com/docs/en/discover-plugins">Claude Code plugins</a>
+		(<a href="https://code.claude.com/docs/en/plugins-reference">reference</a>),
 		<a href="https://github.com/vercel-labs/skills">skills CLI</a>,
 		<a href="https://github.com/numman-ali/openskills">OpenSkills</a> and
 		<a href="https://skillry.dev/learn/agents/claude-code">Skillry</a>
