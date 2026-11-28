@@ -296,6 +296,48 @@ table.compare {
 	width: 36%;
 }
 
+.compare.wide {
+	font-size: var(--fs-sm);
+}
+
+.compare.wide tbody th {
+	width: 18%;
+}
+
+.note {
+	margin-top: var(--space-3);
+	color: var(--ink-2);
+	font-size: var(--fs-sm);
+}
+
+@media (max-width: 900px) {
+	.compare.wide thead {
+		display: none;
+	}
+
+	.compare.wide tr,
+	.compare.wide th,
+	.compare.wide td {
+		display: block;
+		width: auto;
+	}
+
+	.compare.wide tbody th {
+		width: auto;
+	}
+
+	.compare.wide td {
+		border-top: 0;
+		padding-top: 0;
+	}
+
+	.compare.wide td::before {
+		content: attr(data-label) ': ';
+		color: var(--ink-2);
+		font-weight: var(--fw-bold);
+	}
+}
+
 @media (max-width: 640px) {
 	.compare thead {
 		display: none;

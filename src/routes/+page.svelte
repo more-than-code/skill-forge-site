@@ -193,60 +193,70 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 <section aria-labelledby="compare">
 	<header class="section-head">
 		<p class="eyebrow">Compared with</p>
-		<h2 id="compare">Copying skill files by hand</h2>
+		<h2 id="compare">Other ways to share agent skills</h2>
+		<p>
+			If your team only uses Claude Code, its built-in skill folders and plugin marketplaces may be all you
+			need. Skill Forge is for teams that run more than one agent tool and want one reviewed registry
+			for their skills, agent instructions and subagents. It installs into the folders each tool already
+			reads, such as <code>.claude/skills</code>, so it works alongside the built-ins.
+		</p>
 	</header>
-	<table class="compare">
+	<table class="compare wide">
 		<thead>
-			<tr><th scope="col">Question</th><th scope="col">Skill Forge</th><th scope="col">Copying by hand</th></tr>
+			<tr><th scope="col">Question</th><th scope="col">Skill Forge</th><th scope="col">Claude Code plugins</th><th scope="col">skills CLI (skills.sh)</th><th scope="col">OpenSkills</th></tr>
 		</thead>
 		<tbody>
 			<tr>
-				<th scope="row">Does every repo get the same version?</th>
-				<td data-label="Skill Forge">Yes: a version range in the manifest, an exact hash in the lock.</td>
-				<td data-label="Copying by hand">Only if someone copies it everywhere.</td>
+				<th scope="row">What does it manage?</th>
+				<td data-label="Skill Forge">Skills, agent instructions and subagents.</td>
+				<td data-label="Claude Code plugins">Skills, subagents, hooks and MCP servers, bundled as plugins.</td>
+				<td data-label="skills CLI (skills.sh)">Skills.</td>
+				<td data-label="OpenSkills">Skills, listed for agents in <code>AGENTS.md</code>.</td>
 			</tr>
 			<tr>
-				<th scope="row">Will I notice a stale or edited copy?</th>
-				<td data-label="Skill Forge">Yes: <code>skf sync --check</code> fails.</td>
-				<td data-label="Copying by hand">Not unless someone diffs it.</td>
+				<th scope="row">Which agents?</th>
+				<td data-label="Skill Forge">Claude Code, Codex, Copilot CLI and Grok.</td>
+				<td data-label="Claude Code plugins">Claude Code.</td>
+				<td data-label="skills CLI (skills.sh)">Claude Code, Codex, Cursor, OpenCode and many more.</td>
+				<td data-label="OpenSkills">Claude Code, Cursor, Windsurf, Aider, Codex and any agent that reads <code>AGENTS.md</code>.</td>
 			</tr>
 			<tr>
-				<th scope="row">Is a change reviewed before agents load it?</th>
-				<td data-label="Skill Forge">Yes, if the registry requires pull requests.</td>
-				<td data-label="Copying by hand">Depends on each repo.</td>
+				<th scope="row">How is a version pinned?</th>
+				<td data-label="Skill Forge">A version range in the manifest, an exact sha256 hash in the lock.</td>
+				<td data-label="Claude Code plugins">A marketplace can be pinned to a branch or tag; each plugin carries a version.</td>
+				<td data-label="skills CLI (skills.sh)">A lockfile records a hash per skill, and the commit for skills from git.</td>
+				<td data-label="OpenSkills">Skills are copied into the repo; commit them to keep a version.</td>
+			</tr>
+			<tr>
+				<th scope="row">How do I spot a stale copy?</th>
+				<td data-label="Skill Forge"><code>skf sync --check</code> fails, so CI can catch it.</td>
+				<td data-label="Claude Code plugins"><code>claude plugin update</code>; official marketplaces update on their own.</td>
+				<td data-label="skills CLI (skills.sh)"><code>npx skills check</code> lists available updates.</td>
+				<td data-label="OpenSkills"><code>openskills update</code> refreshes installed skills.</td>
+			</tr>
+			<tr>
+				<th scope="row">Can I check the whole registry before a release?</th>
+				<td data-label="Skill Forge">Yes: <code>skf validate</code> fails on a stale lock or bad metadata.</td>
+				<td data-label="Claude Code plugins">None described in its docs.</td>
+				<td data-label="skills CLI (skills.sh)">None described in its docs.</td>
+				<td data-label="OpenSkills">None described in its docs.</td>
+			</tr>
+			<tr>
+				<th scope="row">License</th>
+				<td data-label="Skill Forge">MIT.</td>
+				<td data-label="Claude Code plugins">Part of Claude Code.</td>
+				<td data-label="skills CLI (skills.sh)">MIT.</td>
+				<td data-label="OpenSkills">Apache 2.0.</td>
 			</tr>
 		</tbody>
 	</table>
-	<details class="more">
-		<summary>Full comparison</summary>
-		<table class="compare">
-			<thead>
-				<tr><th scope="col">Question</th><th scope="col">Skill Forge</th><th scope="col">Copying by hand</th></tr>
-			</thead>
-			<tbody>
-				<tr>
-					<th scope="row">Does it cover instructions and subagents, not only skills?</th>
-					<td data-label="Skill Forge">Yes, for Claude Code, Codex, Copilot CLI and Grok.</td>
-					<td data-label="Copying by hand">Each file, for each tool, by hand.</td>
-				</tr>
-				<tr>
-					<th scope="row">Does it work in cloud agent sessions?</th>
-					<td data-label="Skill Forge">Yes: the skf-cloud setup script installs declared skills when a Claude cloud session starts.</td>
-					<td data-label="Copying by hand">Only copies committed to the repo.</td>
-				</tr>
-				<tr>
-					<th scope="row">Can I check a registry before release?</th>
-					<td data-label="Skill Forge">Yes: <code>skf validate</code> fails on a stale lock or bad metadata.</td>
-					<td data-label="Copying by hand">No shared check.</td>
-				</tr>
-				<tr>
-					<th scope="row">What does it cost?</th>
-					<td data-label="Skill Forge">Free: the registry and CLI are open source (MIT).</td>
-					<td data-label="Copying by hand">Free, plus the time to keep copies in step.</td>
-				</tr>
-			</tbody>
-		</table>
-	</details>
+	<p class="note">
+		From each tool's own documentation, checked 28 November 2026:
+		<a href="https://code.claude.com/docs/en/discover-plugins">Claude Code plugins</a>,
+		<a href="https://github.com/vercel-labs/skills">skills CLI</a> and
+		<a href="https://github.com/numman-ali/openskills">OpenSkills</a>.
+		<a href="https://github.com/more-than-code/skill-forge/issues">Tell us</a> if something here is out of date.
+	</p>
 </section>
 
 {#if data.consoleLive}
@@ -431,19 +441,6 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 
 	.small {
 		font-size: var(--fs-sm);
-	}
-
-	.more {
-		margin-top: var(--space-3);
-	}
-
-	.more summary {
-		cursor: pointer;
-		min-height: 44px;
-		display: flex;
-		align-items: center;
-		font-weight: var(--fw-bold);
-		color: var(--accent-ink);
 	}
 
 	.band {

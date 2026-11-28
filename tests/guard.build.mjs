@@ -23,6 +23,10 @@ const ALLOWED_URL = [
 	/^https:\/\/skillforgecloud\.com(\/|$)/,
 	/^https:\/\/console\.skillforgecloud\.com\//,
 	/^https:\/\/github\.com\/more-than-code\/skill-forge(\.git)?(\/|$)/,
+	// Sources for the home page comparison.
+	/^https:\/\/code\.claude\.com\/docs\/en\/discover-plugins$/,
+	/^https:\/\/github\.com\/vercel-labs\/skills$/,
+	/^https:\/\/github\.com\/numman-ali\/openskills$/,
 	/^http:\/\/www\.w3\.org\/2000\/svg$/,
 	/^http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9$/
 ];
