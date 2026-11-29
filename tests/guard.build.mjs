@@ -48,6 +48,13 @@ test('the only JavaScript is search.js, loaded only by /search; no SvelteKit cli
 	}
 	assert.doesNotMatch(read('search.js'), /innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function|document\.write/, 'search.js builds results with textContent only');
 	assert.match(read('_headers'), /script-src 'self'; connect-src 'self';/);
+	assert.doesNotMatch(read('_headers'), /unsafe-/);
+});
+
+test('the home page marks Evaluate as Coming, in the ring and on its card', () => {
+	const home = read('index.html');
+	assert.match(home, />Coming<\/text>[\s\S]{0,300}>Evaluate<\/text>/, 'ring');
+	assert.match(home, /class="status coming[^"]*"[^>]*>Coming<\/span>[\s\S]{0,200}<h3[^>]*>Evaluate<\/h3>/, 'card');
 });
 
 test('the search index lists every skill', () => {

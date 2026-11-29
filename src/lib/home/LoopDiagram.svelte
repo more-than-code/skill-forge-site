@@ -90,6 +90,21 @@
 		font-size: 16px;
 	}
 
+	/* On phones the ring is drawn at about two thirds scale: larger SVG text keeps labels readable. */
+	@media (max-width: 480px) {
+		.loop :global(.d-small) {
+			font-size: 12px;
+		}
+
+		.num {
+			font-size: 12px;
+		}
+
+		.name {
+			font-size: 18px;
+		}
+	}
+
 	.hub {
 		fill: var(--surface);
 		stroke: var(--line);

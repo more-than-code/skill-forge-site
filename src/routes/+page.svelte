@@ -34,15 +34,15 @@
 		},
 		{
 			name: 'Use',
-			hint: 'every harness',
+			hint: 'pinned',
 			live: true,
-			text: 'Pin them in every repo and agent tool you run. skf sync vendors exact, hash-locked copies, and Claude cloud sessions install the same ones at start-up.'
+			text: 'Pin them in each repo, for Claude Code, Codex, Copilot CLI and Grok. skf sync vendors exact, hash-locked copies, and Claude cloud sessions install the same ones at start-up.'
 		},
 		{
 			name: 'Evaluate',
 			hint: 'measured',
 			live: false,
-			text: 'Skill Forge Cloud runs each new version against no skill and against the previous version, and gathers signals from real use.'
+			text: 'Skill Forge Cloud will run each new version against no skill and against the previous version, and gather signals from real use.'
 		},
 		{
 			name: 'Evolve',
@@ -52,9 +52,9 @@
 		},
 		{
 			name: 'Share',
-			hint: 'publish or fork',
+			hint: 'PR or fork',
 			live: true,
-			text: 'Publish what works to the public registry. Others install it as it is, or fork it for their own workflow, and the loop starts again for them.'
+			text: 'Propose what works to the public registry through a pull request. Once merged, others install it as it is, or fork it for their own workflow, and the loop starts again for them.'
 		}
 	];
 	const installCommand = `npm install -g git+${REPO_URL}.git`;
@@ -62,7 +62,7 @@
 
 <Head
 	title="Skill Forge: engineering skills for AI coding agents"
-	description="Bring your own skills. Skill Forge is a registry for agent engineering: use your skills in every agent tool and repo, versioned and locked, then evolve and share them."
+	description="Bring your own skills. Skill Forge is a registry for agent engineering: use your skills in Claude Code, Codex, Copilot CLI and Grok, versioned and locked, then evolve and share them."
 	path="/"
 />
 
@@ -73,7 +73,7 @@
 		<p class="lead">
 			Skill Forge is a registry for agent engineering: the skills, instructions and subagents that shape how
 			your coding agents review, test, ship and move work to the cloud. Bring the ones you already rely on,
-			run them in every agent tool and repo, and evolve them version by version.
+			run them in Claude Code, Codex, Copilot CLI and Grok, and evolve them version by version.
 		</p>
 		<div class="actions">
 			{#if data.consoleLive}
@@ -92,8 +92,8 @@
 		<p class="eyebrow">The forge loop</p>
 		<h2 id="loop">Bring, use, evaluate, evolve, share</h2>
 		<p>
-			Marketplaces hand you someone else's finished skills. Skill Forge helps you grow your own from
-			practice, check that they work, and share the ones that do.
+			Skill Forge is for growing your own skills from practice: write them, run the same pinned version in
+			every repo, revise them and share them. Checking that each version works is coming next.
 		</p>
 	</header>
 	<ol class="stages" role="list">
@@ -113,14 +113,14 @@
 <section aria-labelledby="proof">
 	<header class="section-head">
 		<p class="eyebrow">Built this way</p>
-		<h2 id="proof">Every skill here started as a real workflow</h2>
+		<h2 id="proof">Skills that started as real workflows</h2>
 	</header>
 	<div class="proof panel">
 		<p>
-			The {catalog.counts.skills} public skills were not written as templates. Each one began as a workflow
-			its maintainer runs on real projects (reviewing changes, keeping secrets out of commits, releasing,
-			moving work from a laptop to cloud agent sessions) and was revised every time it met real work. The
-			registry's git history is the record of that loop.
+			The {catalog.counts.skills} public skills were not written as templates. Most began as workflows their
+			maintainer runs on real projects (reviewing changes, keeping secrets out of commits, releasing,
+			moving work from a laptop to cloud agent sessions) and were revised as they met real work. The
+			registry's git history shows each change.
 		</p>
 		<p class="proof-actions">
 			<a href="{REPO_URL}/commits/main/inventory/skills">See how the skills changed</a>
@@ -282,11 +282,12 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 <section aria-labelledby="compare">
 	<header class="section-head">
 		<p class="eyebrow">Where it fits</p>
-		<h2 id="compare">A different job from skill marketplaces</h2>
+		<h2 id="compare">How it compares with other skill tools</h2>
 		<p>
-			The tools below distribute skills: you find a finished skill and install it. Skill Forge is for the
-			skills you grow yourself, in a registry you own, across every agent tool you run, together with your
-			agent instructions and subagents. They work side by side: Skill Forge installs into the folders each
+			The tools below also install skills, and several can pin them or install from your own git repository.
+			What Skill Forge adds is one registry for skills, agent instructions and subagents together, a lockfile
+			of hashes in every repo, and <code>skf sync --check</code> to catch a stale copy in CI, for Claude Code,
+			Codex, Copilot CLI and Grok. They work side by side: Skill Forge installs into the folders each
 			tool already reads, such as <code>.claude/skills</code>. If your team only uses Claude Code and
 			installs others' skills, its plugin marketplaces may be all you need. Skillry is further away still: a
 			catalog of ready-made skills for creative output such as images, video and slides.
