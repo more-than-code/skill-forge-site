@@ -221,16 +221,18 @@ test('skillDates: renames are not updates, unrelated commits change nothing, dat
 		writeFileSync(join(repo, 'unrelated.txt'), 'u\n');
 		run('2026-06-01T00:00:00Z', 'add', '.');
 		commit('2026-06-01T00:00:00Z', 'unrelated');
-		assert.deepEqual(skillDates(repo, 'inventory/skills/x', ['SKILL.md']), {
-			added: '2026-01-01T00:00:00Z'.replace('Z', '+00:00'),
-			updated: '2026-03-01T00:00:00Z'.replace('Z', '+00:00')
+		// Git prints a UTC committer date as +00:00 or Z depending on its version: compare instants.
+		const at = (/** @type {{ added: string, updated: string }} */ d) => ({ added: Date.parse(d.added), updated: Date.parse(d.updated) });
+		assert.deepEqual(at(skillDates(repo, 'inventory/skills/x', ['SKILL.md'])), {
+			added: Date.parse('2026-01-01T00:00:00Z'),
+			updated: Date.parse('2026-03-01T00:00:00Z')
 		});
 
 		// A later commit whose committer date is older than the edit (as after a rebase): max still wins.
 		writeFileSync(join(repo, 'inventory', 'skills', 'x', 'SKILL.md'), 'one\n'.repeat(20) + 'three\n');
 		run('2026-02-01T00:00:00Z', 'add', '.');
 		commit('2026-02-01T00:00:00Z', 'back-dated edit');
-		assert.equal(skillDates(repo, 'inventory/skills/x', ['SKILL.md']).updated, '2026-03-01T00:00:00+00:00');
+		assert.equal(Date.parse(skillDates(repo, 'inventory/skills/x', ['SKILL.md']).updated), Date.parse('2026-03-01T00:00:00Z'));
 
 		// A skill only ever moved, never changed: updated equals added.
 		mkdirSync(join(repo, 'old', 'y'), { recursive: true });
@@ -240,7 +242,7 @@ test('skillDates: renames are not updates, unrelated commits change nothing, dat
 		run('2026-08-01T00:00:00Z', 'mv', 'old/y', 'inventory/skills/y');
 		commit('2026-08-01T00:00:00Z', 'move y');
 		const y = skillDates(repo, 'inventory/skills/y', ['SKILL.md']);
-		assert.equal(y.added, '2026-07-01T00:00:00+00:00');
+		assert.equal(Date.parse(y.added), Date.parse('2026-07-01T00:00:00Z'));
 		assert.equal(y.updated, y.added);
 
 		assert.throws(() => skillDates(repo, 'inventory/skills/x', ['missing.md']), /no commit adds inventory\/skills\/x\/SKILL.md/);
