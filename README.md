@@ -66,11 +66,19 @@ dropped from the snapshot (`englishOnly` in `scripts/catalog-lib.mjs`), and the 
 other CJK text is left; showcase text must be English. The guard fails the build if a CJK character
 reaches any built page or text file.
 
-Each skill also gets an `added` date (the first commit of its `SKILL.md`, followed across renames)
-and an `updated` date (the last commit that touched its folder), shown on its page and in the
-catalog's "Recently added or updated" list. The script needs full history, so it refuses a shallow
-clone (`git fetch --unshallow` first). The footer's "Site updated" date is the committer date of the
-Site commit being built (`src/lib/build.server.js`), and is left out when the build has no git.
+Each skill also gets two dates, shown on its page and in the catalog's "Recently added or updated"
+list (`skillDates` in `scripts/catalog-lib.mjs`). Every file is followed across renames:
+- `added`: the earliest commit that created its `SKILL.md`;
+- `updated`: the latest commit that changed the content of any of its files. A pure rename (git's
+  R100, such as the June 2026 inventory reorganisation) is not a change; with no change since it
+  was added, `updated` equals `added` and the page shows only "Added".
+
+Both are the minimum and maximum over committer dates, since those need not grow along history. The
+script needs full history, so it refuses a shallow clone (`git fetch --unshallow` first). The
+footer's "Site last changed" date is the committer date of this repository's HEAD, so any commit
+moves it (pages, docs or tests); `src/lib/build.server.js` leaves it out, with a warning, when the
+build is not in a git checkout of this repository. Every date on the Site is shown as a calendar day
+in UTC.
 
 The script refuses a dirty checkout and rejects names, versions or tags outside the registry's
 patterns. Skill and file links point at the snapshot's commit, so they always match the page.

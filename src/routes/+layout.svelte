@@ -35,7 +35,7 @@
 			<a href={REPO_URL}>more-than-code/skill-forge</a>.
 		</p>
 		<p class="dates">
-			{#if data.siteUpdated}Site updated <time datetime={data.siteUpdated}>{formatDate(data.siteUpdated)}</time>{' · '}{/if}Skill catalog as of {snapshotDate()}
+			{#if data.siteUpdated}Site last changed <time datetime={data.siteUpdated}>{formatDate(data.siteUpdated)}</time>{' · '}{/if}Skill catalog as of {snapshotDate()}
 		</p>
 		<section class="family" aria-labelledby="family">
 			<h2 id="family">More from the family</h2>

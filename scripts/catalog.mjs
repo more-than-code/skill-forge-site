@@ -10,7 +10,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildCatalog, checkImage, frontmatterDescription, trackedBlob } from './catalog-lib.mjs';
+import { buildCatalog, checkImage, frontmatterDescription, skillDates, trackedBlob } from './catalog-lib.mjs';
 
 const root = process.argv[2];
 if (!root) {
@@ -45,13 +45,8 @@ const catalog = buildCatalog(registry, (skill) => {
 		.filter(Boolean)
 		.map((file) => file.slice(skill.path.length + 1))
 		.sort();
-	// Added: the first commit of its SKILL.md, followed across renames (the inventory was reorganised
-	// once). Updated: the last commit that touched the skill's folder.
-	const added = git('log', '--follow', '--diff-filter=A', '--format=%cI', '--', `${skill.path}/SKILL.md`).split('\n').pop() ?? '';
-	const updated = git('log', '-1', '--format=%cI', '--', skill.path);
 	return {
-		added,
-		updated,
+		...skillDates(repo, skill.path, files),
 		description: frontmatterDescription(readFileSync(join(repo, skill.path, 'SKILL.md'), 'utf8')),
 		files,
 		showcase: readShowcase(skill.name)

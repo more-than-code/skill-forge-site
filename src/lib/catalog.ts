@@ -1,6 +1,9 @@
 // The public catalog snapshot (src/lib/catalog.json, regenerated with `pnpm catalog`) and the
 // figures the site shows. Every number here is computed from the snapshot; nothing is live.
 import data from './catalog.json';
+import { changeLabel, formatDate, recentSkills as recent } from './dates.js';
+
+export { changeLabel, formatDate };
 
 export type Skill = (typeof data.skills)[number];
 
@@ -19,14 +22,9 @@ export function tagCounts(): { tag: string; count: number }[] {
 		.sort((a, b) => b.count - a.count || (a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : 0));
 }
 
-/** The most recently added or changed skills, newest first. */
+/** The most recently added or changed skills in the snapshot, newest first. */
 export function recentSkills(count: number): Skill[] {
-	return [...data.skills].sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated) || (a.name < b.name ? -1 : 1)).slice(0, count);
-}
-
-/** "Added" when a skill has not changed since it arrived (same day), otherwise "Updated". */
-export function changeLabel(skill: Skill): 'Added' | 'Updated' {
-	return formatDate(skill.added) === formatDate(skill.updated) ? 'Added' : 'Updated';
+	return recent(data.skills, count);
 }
 
 export function skillsWithTag(tag: string): Skill[] {
@@ -36,16 +34,6 @@ export function skillsWithTag(tag: string): Skill[] {
 /** The snapshot's date as "25 November 2026" (UTC, so the build does not depend on its machine's zone). */
 export function snapshotDate(): string {
 	return formatDate(data.source.committedAt);
-}
-
-/** Any ISO date as "25 November 2026", in UTC. */
-export function formatDate(iso: string): string {
-	return new Date(iso).toLocaleDateString('en-GB', {
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric',
-		timeZone: 'UTC'
-	});
 }
 
 /** A skill's showcase as scripts/catalog-lib.mjs checkShowcase writes it (JSON import types lose the union). */

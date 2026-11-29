@@ -14,6 +14,7 @@ import {
 	checkShowcase,
 	englishOnly,
 	frontmatterDescription,
+	skillDates,
 	trackedBlob
 } from '../scripts/catalog-lib.mjs';
 
@@ -193,4 +194,73 @@ test('englishOnly drops inline CJK terms from descriptions and refuses any left 
 	assert.equal(englishOnly('Plain English only.', 'c'), 'Plain English only.');
 	assert.throws(() => englishOnly('ends in 中文', 'd'), /still has CJK/);
 	assert.throws(() => checkShowcase({ ...showcase(), value: '价值 first' }, 'x'), /in English/);
+});
+
+// ---- Skill dates from git history (skillDates) and how the Site shows them ----
+
+test('skillDates: renames are not updates, unrelated commits change nothing, dates are min and max', () => {
+	const repo = mkdtempSync(join(tmpdir(), 'dates-'));
+	try {
+		const run = (date, ...args) =>
+			execFileSync('git', ['-C', repo, ...args], {
+				encoding: 'utf8',
+				env: { ...process.env, GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' }
+			});
+		const commit = (date, message) => run(date, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', message);
+		run('2026-01-01T00:00:00Z', 'init', '-q');
+		mkdirSync(join(repo, 'old', 'x'), { recursive: true });
+		writeFileSync(join(repo, 'old', 'x', 'SKILL.md'), 'one\n'.repeat(20));
+		run('2026-01-01T00:00:00Z', 'add', '.');
+		commit('2026-01-01T00:00:00Z', 'add x');
+		writeFileSync(join(repo, 'old', 'x', 'SKILL.md'), 'one\n'.repeat(20) + 'two\n');
+		run('2026-03-01T00:00:00Z', 'add', '.');
+		commit('2026-03-01T00:00:00Z', 'edit x');
+		mkdirSync(join(repo, 'inventory', 'skills'), { recursive: true });
+		run('2026-05-01T00:00:00Z', 'mv', 'old/x', 'inventory/skills/x');
+		commit('2026-05-01T00:00:00Z', 'move x (pure rename)');
+		writeFileSync(join(repo, 'unrelated.txt'), 'u\n');
+		run('2026-06-01T00:00:00Z', 'add', '.');
+		commit('2026-06-01T00:00:00Z', 'unrelated');
+		assert.deepEqual(skillDates(repo, 'inventory/skills/x', ['SKILL.md']), {
+			added: '2026-01-01T00:00:00Z'.replace('Z', '+00:00'),
+			updated: '2026-03-01T00:00:00Z'.replace('Z', '+00:00')
+		});
+
+		// A later commit whose committer date is older than the edit (as after a rebase): max still wins.
+		writeFileSync(join(repo, 'inventory', 'skills', 'x', 'SKILL.md'), 'one\n'.repeat(20) + 'three\n');
+		run('2026-02-01T00:00:00Z', 'add', '.');
+		commit('2026-02-01T00:00:00Z', 'back-dated edit');
+		assert.equal(skillDates(repo, 'inventory/skills/x', ['SKILL.md']).updated, '2026-03-01T00:00:00+00:00');
+
+		// A skill only ever moved, never changed: updated equals added.
+		mkdirSync(join(repo, 'old', 'y'), { recursive: true });
+		writeFileSync(join(repo, 'old', 'y', 'SKILL.md'), 'why\n'.repeat(20));
+		run('2026-07-01T00:00:00Z', 'add', '.');
+		commit('2026-07-01T00:00:00Z', 'add y');
+		run('2026-08-01T00:00:00Z', 'mv', 'old/y', 'inventory/skills/y');
+		commit('2026-08-01T00:00:00Z', 'move y');
+		const y = skillDates(repo, 'inventory/skills/y', ['SKILL.md']);
+		assert.equal(y.added, '2026-07-01T00:00:00+00:00');
+		assert.equal(y.updated, y.added);
+
+		assert.throws(() => skillDates(repo, 'inventory/skills/x', ['missing.md']), /no commit adds inventory\/skills\/x\/SKILL.md/);
+	} finally {
+		rmSync(repo, { recursive: true, force: true });
+	}
+});
+
+test('recentSkills orders by updated, newest first, then by name; changeLabel compares UTC days', async () => {
+	const { recentSkills, changeLabel, formatDate } = await import('../src/lib/dates.js');
+	const skills = [
+		{ name: 'b', added: '2026-01-01T00:00:00Z', updated: '2026-05-01T00:00:00Z' },
+		{ name: 'a', added: '2026-01-01T00:00:00Z', updated: '2026-05-01T00:00:00Z' },
+		{ name: 'c', added: '2026-06-01T00:00:00Z', updated: '2026-06-01T00:00:00Z' },
+		{ name: 'd', added: '2026-01-01T00:00:00Z', updated: '2026-02-01T00:00:00Z' }
+	];
+	assert.deepEqual(recentSkills(skills, 3).map((s) => s.name), ['c', 'a', 'b']);
+	assert.equal(changeLabel(skills[2]), 'Added');
+	assert.equal(changeLabel(skills[0]), 'Updated');
+	// Same UTC day, different local days in +13:00: still "Added".
+	assert.equal(changeLabel({ added: '2026-11-28T20:19:26+13:00', updated: '2026-11-28T21:37:55+13:00' }), 'Added');
+	assert.equal(formatDate('2026-11-28T23:39:59+13:00'), '28 November 2026');
 });
