@@ -40,6 +40,8 @@ const SEARCH_TAG = '<script src="/search.js" defer=""></script>';
 
 test('the only JavaScript is search.js, loaded only by /search; no SvelteKit client data ships', () => {
 	assert.deepEqual(files.filter((f) => f.endsWith('.js') || f.endsWith('__data.json') || f.endsWith('version.json')), ['search.js']);
+	// No markup file (svg, xml, css, txt, headers) may carry a script at all.
+	for (const f of text.filter((f) => !/\.(html|js|json)$/.test(f))) assert.doesNotMatch(read(f), /<script/i, f);
 	for (const f of text.filter((f) => f.endsWith('.html'))) {
 		const tags = read(f).match(/<script\b[^>]*>[\s\S]*?<\/script>|<script\b[^>]*>/gi) ?? [];
 		assert.deepEqual(tags, f === 'search.html' ? [SEARCH_TAG] : [], f);
@@ -51,7 +53,11 @@ test('the only JavaScript is search.js, loaded only by /search; no SvelteKit cli
 test('the search index lists every skill', () => {
 	const index = JSON.parse(read('search-index.json'));
 	for (const s of snapshot.skills) assert.ok(index.some((e) => e.kind === 'Skill' && e.url === `/skills/${s.name}`), s.name);
-	for (const e of index) assert.match(e.url, /^\/(?!\/)/, `relative URL: ${e.url}`);
+	// Same-origin paths only: no //host, no /\host, nothing a browser could read as another origin.
+	for (const e of index) {
+		assert.match(e.url, /^\/(?![/\\])[A-Za-z0-9\-._~/#]*$/, `relative URL: ${e.url}`);
+		assert.equal(new URL(e.url, 'https://site.test').origin, 'https://site.test', e.url);
+	}
 });
 
 test('no inline styles, so the CSP in _headers (style-src self) holds', () => {

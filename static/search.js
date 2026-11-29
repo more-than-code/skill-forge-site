@@ -48,8 +48,9 @@
 			.filter((hit) => hit.s > 0)
 			.sort((a, b) => b.s - a.s || a.entry.title.localeCompare(b.entry.title))
 			.slice(0, 50);
-		status.textContent = hits.length === 0 ? `No results for "${input.value.trim()}".` : `${hits.length} result${hits.length === 1 ? '' : 's'}`;
+		status.textContent = hits.length === 0 ? `No results for "${input.value.trim().slice(0, 80)}".` : `${hits.length} result${hits.length === 1 ? '' : 's'}`;
 		for (const { entry } of hits) {
+			if (typeof entry.url !== 'string' || !/^\/(?![/\\])/.test(entry.url)) continue; // same-origin paths only
 			const li = document.createElement('li');
 			const kind = document.createElement('span');
 			kind.className = 'kind';
