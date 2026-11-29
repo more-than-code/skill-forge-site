@@ -7,7 +7,9 @@ const SKILL_PATH = /^inventory\/skills\/[a-z0-9][a-z0-9-]{0,63}$/;
 // A file path inside a skill folder: plain segments, no dot-only segments, nothing a URL would read specially.
 const FILE_PATH = /^(?!.*(^|\/)\.\.?(\/|$))[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/;
 
-export const PATTERNS = { NAME, VERSION, SKILL_PATH, FILE_PATH };
+// A git committer date (git log --format=%cI): when a skill was added and last changed.
+const DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/;
+export const PATTERNS = { NAME, VERSION, SKILL_PATH, FILE_PATH, DATE };
 
 /**
  * The `description` from a SKILL.md YAML frontmatter block. Handles the forms the registry uses:
@@ -86,7 +88,10 @@ export function buildCatalog(registry, readSkill) {
 			if (!SKILL_PATH.test(skill.path)) throw new Error(`bad path for ${skill.name}: ${skill.path}`);
 			const tags = skill.tags ?? [];
 			for (const tag of tags) if (!NAME.test(tag)) throw new Error(`bad tag on ${skill.name}: ${tag}`);
-			const { description, files, showcase } = readSkill(skill);
+			const { description, files, showcase, added, updated } = readSkill(skill);
+			if (!DATE.test(added ?? '') || !DATE.test(updated ?? '') || Date.parse(added) > Date.parse(updated)) {
+				throw new Error(`bad added/updated dates for ${skill.name}: ${added} / ${updated}`);
+			}
 			if (!description) throw new Error(`no description in ${skill.name}/SKILL.md`);
 			const shown = englishOnly(description, skill.name);
 			for (const file of files) if (!FILE_PATH.test(file)) throw new Error(`bad file in ${skill.name}: ${file}`);
@@ -97,6 +102,8 @@ export function buildCatalog(registry, readSkill) {
 				description: shown,
 				path: skill.path,
 				files,
+				added,
+				updated,
 				showcase: showcase ? checkShowcase(showcase, skill.name) : null
 			};
 		})

@@ -20,6 +20,11 @@ if (!root) {
 const repo = resolve(root);
 const git = (/** @type {string[]} */ ...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
 
+// Added and updated dates come from the skill's history, so a shallow clone would get them wrong.
+if (git('rev-parse', '--is-shallow-repository') === 'true') {
+	console.error(`catalog: ${repo} is a shallow clone; run git fetch --unshallow there first`);
+	process.exit(1);
+}
 if (git('status', '--porcelain') !== '') {
 	console.error(`catalog: ${repo} has uncommitted changes; use a clean checkout`);
 	process.exit(1);
@@ -40,7 +45,13 @@ const catalog = buildCatalog(registry, (skill) => {
 		.filter(Boolean)
 		.map((file) => file.slice(skill.path.length + 1))
 		.sort();
+	// Added: the first commit of its SKILL.md, followed across renames (the inventory was reorganised
+	// once). Updated: the last commit that touched the skill's folder.
+	const added = git('log', '--follow', '--diff-filter=A', '--format=%cI', '--', `${skill.path}/SKILL.md`).split('\n').pop() ?? '';
+	const updated = git('log', '-1', '--format=%cI', '--', skill.path);
 	return {
+		added,
+		updated,
 		description: frontmatterDescription(readFileSync(join(repo, skill.path, 'SKILL.md'), 'utf8')),
 		files,
 		showcase: readShowcase(skill.name)

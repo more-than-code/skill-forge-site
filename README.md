@@ -66,6 +66,12 @@ dropped from the snapshot (`englishOnly` in `scripts/catalog-lib.mjs`), and the 
 other CJK text is left; showcase text must be English. The guard fails the build if a CJK character
 reaches any built page or text file.
 
+Each skill also gets an `added` date (the first commit of its `SKILL.md`, followed across renames)
+and an `updated` date (the last commit that touched its folder), shown on its page and in the
+catalog's "Recently added or updated" list. The script needs full history, so it refuses a shallow
+clone (`git fetch --unshallow` first). The footer's "Site updated" date is the committer date of the
+Site commit being built (`src/lib/build.server.js`), and is left out when the build has no git.
+
 The script refuses a dirty checkout and rejects names, versions or tags outside the registry's
 patterns. Skill and file links point at the snapshot's commit, so they always match the page.
 

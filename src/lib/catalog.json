@@ -18,6 +18,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-06-19T17:43:00+12:00",
 			"showcase": null
 		},
 		{
@@ -34,6 +36,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-07-18T17:41:27+12:00",
+			"updated": "2026-07-20T00:58:31+12:00",
 			"showcase": null
 		},
 		{
@@ -48,6 +52,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-06-19T17:43:00+12:00",
 			"showcase": null
 		},
 		{
@@ -64,6 +70,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-09-27T10:29:38+13:00",
+			"updated": "2026-09-27T10:29:38+13:00",
 			"showcase": null
 		},
 		{
@@ -85,6 +93,8 @@
 				"scripts/contrast.mjs",
 				"scripts/palette.mjs"
 			],
+			"added": "2026-11-28T21:45:10+13:00",
+			"updated": "2026-11-28T21:45:10+13:00",
 			"showcase": {
 				"value": "Brands hand over one to four colours; a deck or report needs about a dozen. This skill derives the rest in a fixed, checkable way, so every slide uses named roles and the result is readable before anyone looks.",
 				"howItWorks": {
@@ -210,6 +220,8 @@
 				"SKILL.md",
 				"diagnose.md"
 			],
+			"added": "2026-11-25T10:52:00+13:00",
+			"updated": "2026-11-28T20:32:19+13:00",
 			"showcase": null
 		},
 		{
@@ -224,6 +236,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-07-14T00:01:15+12:00",
 			"showcase": null
 		},
 		{
@@ -240,6 +254,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-07-18T13:46:45+12:00",
+			"updated": "2026-07-18T13:46:45+12:00",
 			"showcase": null
 		},
 		{
@@ -255,6 +271,8 @@
 				"EXAMPLES.md",
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-09-02T19:55:50+12:00",
 			"showcase": null
 		},
 		{
@@ -269,6 +287,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-06-19T17:43:00+12:00",
 			"showcase": null
 		},
 		{
@@ -286,6 +306,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-08-17T15:08:31+12:00",
+			"updated": "2026-08-18T00:25:45+12:00",
 			"showcase": null
 		},
 		{
@@ -304,6 +326,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-09-25T20:22:57+12:00",
+			"updated": "2026-09-27T14:42:22+13:00",
 			"showcase": null
 		},
 		{
@@ -320,6 +344,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-11-27T20:39:37+13:00",
+			"updated": "2026-11-27T20:39:37+13:00",
 			"showcase": null
 		},
 		{
@@ -334,6 +360,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-06-19T17:43:00+12:00",
 			"showcase": null
 		},
 		{
@@ -350,6 +378,8 @@
 				"SKILL.md",
 				"references/ds-layout.md"
 			],
+			"added": "2026-07-20T00:57:38+12:00",
+			"updated": "2026-09-03T20:41:12+12:00",
 			"showcase": null
 		},
 		{
@@ -367,6 +397,8 @@
 				"references/custom-elements.md",
 				"references/ds-layout.md"
 			],
+			"added": "2026-07-20T00:57:38+12:00",
+			"updated": "2026-10-12T23:50:57+13:00",
 			"showcase": null
 		},
 		{
@@ -385,6 +417,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-09-24T20:34:40+12:00",
+			"updated": "2026-09-24T20:34:40+12:00",
 			"showcase": null
 		},
 		{
@@ -402,6 +436,8 @@
 				"SKILL.md",
 				"dispatch.sh"
 			],
+			"added": "2026-08-18T20:30:41+12:00",
+			"updated": "2026-10-16T22:30:20+13:00",
 			"showcase": null
 		},
 		{
@@ -416,6 +452,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-06-19T17:43:00+12:00",
 			"showcase": null
 		},
 		{
@@ -433,6 +471,8 @@
 				"svelte.md",
 				"sveltekit.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-11-14T10:01:36+13:00",
 			"showcase": null
 		},
 		{
@@ -449,6 +489,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-08-02T16:47:30+12:00",
+			"updated": "2026-09-03T11:48:57+12:00",
 			"showcase": null
 		},
 		{
@@ -467,6 +509,8 @@
 				"EXAMPLES.md",
 				"SKILL.md"
 			],
+			"added": "2026-08-05T19:32:05+12:00",
+			"updated": "2026-10-16T22:30:20+13:00",
 			"showcase": null
 		},
 		{
@@ -484,6 +528,8 @@
 				"SKILL.md",
 				"scripts/probe.py"
 			],
+			"added": "2026-09-24T20:34:41+12:00",
+			"updated": "2026-09-26T16:00:46+12:00",
 			"showcase": null
 		},
 		{
@@ -499,6 +545,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-11-28T20:19:26+13:00",
+			"updated": "2026-11-28T21:37:55+13:00",
 			"showcase": {
 				"value": "A product site that sells what the team saves or wins, shows each point with a picture, and says only what ships today, with every claim traced to the code in a claims ledger.",
 				"howItWorks": {
@@ -569,6 +617,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-06-19T17:43:00+12:00",
 			"showcase": null
 		},
 		{
@@ -584,6 +634,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-07-18T17:41:27+12:00",
+			"updated": "2026-07-20T00:58:31+12:00",
 			"showcase": null
 		},
 		{
@@ -601,6 +653,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-11-28T20:23:20+13:00",
+			"updated": "2026-11-28T20:23:20+13:00",
 			"showcase": null
 		},
 		{
@@ -615,6 +669,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-06-19T17:43:00+12:00",
 			"showcase": null
 		},
 		{
@@ -629,6 +685,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-06-19T17:43:00+12:00",
 			"showcase": null
 		},
 		{
@@ -644,6 +702,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-16T15:43:00+12:00",
+			"updated": "2026-06-19T17:43:00+12:00",
 			"showcase": null
 		},
 		{
@@ -681,6 +741,8 @@
 				"scripts/parity-strings.mjs",
 				"scripts/parity.config.example.json"
 			],
+			"added": "2026-08-05T19:32:05+12:00",
+			"updated": "2026-11-14T20:15:10+13:00",
 			"showcase": null
 		},
 		{
@@ -695,6 +757,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-06-19T17:43:00+12:00",
 			"showcase": null
 		},
 		{
@@ -710,6 +774,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-11-28T21:41:07+13:00",
+			"updated": "2026-11-28T21:41:07+13:00",
 			"showcase": {
 				"value": "A calm, dense interface people can look at all day: greyscale first, hairlines instead of shadows, one primary action per page, and a checklist to review a diff or a screenshot against.",
 				"howItWorks": {
@@ -779,6 +845,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-11-27T20:27:00+13:00",
+			"updated": "2026-11-27T20:27:00+13:00",
 			"showcase": null
 		},
 		{
@@ -796,6 +864,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-11-06T20:13:25+13:00",
+			"updated": "2026-11-16T23:32:33+13:00",
 			"showcase": null
 		},
 		{
@@ -812,6 +882,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-11-06T20:13:25+13:00",
+			"updated": "2026-11-12T23:58:19+13:00",
 			"showcase": null
 		},
 		{
@@ -828,6 +900,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-11-06T20:13:25+13:00",
+			"updated": "2026-11-06T20:13:25+13:00",
 			"showcase": null
 		},
 		{
@@ -845,6 +919,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-11-06T20:13:25+13:00",
+			"updated": "2026-11-11T18:11:36+13:00",
 			"showcase": null
 		},
 		{
@@ -861,6 +937,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-11-07T10:17:34+13:00",
+			"updated": "2026-11-12T23:58:19+13:00",
 			"showcase": null
 		},
 		{
@@ -876,6 +954,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-06-19T17:43:00+12:00",
 			"showcase": null
 		},
 		{
@@ -893,6 +973,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-11-06T20:13:25+13:00",
+			"updated": "2026-11-13T00:32:01+13:00",
 			"showcase": null
 		},
 		{
@@ -910,6 +992,8 @@
 				"EXAMPLES.md",
 				"SKILL.md"
 			],
+			"added": "2026-07-18T12:03:49+12:00",
+			"updated": "2026-09-24T21:15:28+12:00",
 			"showcase": null
 		},
 		{
@@ -925,6 +1009,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-07-20T00:58:31+12:00",
+			"updated": "2026-11-25T18:12:48+13:00",
 			"showcase": null
 		},
 		{
@@ -940,6 +1026,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-10-04T23:02:04+13:00",
+			"updated": "2026-10-04T23:02:04+13:00",
 			"showcase": null
 		},
 		{
@@ -954,6 +1042,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-11-25T10:52:00+13:00",
 			"showcase": null
 		},
 		{
@@ -973,6 +1063,8 @@
 				"tokens.css",
 				"tokens.json"
 			],
+			"added": "2026-11-28T21:31:09+13:00",
+			"updated": "2026-11-28T21:37:55+13:00",
 			"showcase": {
 				"value": "Every colour, type size, spacing step, radius and motion value lives in one token file, in light and dark, and its checker fails (exit 1) when a declared colour pair drops below WCAG AA in either theme.",
 				"howItWorks": {
@@ -1057,6 +1149,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-06-11T19:36:07+12:00",
+			"updated": "2026-11-28T21:31:09+13:00",
 			"showcase": null
 		},
 		{
@@ -1075,6 +1169,8 @@
 				"PARALLEL-WORKTREES.md",
 				"SKILL.md"
 			],
+			"added": "2026-07-18T17:41:27+12:00",
+			"updated": "2026-11-13T00:32:01+13:00",
 			"showcase": null
 		},
 		{
@@ -1090,6 +1186,8 @@
 			"files": [
 				"SKILL.md"
 			],
+			"added": "2026-10-04T23:02:04+13:00",
+			"updated": "2026-10-04T23:02:04+13:00",
 			"showcase": null
 		}
 	],

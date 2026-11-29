@@ -36,7 +36,8 @@ test('frontmatterDescription reads plain, quoted and block descriptions', () => 
 	assert.equal(frontmatterDescription('---\nname: a\n---\n'), '');
 });
 
-const read = () => ({ description: 'd', files: ['SKILL.md'] });
+const DATES = { added: '2026-06-11T19:36:07+12:00', updated: '2026-09-02T19:55:50+12:00' };
+const read = () => ({ description: 'd', files: ['SKILL.md'], ...DATES });
 const registry = (skills) => ({ version: '1.0.0', skills, managedSubagents: [{}], managedHooks: [], instructionVariants: [{}, {}] });
 const skill = (over = {}) => ({ type: 'skill', name: 'b-skill', version: '0.1.0', path: 'inventory/skills/b', tags: ['x'], ...over });
 
@@ -55,9 +56,12 @@ test('buildCatalog refuses names, versions and tags it cannot show safely', () =
 	assert.throws(() => buildCatalog(registry([skill({ tags: ['../x'] })]), read), /bad tag/);
 	assert.throws(() => buildCatalog(registry([skill({ path: 'inventory/skills/../../etc' })]), read), /bad path/);
 	assert.throws(() => buildCatalog(registry([skill({ path: '/etc' })]), read), /bad path/);
-	assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: '', files: ['SKILL.md'] })), /no description/);
+	assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: '', files: ['SKILL.md'], ...DATES })), /no description/);
 	for (const file of ['../x', 'a/../b', 'a#b', 'a?b', 'a%2e', '.']) {
-		assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: 'd', files: [file] })), /bad file/, file);
+		assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: 'd', files: [file], ...DATES })), /bad file/, file);
+	}
+	for (const dates of [{}, { added: 'yesterday', updated: DATES.updated }, { added: DATES.updated, updated: DATES.added }]) {
+		assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: 'd', files: ['SKILL.md'], ...dates })), /bad added\/updated/);
 	}
 });
 
@@ -78,6 +82,9 @@ test('the committed snapshot is well formed', () => {
 		assert.match(s.path, PATTERNS.SKILL_PATH);
 		for (const tag of s.tags) assert.match(tag, PATTERNS.NAME);
 		for (const file of s.files) assert.match(file, PATTERNS.FILE_PATH);
+		assert.match(s.added, PATTERNS.DATE, `${s.name} added`);
+		assert.match(s.updated, PATTERNS.DATE, `${s.name} updated`);
+		assert.ok(Date.parse(s.added) <= Date.parse(s.updated), `${s.name}: added before updated`);
 		for (const item of s.showcase?.inAction ?? []) {
 			assert.ok(['image', 'excerpt', 'swatches'].includes(item.kind), `${s.name}: item kind`);
 			if (item.kind === 'image') assert.match(item.file, SHOWCASE_PATTERNS.IMAGE_FILE);

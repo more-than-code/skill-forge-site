@@ -19,13 +19,28 @@ export function tagCounts(): { tag: string; count: number }[] {
 		.sort((a, b) => b.count - a.count || (a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : 0));
 }
 
+/** The most recently added or changed skills, newest first. */
+export function recentSkills(count: number): Skill[] {
+	return [...data.skills].sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated) || (a.name < b.name ? -1 : 1)).slice(0, count);
+}
+
+/** "Added" when a skill has not changed since it arrived (same day), otherwise "Updated". */
+export function changeLabel(skill: Skill): 'Added' | 'Updated' {
+	return formatDate(skill.added) === formatDate(skill.updated) ? 'Added' : 'Updated';
+}
+
 export function skillsWithTag(tag: string): Skill[] {
 	return data.skills.filter((skill) => skill.tags.includes(tag));
 }
 
 /** The snapshot's date as "25 November 2026" (UTC, so the build does not depend on its machine's zone). */
 export function snapshotDate(): string {
-	return new Date(data.source.committedAt).toLocaleDateString('en-GB', {
+	return formatDate(data.source.committedAt);
+}
+
+/** Any ISO date as "25 November 2026", in UTC. */
+export function formatDate(iso: string): string {
+	return new Date(iso).toLocaleDateString('en-GB', {
 		day: 'numeric',
 		month: 'long',
 		year: 'numeric',
