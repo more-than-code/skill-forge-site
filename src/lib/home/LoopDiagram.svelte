@@ -49,7 +49,7 @@
 		<circle class="hub" cx={c} cy={c} r={inner - 8} />
 		<image href="/favicon.svg" x={c - 15} y={c - 64} width="30" height="30" />
 		<text class="d-label d-strong" x={c} y={c - 10} text-anchor="middle">Forged in real workflows.</text>
-		<text class="d-label d-strong" x={c} y={c + 9} text-anchor="middle">Proven by real results.</text>
+		<text class="d-label d-strong" x={c} y={c + 9} text-anchor="middle">Proven in real use.</text>
 		<text class="d-label d-small" x={c} y={c + 34} text-anchor="middle">Bring your own skills.</text>
 		<text class="d-label d-small" x={c} y={c + 49} text-anchor="middle">Your workflow at the centre.</text>
 	</svg>
