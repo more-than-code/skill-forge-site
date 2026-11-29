@@ -2,7 +2,7 @@
 	import Head from '$lib/Head.svelte';
 	import { catalog, findSkill, snapshotDate, tagCounts } from '$lib/catalog';
 	import { REPO_URL, SIGN_IN_URL, sourceUrl } from '$lib/links';
-	import FanoutDiagram from '$lib/home/FanoutDiagram.svelte';
+	import LoopDiagram from '$lib/home/LoopDiagram.svelte';
 	import ReviewDiagram from '$lib/home/ReviewDiagram.svelte';
 	import LockDiagram from '$lib/home/LockDiagram.svelte';
 	import AgentsDiagram from '$lib/home/AgentsDiagram.svelte';
@@ -24,22 +24,56 @@
 		{ value: catalog.counts.instructionVariants, label: 'instruction variants' }
 	];
 	const baseline = findSkill('security-baseline');
+	// The forge loop. `live: false` stages are marked "Coming" everywhere they appear: say only what ships.
+	const loop = [
+		{
+			name: 'Bring',
+			hint: 'from your workflow',
+			live: true,
+			text: 'Start from how you already work. Write the skills your team uses to review, test, ship and operate, as plain SKILL.md files in a git registry you own.'
+		},
+		{
+			name: 'Use',
+			hint: 'pinned',
+			live: true,
+			text: 'Pin them in each repo, for Claude Code, Codex, Copilot CLI and Grok. skf sync vendors exact, hash-locked copies, and Claude cloud sessions install the same ones at start-up.'
+		},
+		{
+			name: 'Evaluate',
+			hint: 'measured',
+			live: false,
+			text: 'Skill Forge Cloud will run each new version against no skill and against the previous version, and gather signals from real use.'
+		},
+		{
+			name: 'Evolve',
+			hint: 'new versions',
+			live: true,
+			text: 'Revise the skill as it meets real work and ship a new version through a reviewed pull request. Repos on a version range pick it up on their next sync.'
+		},
+		{
+			name: 'Share',
+			hint: 'PR or fork',
+			live: true,
+			text: 'Propose what works to the public registry through a pull request. Once merged, others install it as it is, or fork it for their own workflow, and the loop starts again for them.'
+		}
+	];
 	const installCommand = `npm install -g git+${REPO_URL}.git`;
 </script>
 
 <Head
-	title="Skill Forge: versioned skills for coding agents"
-	description="Every agent session starts from the same versioned rules. Skill Forge versions and locks the skills, instructions and subagents your coding agents load."
+	title="Skill Forge: engineering skills for AI coding agents"
+	description="Bring your own skills. Skill Forge is a registry for agent engineering: use your skills in Claude Code, Codex, Copilot CLI and Grok, versioned and locked, then evolve and share them."
 	path="/"
 />
 
 <section class="hero">
 	<div class="hero-text">
-		<h1>Every agent session starts from the same versioned rules.</h1>
+		<p class="eyebrow">Bring your own skills</p>
+		<h1>A skill only matters if it works in your workflow.</h1>
 		<p class="lead">
-			Skill Forge versions the skills, instructions and subagents your coding agents load. When your
-			registry requires pull requests, a change is reviewed once, then reaches each repository and cloud
-			session on its next sync as an exact, hash-locked copy.
+			Skill Forge is a registry for agent engineering: the skills, instructions and subagents that shape how
+			your coding agents review, test, ship and move work to the cloud. Bring the ones you already rely on,
+			run them in Claude Code, Codex, Copilot CLI and Grok, and evolve them version by version.
 		</p>
 		<div class="actions">
 			{#if data.consoleLive}
@@ -47,16 +81,62 @@
 			{:else}
 				<a class="button primary" href="/skills">Browse skills</a>
 			{/if}
-			<a class="scroll-link" href="#action">See it in action ↓</a>
+			<a class="scroll-link" href="#loop">See the forge loop ↓</a>
 		</div>
 	</div>
-	<FanoutDiagram skill="security-baseline" version={baseline?.version ?? ''} />
+	<LoopDiagram stages={loop} />
+</section>
+
+<section aria-labelledby="loop">
+	<header class="section-head">
+		<p class="eyebrow">The forge loop</p>
+		<h2 id="loop">Bring, use, evaluate, evolve, share</h2>
+		<p>
+			Skill Forge is for growing your own skills from practice: write them, run the same pinned version in
+			every repo, revise them and share them. Checking that each version works is coming next.
+		</p>
+	</header>
+	<ol class="stages" role="list">
+		{#each loop as stage, i (stage.name)}
+			<li class="panel">
+				<p class="stage-head">
+					<span class="step-num" aria-hidden="true">{i + 1}</span>
+					<span class={stage.live ? 'status live' : 'status coming'}>{stage.live ? 'Live' : 'Coming'}</span>
+				</p>
+				<h3>{stage.name}</h3>
+				<p>{stage.text}</p>
+			</li>
+		{/each}
+	</ol>
+</section>
+
+<section aria-labelledby="proof">
+	<header class="section-head">
+		<p class="eyebrow">Built this way</p>
+		<h2 id="proof">Skills that started as real workflows</h2>
+	</header>
+	<div class="proof panel">
+		<p>
+			The {catalog.counts.skills} public skills were not written as templates. Most began as workflows their
+			maintainer runs on real projects (reviewing changes, keeping secrets out of commits, releasing,
+			moving work from a laptop to cloud agent sessions) and were revised as they met real work. The
+			registry's git history shows each change.
+		</p>
+		<p class="proof-actions">
+			<a href="{REPO_URL}/commits/main/inventory/skills">See how the skills changed</a>
+			<a href="/skills">Browse the skills</a>
+		</p>
+	</div>
 </section>
 
 <section aria-labelledby="value">
 	<header class="section-head">
-		<p class="eyebrow">Why use it</p>
-		<h2 id="value">Agent rules you can trust, like the rest of your code</h2>
+		<p class="eyebrow">Agent engineering</p>
+		<h2 id="value">Skills for how agents do engineering work, not one-off tasks</h2>
+		<p>
+			Skill Forge is not a catalog of task recipes such as "make a video" or "build a website". It holds the
+			rules your coding agents follow on real software, and treats them like the rest of your code.
+		</p>
 	</header>
 	<ul class="points" role="list">
 		<li class="panel">
@@ -82,8 +162,8 @@
 
 <section aria-labelledby="action">
 	<header class="section-head">
-		<p class="eyebrow">See it in action</p>
-		<h2 id="action">From a published skill to a checked repo in four steps</h2>
+		<p class="eyebrow">Use, in four steps</p>
+		<h2 id="action">From a published skill to a checked repo</h2>
 	</header>
 	<ol class="walk" role="list">
 		<li>
@@ -201,15 +281,16 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 
 <section aria-labelledby="compare">
 	<header class="section-head">
-		<p class="eyebrow">Compared with</p>
-		<h2 id="compare">Other ways to share agent skills</h2>
+		<p class="eyebrow">Where it fits</p>
+		<h2 id="compare">How it compares with other skill tools</h2>
 		<p>
-			If your team only uses Claude Code, its built-in skill folders and plugin marketplaces may be all you
-			need. Skill Forge is for teams that run more than one agent tool and want one registry
-			for their skills, agent instructions and subagents. It installs into the folders each tool already
-			reads, such as <code>.claude/skills</code>, so it works alongside the built-ins. Skillry is a
-			different kind of tool: a catalog of ready-made skills to install, rather than a way to share your
-			team's own.
+			The tools below also install skills, and several can pin them or install from your own git repository.
+			What Skill Forge adds is one registry for skills, agent instructions and subagents together, a lockfile
+			of hashes in every repo, and <code>skf sync --check</code> to catch a stale copy in CI, for Claude Code,
+			Codex, Copilot CLI and Grok. They work side by side: Skill Forge installs into the folders each
+			tool already reads, such as <code>.claude/skills</code>. If your team only uses Claude Code and
+			installs others' skills, its plugin marketplaces may be all you need. Skillry is further away still: a
+			catalog of ready-made skills for creative output such as images, video and slides.
 		</p>
 	</header>
 	<table class="compare wide">
@@ -348,6 +429,66 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 
 	.scroll-link:hover {
 		text-decoration: underline;
+	}
+
+	.stages {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: var(--space-3);
+	}
+
+	.stages li {
+		padding: var(--space-4);
+	}
+
+	.stages h3 {
+		margin: var(--space-3) 0 var(--space-2);
+	}
+
+	.stages p {
+		margin: 0;
+		color: var(--ink-2);
+	}
+
+	.stage-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.status {
+		padding: 0 var(--space-2);
+		border-radius: var(--r-pill);
+		font-size: var(--fs-xs);
+		font-weight: var(--fw-bold);
+		color: var(--ink);
+	}
+
+	.status.live {
+		background: var(--good-wash);
+	}
+
+	.status.coming {
+		background: var(--warning-wash);
+	}
+
+	.proof {
+		padding: var(--space-5);
+		max-width: 48rem;
+	}
+
+	.proof p {
+		margin: 0;
+	}
+
+	.proof .proof-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-5);
+		margin-top: var(--space-4);
 	}
 
 	.points,
@@ -492,6 +633,10 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 	}
 
 	@media (max-width: 960px) {
+		.stages {
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+		}
+
 		.hero,
 		.walk li {
 			grid-template-columns: minmax(0, 1fr);

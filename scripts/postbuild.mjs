@@ -15,11 +15,16 @@ function prune(dir) {
 		if (entry.isDirectory()) {
 			prune(path);
 			if (readdirSync(path).length === 0) rmSync(path, { recursive: true });
+		} else if (path === KEEP) {
+			continue;
 		} else if (entry.name.endsWith('.js') || entry.name === '__data.json' || entry.name === 'version.json') {
 			rmSync(path);
 		}
 	}
 }
+
+// The one script the Site ships: static/search.js, loaded only by /search. Kept at the build root.
+const KEEP = join(build, 'search.js');
 
 prune(build);
 console.log('site postbuild: pruned client bundles');

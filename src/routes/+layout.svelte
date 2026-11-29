@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '$lib/tokens/tokens.css';
 	import '../app.css';
-	import { REPO_URL, SIGN_IN_URL } from '$lib/links';
+	import { FAMILY, REPO_URL, SIGN_IN_URL } from '$lib/links';
 
 	let { data, children } = $props();
 </script>
@@ -14,6 +14,7 @@
 		</a>
 		<div class="links">
 			<a href="/skills">Skills</a>
+			<a href="/search">Search</a>
 			<a href={REPO_URL}>GitHub</a>
 			{#if data.consoleLive}
 				<a class="button primary" href={SIGN_IN_URL}>Sign in</a>
@@ -32,6 +33,14 @@
 			Skill Forge's registry and <code>skf</code> CLI are open source under the MIT licence:
 			<a href={REPO_URL}>more-than-code/skill-forge</a>.
 		</p>
+		<section class="family" aria-labelledby="family">
+			<h2 id="family">More from the family</h2>
+			<ul role="list">
+				{#each FAMILY as product (product.name)}
+					<li><a href={product.url}>{product.name}</a>: {product.line}</li>
+				{/each}
+			</ul>
+		</section>
 	</div>
 </footer>
 
@@ -93,5 +102,19 @@
 	footer {
 		border-top: 1px solid var(--line);
 		font-size: var(--fs-sm);
+	}
+
+	.family h2 {
+		margin: var(--space-4) 0 var(--space-2);
+		font-size: var(--fs-sm);
+		color: var(--ink);
+	}
+
+	.family ul {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 var(--space-4);
+		display: grid;
+		gap: var(--space-1);
 	}
 </style>
