@@ -14,7 +14,7 @@ const walk = (dir) =>
 
 assert.ok(existsSync(build), 'build/ is missing: run pnpm build first');
 const files = walk(build).map((f) => relative(build, f));
-const text = files.filter((f) => /\.(html|css|txt|xml|svg)$/.test(f) || f === '_headers');
+const text = files.filter((f) => /\.(html|css|txt|xml|svg|js|json)$/.test(f) || f === '_headers');
 const read = (f) => readFileSync(join(build, f), 'utf8');
 
 // The site's own hosts, the public registry on GitHub,
@@ -35,9 +35,23 @@ const ALLOWED_URL = [
 	/^http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9$/
 ];
 
-test('no JavaScript or SvelteKit client data ships', () => {
-	assert.deepEqual(files.filter((f) => f.endsWith('.js') || f.endsWith('__data.json') || f.endsWith('version.json')), []);
-	for (const f of text) assert.doesNotMatch(read(f), /<script/i, f);
+// The one script: search.js, loaded only by /search with a single external tag.
+const SEARCH_TAG = '<script src="/search.js" defer=""></script>';
+
+test('the only JavaScript is search.js, loaded only by /search; no SvelteKit client data ships', () => {
+	assert.deepEqual(files.filter((f) => f.endsWith('.js') || f.endsWith('__data.json') || f.endsWith('version.json')), ['search.js']);
+	for (const f of text.filter((f) => f.endsWith('.html'))) {
+		const tags = read(f).match(/<script\b[^>]*>[\s\S]*?<\/script>|<script\b[^>]*>/gi) ?? [];
+		assert.deepEqual(tags, f === 'search.html' ? [SEARCH_TAG] : [], f);
+	}
+	assert.doesNotMatch(read('search.js'), /innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function|document\.write/, 'search.js builds results with textContent only');
+	assert.match(read('_headers'), /script-src 'self'; connect-src 'self';/);
+});
+
+test('the search index lists every skill', () => {
+	const index = JSON.parse(read('search-index.json'));
+	for (const s of snapshot.skills) assert.ok(index.some((e) => e.kind === 'Skill' && e.url === `/skills/${s.name}`), s.name);
+	for (const e of index) assert.match(e.url, /^\/(?!\/)/, `relative URL: ${e.url}`);
 });
 
 test('no inline styles, so the CSP in _headers (style-src self) holds', () => {

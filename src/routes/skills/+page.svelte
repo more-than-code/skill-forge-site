@@ -19,6 +19,12 @@
 	{catalog.counts.skills} skills in the public catalog, as of {snapshotDate()}, grouped by what they are for.
 </p>
 
+<form class="find" role="search" action="/search" method="get">
+	<label class="visually-hidden" for="find-q">Search skills</label>
+	<input id="find-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search skills, tags and groups" />
+	<button class="button" type="submit">Search</button>
+</form>
+
 <nav class="jump" aria-label="Skill groups">
 	{#each groups as { group, skills } (group.id)}
 		<a href="#{group.id}"><GroupIcon id={group.id} size={16} />{group.title}<span class="count">{skills.length}</span></a>
@@ -38,7 +44,7 @@
 	</section>
 {/each}
 
-<details class="by-tag">
+<details class="by-tag" id="tags">
 	<summary>Browse by tag</summary>
 	<p class="tags">
 		{#each tagCounts() as { tag } (tag)}
@@ -48,6 +54,30 @@
 </details>
 
 <style>
+	.find {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: var(--space-4);
+		max-width: 40rem;
+	}
+
+	.find input {
+		flex: 1 1 14rem;
+		min-height: 44px;
+		padding: 0 var(--space-3);
+		font: inherit;
+		color: var(--ink);
+		background: var(--surface);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--r-md);
+	}
+
+	.find input:focus-visible {
+		outline: var(--focus-width) solid var(--focus);
+		outline-offset: var(--focus-offset);
+	}
+
 	.jump {
 		display: flex;
 		flex-wrap: wrap;

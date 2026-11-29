@@ -11,8 +11,14 @@ Pull requests go into `dev`.
 
 - SvelteKit 2 with `@sveltejs/adapter-static` (`strict: true`). `src/routes/+layout.js` sets
   `prerender = true`, `csr = false` and `trailingSlash = 'never'`, so every page is HTML written at
-  build time and the browser runs no JavaScript. `scripts/postbuild.mjs` deletes the `.js`,
-  `__data.json` and `version.json` files SvelteKit still emits.
+  build time. `scripts/postbuild.mjs` deletes the `.js`, `__data.json` and `version.json` files
+  SvelteKit still emits, except `search.js` (below).
+- Search is the one script: `/search` loads `static/search.js`, which fetches `/search-index.json`
+  (prerendered by `src/routes/search-index.json/+server.js`: every skill, tag and group plus the main
+  pages) and lists matches in the browser as you type, building results with `textContent` only. No
+  other page loads a script, and `/search` shows links to the catalog when the script cannot run. The
+  CSP allows `script-src 'self'` and `connect-src 'self'` for it, and `form-action 'self'` for the
+  search forms.
 - `kit.paths.relative = false`, so `404.html` loads its CSS at any depth. Pages serves `404.html`
   with status 404 for every unknown path.
 - Design tokens: `src/lib/tokens/tokens.json` is the source of truth (the `ui-design-tokens` skill's
@@ -22,7 +28,7 @@ Pull requests go into `dev`.
   After changing `tokens.json`, from `src/lib/tokens/`: `node scripts/tokens.mjs css > tokens.css`, then
   `node scripts/tokens.mjs check` (0 WCAG failures required; APCA lines are advisory). `src/app.css` and
   the components use tokens only. Dark mode follows the system through `light-dark()`; there is no theme
-  switch (the site ships no JavaScript).
+  switch (pages other than `/search` run no JavaScript).
 - Addresses are in `src/lib/links.ts`: the site at `https://skillforgecloud.com`, sign-in at
   `https://console.skillforgecloud.com/signin`.
 
@@ -84,7 +90,7 @@ pnpm guard   # tests/guard.build.mjs over build/
 
 `pnpm dev` and `pnpm preview` use `127.0.0.1:5200`. Local preview does not apply `_headers`.
 
-`guard` checks: no `.js` file or `<script>`; every absolute URL is on the site's hosts, under
+`guard` checks: no `.js` file but `search.js`, and no `<script>` except its one tag on `search.html`; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
 `github.com/more-than-code/skill-forge`, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
 with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present and no `_redirects`; no
 robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in and the registries section only with `CONSOLE_LIVE=1`, pointing at the console. CI runs build and guard with the flag off and on.
