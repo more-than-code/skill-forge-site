@@ -84,8 +84,8 @@ pnpm guard   # tests/guard.build.mjs over build/
 
 `pnpm dev` and `pnpm preview` use `127.0.0.1:5200`. Local preview does not apply `_headers`.
 
-`guard` checks: no `.js` file or `<script>`; every absolute URL is on the site's hosts or under
-`github.com/more-than-code/skill-forge`; a page and a sitemap entry for every skill and tag; `404.html`
+`guard` checks: no `.js` file or `<script>`; every absolute URL is on the site's hosts, under
+`github.com/more-than-code/skill-forge`, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
 with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present and no `_redirects`; no
 robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in and the registries section only with `CONSOLE_LIVE=1`, pointing at the console. CI runs build and guard with the flag off and on.
 

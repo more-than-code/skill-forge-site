@@ -1,64 +1,98 @@
+<script module lang="ts">
+	export type Stage = { name: string; live: boolean; hint: string };
+</script>
+
 <script lang="ts">
-	// The forge loop: five stages on a circle around "your workflow", clockwise from the top.
-	// A stage that is not live yet is drawn with a dashed outline and labelled "Coming".
-	export type Stage = { name: string; live: boolean };
+	// The forge loop as a ring: one segment per stage, clockwise from the top, around the tagline.
+	// A stage that is not live yet gets a dashed outline and "Coming" in place of its number.
 	let { stages }: { stages: Stage[] } = $props();
 
-	const cx = 200;
-	const cy = 200;
-	const r = 138;
-	const step = $derived(360 / stages.length);
-	const at = (deg: number) => {
+	const c = 200;
+	const outer = 186;
+	const inner = 104;
+	const gap = 1.5; // degrees left empty on each side of a segment
+	const span = $derived(360 / stages.length);
+	const pt = (radius: number, deg: number) => {
 		const rad = (deg * Math.PI) / 180;
-		return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+		return `${(c + radius * Math.cos(rad)).toFixed(2)} ${(c + radius * Math.sin(rad)).toFixed(2)}`;
 	};
-	const nodes = $derived(stages.map((stage, i) => ({ ...stage, ...at(-90 + i * step) })));
-	// One arrowhead halfway between each pair of stages, pointing clockwise along the circle.
-	const arrows = $derived(
-		stages.map((_, i) => {
-			const deg = -90 + i * step + step / 2;
-			return { ...at(deg), rotate: deg + 90 };
+	const segments = $derived(
+		stages.map((stage, i) => {
+			const mid = -90 + i * span;
+			const a0 = mid - span / 2 + gap;
+			const a1 = mid + span / 2 - gap;
+			const d = `M ${pt(outer, a0)} A ${outer} ${outer} 0 0 1 ${pt(outer, a1)} L ${pt(inner, a1)} A ${inner} ${inner} 0 0 0 ${pt(inner, a0)} Z`;
+			const rad = (mid * Math.PI) / 180;
+			const r = 150; // label centre: a little outside the ring's middle, clear of the hub
+			return { ...stage, n: String(i + 1).padStart(2, '0'), d, x: c + r * Math.cos(rad), y: c + r * Math.sin(rad) };
 		})
 	);
 </script>
 
 <figure class="figure loop">
-	<svg viewBox="0 26 400 328" role="img" aria-labelledby="loop-title loop-desc">
+	<svg viewBox="0 0 400 400" role="img" aria-labelledby="loop-title loop-desc">
 		<title id="loop-title">The forge loop</title>
 		<desc id="loop-desc">
-			A cycle around your own workflow: {stages
-				.map((stage) => `${stage.name} (${stage.live ? 'live' : 'coming'})`)
-				.join(', then ')}, and back to the start.
+			A ring of stages around your workflow: {stages
+				.map((stage) => `${stage.name}, ${stage.hint} (${stage.live ? 'live' : 'coming'})`)
+				.join('; then ')}; and back to the start.
 		</desc>
 		<g class="d-flow">
-			<path d="M {cx} {cy - r} A {r} {r} 0 1 1 {cx - 0.01} {cy - r}" />
+			<circle cx={c} cy={c} r="195" />
 		</g>
-		{#each arrows as arrow, i (i)}
-			<path class="d-arrow" d="M -6 -5 L 4 0 L -6 5 Z" transform="translate({arrow.x} {arrow.y}) rotate({arrow.rotate})" />
+		{#each segments as seg (seg.name)}
+			<path class={seg.live ? 'seg' : 'seg coming'} d={seg.d} />
+			<text class="d-label d-mono num" x={seg.x} y={seg.y - 17} text-anchor="middle">{seg.live ? seg.n : 'Coming'}</text>
+			<text class="d-label d-strong name" x={seg.x} y={seg.y + 2} text-anchor="middle">{seg.name}</text>
+			<text class="d-label d-small" x={seg.x} y={seg.y + 18} text-anchor="middle">{seg.hint}</text>
 		{/each}
-		<circle class="d-box-accent" cx={cx} cy={cy} r="58" />
-		<text class="d-label d-strong" x={cx} y={cy - 4} text-anchor="middle">Your workflow</text>
-		<text class="d-label d-small" x={cx} y={cy + 16} text-anchor="middle">bring your own skills</text>
-		{#each nodes as node (node.name)}
-			<rect class={node.live ? 'd-box' : 'd-box d-coming'} x={node.x - 54} y={node.y - 24} width="108" height="48" rx="10" />
-			<text class="d-label d-strong" x={node.x} y={node.y - 2} text-anchor="middle">{node.name}</text>
-			<text class="d-label d-small" x={node.x} y={node.y + 15} text-anchor="middle">{node.live ? 'Live' : 'Coming'}</text>
-		{/each}
+		<circle class="hub" cx={c} cy={c} r={inner - 8} />
+		<image href="/favicon.svg" x={c - 15} y={c - 64} width="30" height="30" />
+		<text class="d-label d-strong" x={c} y={c - 10} text-anchor="middle">Forged in real workflows.</text>
+		<text class="d-label d-strong" x={c} y={c + 9} text-anchor="middle">Proven by real results.</text>
+		<text class="d-label d-small" x={c} y={c + 34} text-anchor="middle">Bring your own skills.</text>
+		<text class="d-label d-small" x={c} y={c + 49} text-anchor="middle">Your workflow at the centre.</text>
 	</svg>
-	<figcaption>The forge loop. Dashed stages are not live yet.</figcaption>
+	<figcaption>The forge loop. The dashed stage is not live yet.</figcaption>
 </figure>
 
 <style>
 	.loop svg {
-		max-width: 440px;
+		max-width: 460px;
 		margin: 0 auto;
 	}
 
-	.d-arrow {
-		fill: var(--accent);
+	.loop .d-flow circle {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 1.5;
+		stroke-dasharray: 4 4;
 	}
 
-	.d-coming {
+	.seg {
+		fill: var(--accent-wash);
+		stroke: var(--accent);
+		stroke-width: 1.5;
+	}
+
+	.seg.coming {
+		fill: var(--surface);
+		stroke: var(--line-strong);
 		stroke-dasharray: 5 4;
+	}
+
+	.num {
+		fill: var(--accent-ink);
+		font-size: 10px;
+	}
+
+	.name {
+		font-size: 16px;
+	}
+
+	.hub {
+		fill: var(--surface);
+		stroke: var(--line);
+		stroke-width: 1;
 	}
 </style>

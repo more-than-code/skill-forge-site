@@ -28,26 +28,31 @@
 	const loop = [
 		{
 			name: 'Bring',
+			hint: 'from your workflow',
 			live: true,
 			text: 'Start from how you already work. Write the skills your team uses to review, test, ship and operate, as plain SKILL.md files in a git registry you own.'
 		},
 		{
 			name: 'Use',
+			hint: 'every harness',
 			live: true,
 			text: 'Pin them in every repo and agent tool you run. skf sync vendors exact, hash-locked copies, and Claude cloud sessions install the same ones at start-up.'
 		},
 		{
 			name: 'Evaluate',
+			hint: 'measured',
 			live: false,
 			text: 'Skill Forge Cloud runs each new version against no skill and against the previous version, and gathers signals from real use.'
 		},
 		{
 			name: 'Evolve',
+			hint: 'new versions',
 			live: true,
 			text: 'Revise the skill as it meets real work and ship a new version through a reviewed pull request. Repos on a version range pick it up on their next sync.'
 		},
 		{
 			name: 'Share',
+			hint: 'publish or fork',
 			live: true,
 			text: 'Publish what works to the public registry. Others install it as it is, or fork it for their own workflow, and the loop starts again for them.'
 		}
@@ -103,7 +108,6 @@
 			</li>
 		{/each}
 	</ol>
-	<p class="tagline">Forged in real workflows. Proven by real results.</p>
 </section>
 
 <section aria-labelledby="proof">
@@ -468,13 +472,6 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 
 	.status.coming {
 		background: var(--warning-wash);
-	}
-
-	.tagline {
-		margin: var(--space-5) 0 0;
-		text-align: center;
-		font-size: var(--fs-xl);
-		font-weight: var(--fw-bold);
 	}
 
 	.proof {

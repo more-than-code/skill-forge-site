@@ -28,6 +28,9 @@ const ALLOWED_URL = [
 	/^https:\/\/github\.com\/vercel-labs\/skills$/,
 	/^https:\/\/github\.com\/numman-ali\/openskills$/,
 	/^https:\/\/skillry\.dev\/(learn\/agents\/claude-code|pricing)$/,
+	// Sister products in the footer.
+	/^https:\/\/defectdrainer\.com\/$/,
+	/^https:\/\/deploybot\.dev\/$/,
 	/^http:\/\/www\.w3\.org\/2000\/svg$/,
 	/^http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9$/
 ];
