@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "registry": {
+    "name": "skill-forge",
+    "version": "1.4.0",
+    "commit": "658baf14b301e9b9c211043c97bb75282982e9fe",
+    "lockIntegrity": "sha256-EC2eqESnsABOjcY0rjGEOkciexomwLLJKpJSHdB+LCE="
+  },
+  "skills": {
+    "brand-palette-roles": {
+      "version": "0.1.0",
+      "integrity": "sha256-daai6twjAgURuH6JfFxsAiCAoC9jFgTtEo6lq+utiec=",
+      "source": "registry"
+    },
+    "frontend-engineering": {
+      "version": "0.3.1",
+      "integrity": "sha256-R9UAVoL1cf3CW4IsLCe+Wz8psedEwsYlp+5u/HSEsLw=",
+      "source": "registry"
+    },
+    "landing-page": {
+      "version": "0.2.0",
+      "integrity": "sha256-A63QSRMUZDqPHOKLUc3pE4vIMeMQTPBiaLzba2ViU20=",
+      "source": "registry"
+    },
+    "ui-design-tokens": {
+      "version": "0.1.1",
+      "integrity": "sha256-FHxaOxJdeTnwUVs+ByzDTclO2wD83TxA5FntfV6utmE=",
+      "source": "registry"
+    }
+  }
+}

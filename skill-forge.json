@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "extends": [],
+  "skills": {
+    "dependencies": {
+      "landing-page": "^0.2.0",
+      "ui-design-tokens": "^0.1.1",
+      "brand-palette-roles": "^0.1.0",
+      "frontend-engineering": "^0.3.1"
+    },
+    "shims": [
+      "claude-code"
+    ]
+  },
+  "generated": "ignored"
+}
