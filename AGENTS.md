@@ -1,0 +1,15 @@
+# skill-forge-site instructions
+
+These apply only to work in `more-than-code/skill-forge-site`, the public landing Site
+(skillforgecloud.com). `README.md` holds the full facts; read it before changing the Site.
+
+- Pull requests go into `dev`. `main` only fast-forwards from `dev`, and a push to `main` deploys production.
+- Gates, in this order: `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm test`, `pnpm build`, `pnpm guard`.
+  Before a change that touches the console flag, also run `CONSOLE_LIVE=1 pnpm build && pnpm guard`.
+- The Site is static: no client JavaScript on any page except `/search` (`static/search.js`), no inline styles.
+- English only. No CJK text on any page; the guard fails the build if one reaches the output.
+- Design tokens: edit `src/lib/tokens/tokens.json`, then regenerate `tokens.css` and run the token check (README).
+  Never edit `tokens.css` by hand.
+- `src/lib/catalog.json` and `static/showcase/` come from `pnpm catalog <skill-forge checkout>`: refresh them
+  together, never edit them by hand.
+- Registry skills come from `skill-forge.json`; `.agents/skills/` copies are generated and git-ignored.
