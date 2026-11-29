@@ -14,6 +14,7 @@ import {
 	checkShowcase,
 	englishOnly,
 	frontmatterDescription,
+	skillDates,
 	trackedBlob
 } from '../scripts/catalog-lib.mjs';
 
@@ -36,7 +37,8 @@ test('frontmatterDescription reads plain, quoted and block descriptions', () => 
 	assert.equal(frontmatterDescription('---\nname: a\n---\n'), '');
 });
 
-const read = () => ({ description: 'd', files: ['SKILL.md'] });
+const DATES = { added: '2026-06-11T19:36:07+12:00', updated: '2026-09-02T19:55:50+12:00' };
+const read = () => ({ description: 'd', files: ['SKILL.md'], ...DATES });
 const registry = (skills) => ({ version: '1.0.0', skills, managedSubagents: [{}], managedHooks: [], instructionVariants: [{}, {}] });
 const skill = (over = {}) => ({ type: 'skill', name: 'b-skill', version: '0.1.0', path: 'inventory/skills/b', tags: ['x'], ...over });
 
@@ -55,9 +57,12 @@ test('buildCatalog refuses names, versions and tags it cannot show safely', () =
 	assert.throws(() => buildCatalog(registry([skill({ tags: ['../x'] })]), read), /bad tag/);
 	assert.throws(() => buildCatalog(registry([skill({ path: 'inventory/skills/../../etc' })]), read), /bad path/);
 	assert.throws(() => buildCatalog(registry([skill({ path: '/etc' })]), read), /bad path/);
-	assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: '', files: ['SKILL.md'] })), /no description/);
+	assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: '', files: ['SKILL.md'], ...DATES })), /no description/);
 	for (const file of ['../x', 'a/../b', 'a#b', 'a?b', 'a%2e', '.']) {
-		assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: 'd', files: [file] })), /bad file/, file);
+		assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: 'd', files: [file], ...DATES })), /bad file/, file);
+	}
+	for (const dates of [{}, { added: 'yesterday', updated: DATES.updated }, { added: DATES.updated, updated: DATES.added }]) {
+		assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: 'd', files: ['SKILL.md'], ...dates })), /bad added\/updated/);
 	}
 });
 
@@ -78,6 +83,9 @@ test('the committed snapshot is well formed', () => {
 		assert.match(s.path, PATTERNS.SKILL_PATH);
 		for (const tag of s.tags) assert.match(tag, PATTERNS.NAME);
 		for (const file of s.files) assert.match(file, PATTERNS.FILE_PATH);
+		assert.match(s.added, PATTERNS.DATE, `${s.name} added`);
+		assert.match(s.updated, PATTERNS.DATE, `${s.name} updated`);
+		assert.ok(Date.parse(s.added) <= Date.parse(s.updated), `${s.name}: added before updated`);
 		for (const item of s.showcase?.inAction ?? []) {
 			assert.ok(['image', 'excerpt', 'swatches'].includes(item.kind), `${s.name}: item kind`);
 			if (item.kind === 'image') assert.match(item.file, SHOWCASE_PATTERNS.IMAGE_FILE);
@@ -186,4 +194,75 @@ test('englishOnly drops inline CJK terms from descriptions and refuses any left 
 	assert.equal(englishOnly('Plain English only.', 'c'), 'Plain English only.');
 	assert.throws(() => englishOnly('ends in 中文', 'd'), /still has CJK/);
 	assert.throws(() => checkShowcase({ ...showcase(), value: '价值 first' }, 'x'), /in English/);
+});
+
+// ---- Skill dates from git history (skillDates) and how the Site shows them ----
+
+test('skillDates: renames are not updates, unrelated commits change nothing, dates are min and max', () => {
+	const repo = mkdtempSync(join(tmpdir(), 'dates-'));
+	try {
+		const run = (date, ...args) =>
+			execFileSync('git', ['-C', repo, ...args], {
+				encoding: 'utf8',
+				env: { ...process.env, GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' }
+			});
+		const commit = (date, message) => run(date, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', message);
+		run('2026-01-01T00:00:00Z', 'init', '-q');
+		mkdirSync(join(repo, 'old', 'x'), { recursive: true });
+		writeFileSync(join(repo, 'old', 'x', 'SKILL.md'), 'one\n'.repeat(20));
+		run('2026-01-01T00:00:00Z', 'add', '.');
+		commit('2026-01-01T00:00:00Z', 'add x');
+		writeFileSync(join(repo, 'old', 'x', 'SKILL.md'), 'one\n'.repeat(20) + 'two\n');
+		run('2026-03-01T00:00:00Z', 'add', '.');
+		commit('2026-03-01T00:00:00Z', 'edit x');
+		mkdirSync(join(repo, 'inventory', 'skills'), { recursive: true });
+		run('2026-05-01T00:00:00Z', 'mv', 'old/x', 'inventory/skills/x');
+		commit('2026-05-01T00:00:00Z', 'move x (pure rename)');
+		writeFileSync(join(repo, 'unrelated.txt'), 'u\n');
+		run('2026-06-01T00:00:00Z', 'add', '.');
+		commit('2026-06-01T00:00:00Z', 'unrelated');
+		// Git prints a UTC committer date as +00:00 or Z depending on its version: compare instants.
+		const at = (/** @type {{ added: string, updated: string }} */ d) => ({ added: Date.parse(d.added), updated: Date.parse(d.updated) });
+		assert.deepEqual(at(skillDates(repo, 'inventory/skills/x', ['SKILL.md'])), {
+			added: Date.parse('2026-01-01T00:00:00Z'),
+			updated: Date.parse('2026-03-01T00:00:00Z')
+		});
+
+		// A later commit whose committer date is older than the edit (as after a rebase): max still wins.
+		writeFileSync(join(repo, 'inventory', 'skills', 'x', 'SKILL.md'), 'one\n'.repeat(20) + 'three\n');
+		run('2026-02-01T00:00:00Z', 'add', '.');
+		commit('2026-02-01T00:00:00Z', 'back-dated edit');
+		assert.equal(Date.parse(skillDates(repo, 'inventory/skills/x', ['SKILL.md']).updated), Date.parse('2026-03-01T00:00:00Z'));
+
+		// A skill only ever moved, never changed: updated equals added.
+		mkdirSync(join(repo, 'old', 'y'), { recursive: true });
+		writeFileSync(join(repo, 'old', 'y', 'SKILL.md'), 'why\n'.repeat(20));
+		run('2026-07-01T00:00:00Z', 'add', '.');
+		commit('2026-07-01T00:00:00Z', 'add y');
+		run('2026-08-01T00:00:00Z', 'mv', 'old/y', 'inventory/skills/y');
+		commit('2026-08-01T00:00:00Z', 'move y');
+		const y = skillDates(repo, 'inventory/skills/y', ['SKILL.md']);
+		assert.equal(Date.parse(y.added), Date.parse('2026-07-01T00:00:00Z'));
+		assert.equal(y.updated, y.added);
+
+		assert.throws(() => skillDates(repo, 'inventory/skills/x', ['missing.md']), /no commit adds inventory\/skills\/x\/SKILL.md/);
+	} finally {
+		rmSync(repo, { recursive: true, force: true });
+	}
+});
+
+test('recentSkills orders by updated, newest first, then by name; changeLabel compares UTC days', async () => {
+	const { recentSkills, changeLabel, formatDate } = await import('../src/lib/dates.js');
+	const skills = [
+		{ name: 'b', added: '2026-01-01T00:00:00Z', updated: '2026-05-01T00:00:00Z' },
+		{ name: 'a', added: '2026-01-01T00:00:00Z', updated: '2026-05-01T00:00:00Z' },
+		{ name: 'c', added: '2026-06-01T00:00:00Z', updated: '2026-06-01T00:00:00Z' },
+		{ name: 'd', added: '2026-01-01T00:00:00Z', updated: '2026-02-01T00:00:00Z' }
+	];
+	assert.deepEqual(recentSkills(skills, 3).map((s) => s.name), ['c', 'a', 'b']);
+	assert.equal(changeLabel(skills[2]), 'Added');
+	assert.equal(changeLabel(skills[0]), 'Updated');
+	// Same UTC day, different local days in +13:00: still "Added".
+	assert.equal(changeLabel({ added: '2026-11-28T20:19:26+13:00', updated: '2026-11-28T21:37:55+13:00' }), 'Added');
+	assert.equal(formatDate('2026-11-28T23:39:59+13:00'), '28 November 2026');
 });

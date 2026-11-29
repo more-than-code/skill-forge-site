@@ -2,6 +2,7 @@
 	import '$lib/tokens/tokens.css';
 	import '../app.css';
 	import { FAMILY, REPO_URL, SIGN_IN_URL } from '$lib/links';
+	import { formatDate, snapshotDate } from '$lib/catalog';
 
 	let { data, children } = $props();
 </script>
@@ -32,6 +33,9 @@
 		<p>
 			Skill Forge's registry and <code>skf</code> CLI are open source under the MIT licence:
 			<a href={REPO_URL}>more-than-code/skill-forge</a>.
+		</p>
+		<p class="dates">
+			{#if data.siteUpdated}Site last changed <time datetime={data.siteUpdated}>{formatDate(data.siteUpdated)}</time>{' · '}{/if}Skill catalog as of {snapshotDate()}
 		</p>
 		<section class="family" aria-labelledby="family">
 			<h2 id="family">More from the family</h2>
@@ -102,6 +106,10 @@
 	footer {
 		border-top: 1px solid var(--line);
 		font-size: var(--fs-sm);
+	}
+
+	.dates {
+		margin: 0;
 	}
 
 	.family h2 {

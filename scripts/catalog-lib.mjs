@@ -7,7 +7,9 @@ const SKILL_PATH = /^inventory\/skills\/[a-z0-9][a-z0-9-]{0,63}$/;
 // A file path inside a skill folder: plain segments, no dot-only segments, nothing a URL would read specially.
 const FILE_PATH = /^(?!.*(^|\/)\.\.?(\/|$))[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/;
 
-export const PATTERNS = { NAME, VERSION, SKILL_PATH, FILE_PATH };
+// A git committer date (git log --format=%cI): when a skill was added and last changed.
+const DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/;
+export const PATTERNS = { NAME, VERSION, SKILL_PATH, FILE_PATH, DATE };
 
 /**
  * The `description` from a SKILL.md YAML frontmatter block. Handles the forms the registry uses:
@@ -86,7 +88,10 @@ export function buildCatalog(registry, readSkill) {
 			if (!SKILL_PATH.test(skill.path)) throw new Error(`bad path for ${skill.name}: ${skill.path}`);
 			const tags = skill.tags ?? [];
 			for (const tag of tags) if (!NAME.test(tag)) throw new Error(`bad tag on ${skill.name}: ${tag}`);
-			const { description, files, showcase } = readSkill(skill);
+			const { description, files, showcase, added, updated } = readSkill(skill);
+			if (!DATE.test(added ?? '') || !DATE.test(updated ?? '') || Date.parse(added) > Date.parse(updated)) {
+				throw new Error(`bad added/updated dates for ${skill.name}: ${added} / ${updated}`);
+			}
 			if (!description) throw new Error(`no description in ${skill.name}/SKILL.md`);
 			const shown = englishOnly(description, skill.name);
 			for (const file of files) if (!FILE_PATH.test(file)) throw new Error(`bad file in ${skill.name}: ${file}`);
@@ -97,6 +102,8 @@ export function buildCatalog(registry, readSkill) {
 				description: shown,
 				path: skill.path,
 				files,
+				added,
+				updated,
 				showcase: showcase ? checkShowcase(showcase, skill.name) : null
 			};
 		})
@@ -221,4 +228,39 @@ export function checkImage(bytes, rel) {
 		(ext === 'jpg' && bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) ||
 		(ext === 'webp' && bytes.length > 12 && bytes.toString('latin1', 0, 4) === 'RIFF' && bytes.toString('latin1', 8, 12) === 'WEBP');
 	if (!ok) throw new Error(`showcase: ${rel} is not a ${ext} image`);
+}
+
+// ---- Skill dates from git history ----
+
+/**
+ * When a skill was added and when its content last changed, from the history of `repo` (a full
+ * clone). Each tracked file is followed across renames (`--follow -M`); a pure rename (R100) is
+ * not a change, so moving the inventory does not count as an update.
+ * - added: the earliest commit that created the skill's SKILL.md.
+ * - updated: the latest commit that changed any of its files' content; `added` when there is none.
+ * Committer dates need not grow along history (rebases, squashes), so both are min/max over dates.
+ * @param {string} repo @param {string} path the skill folder, e.g. inventory/skills/x @param {string[]} files relative to it
+ * @returns {{ added: string, updated: string }}
+ */
+export function skillDates(repo, path, files) {
+	const log = (/** @type {string} */ file) =>
+		execFileSync('git', ['-C', repo, 'log', '--follow', '-M', '--format=@%cI', '--name-status', '--', `${path}/${file}`], {
+			encoding: 'utf8'
+		});
+	/** @type {{ file: string, date: string, status: string }[]} */
+	const entries = [];
+	for (const file of files) {
+		let date = '';
+		for (const line of log(file).split('\n')) {
+			if (line.startsWith('@')) date = line.slice(1);
+			else if (line.trim() !== '') entries.push({ file, date, status: line.split('\t')[0] });
+		}
+	}
+	const time = (/** @type {string} */ iso) => Date.parse(iso);
+	const adds = entries.filter((e) => e.file === 'SKILL.md' && e.status === 'A');
+	if (adds.length === 0) throw new Error(`no commit adds ${path}/SKILL.md`);
+	const added = adds.reduce((a, b) => (time(b.date) < time(a.date) ? b : a)).date;
+	const changes = entries.filter((e) => e.status !== 'R100');
+	const latest = changes.reduce((a, b) => (time(b.date) > time(a.date) ? b : a), { date: added }).date;
+	return { added, updated: time(latest) < time(added) ? added : latest };
 }

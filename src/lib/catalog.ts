@@ -1,6 +1,9 @@
 // The public catalog snapshot (src/lib/catalog.json, regenerated with `pnpm catalog`) and the
 // figures the site shows. Every number here is computed from the snapshot; nothing is live.
 import data from './catalog.json';
+import { changeLabel, formatDate, recentSkills as recent } from './dates.js';
+
+export { changeLabel, formatDate };
 
 export type Skill = (typeof data.skills)[number];
 
@@ -19,18 +22,18 @@ export function tagCounts(): { tag: string; count: number }[] {
 		.sort((a, b) => b.count - a.count || (a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : 0));
 }
 
+/** The most recently added or changed skills in the snapshot, newest first. */
+export function recentSkills(count: number): Skill[] {
+	return recent(data.skills, count);
+}
+
 export function skillsWithTag(tag: string): Skill[] {
 	return data.skills.filter((skill) => skill.tags.includes(tag));
 }
 
 /** The snapshot's date as "25 November 2026" (UTC, so the build does not depend on its machine's zone). */
 export function snapshotDate(): string {
-	return new Date(data.source.committedAt).toLocaleDateString('en-GB', {
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric',
-		timeZone: 'UTC'
-	});
+	return formatDate(data.source.committedAt);
 }
 
 /** A skill's showcase as scripts/catalog-lib.mjs checkShowcase writes it (JSON import types lose the union). */

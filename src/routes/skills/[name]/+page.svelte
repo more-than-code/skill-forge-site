@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import Showcase from '$lib/Showcase.svelte';
-	import { catalog, showcaseOf } from '$lib/catalog';
+	import { catalog, formatDate, showcaseOf } from '$lib/catalog';
 	import { sourceUrl } from '$lib/links';
 
 	let { data } = $props();
@@ -15,6 +15,10 @@
 <p><a href="/skills">All skills</a></p>
 <h1>{skill.name} <span class="muted version">{skill.version}</span></h1>
 <p class="description">{skill.description}</p>
+<p class="muted dates">
+	Added <time datetime={skill.added}>{formatDate(skill.added)}</time>
+	{#if formatDate(skill.added) !== formatDate(skill.updated)}· Updated <time datetime={skill.updated}>{formatDate(skill.updated)}</time>{/if}
+</p>
 
 {#if skill.tags.length > 0}
 	<p class="tags">
@@ -47,6 +51,10 @@
 
 	h1 {
 		overflow-wrap: anywhere;
+	}
+
+	.dates {
+		font-size: var(--fs-sm);
 	}
 
 	.description {

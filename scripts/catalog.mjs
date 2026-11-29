@@ -10,7 +10,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildCatalog, checkImage, frontmatterDescription, trackedBlob } from './catalog-lib.mjs';
+import { buildCatalog, checkImage, frontmatterDescription, skillDates, trackedBlob } from './catalog-lib.mjs';
 
 const root = process.argv[2];
 if (!root) {
@@ -20,6 +20,11 @@ if (!root) {
 const repo = resolve(root);
 const git = (/** @type {string[]} */ ...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
 
+// Added and updated dates come from the skill's history, so a shallow clone would get them wrong.
+if (git('rev-parse', '--is-shallow-repository') === 'true') {
+	console.error(`catalog: ${repo} is a shallow clone; run git fetch --unshallow there first`);
+	process.exit(1);
+}
 if (git('status', '--porcelain') !== '') {
 	console.error(`catalog: ${repo} has uncommitted changes; use a clean checkout`);
 	process.exit(1);
@@ -41,6 +46,7 @@ const catalog = buildCatalog(registry, (skill) => {
 		.map((file) => file.slice(skill.path.length + 1))
 		.sort();
 	return {
+		...skillDates(repo, skill.path, files),
 		description: frontmatterDescription(readFileSync(join(repo, skill.path, 'SKILL.md'), 'utf8')),
 		files,
 		showcase: readShowcase(skill.name)

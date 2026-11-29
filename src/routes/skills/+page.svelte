@@ -2,7 +2,7 @@
 	import Head from '$lib/Head.svelte';
 	import SkillList from '$lib/SkillList.svelte';
 	import GroupIcon from '$lib/GroupIcon.svelte';
-	import { catalog, snapshotDate, tagCounts } from '$lib/catalog';
+	import { catalog, changeLabel, formatDate, recentSkills, snapshotDate, tagCounts } from '$lib/catalog';
 	import { groupSkills } from '$lib/groups.js';
 
 	const groups = groupSkills(catalog.skills);
@@ -24,6 +24,18 @@
 	<input id="find-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search skills, tags and groups" />
 	<button class="button" type="submit">Search</button>
 </form>
+
+<section class="recent" aria-labelledby="recent">
+	<h2 id="recent">Recently added or updated</h2>
+	<ul role="list">
+		{#each recentSkills(5) as skill (skill.name)}
+			<li>
+				<a href="/skills/{skill.name}">{skill.name}</a>
+				<span class="muted">{changeLabel(skill)} <time datetime={skill.updated}>{formatDate(skill.updated)}</time></span>
+			</li>
+		{/each}
+	</ul>
+</section>
 
 <nav class="jump" aria-label="Skill groups">
 	{#each groups as { group, skills } (group.id)}
@@ -54,6 +66,30 @@
 </details>
 
 <style>
+	.recent {
+		margin-top: var(--space-5);
+	}
+
+	.recent h2 {
+		font-size: var(--fs-md);
+		margin: 0 0 var(--space-2);
+	}
+
+	.recent ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-5);
+		font-size: var(--fs-sm);
+	}
+
+	.recent a {
+		font-weight: var(--fw-bold);
+		margin-right: var(--space-1);
+	}
+
 	.find {
 		display: flex;
 		flex-wrap: wrap;
