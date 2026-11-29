@@ -1,12 +1,13 @@
 # Site gates (README.md). Two tiers:
 #   light: every pull request into dev or main (required to merge into dev).
-#   full:  every push to dev or main (required on a commit before main fast-forwards to it).
+#   full:  every push to dev (required on a commit before main fast-forwards to it). A push to
+#          main is a fast-forward to a commit that already passed full on dev, so it runs nothing.
 # This workflow never deploys; Cloudflare Pages builds and deploys from its own Git integration.
 name: ci
 
 on:
   push:
-    branches: [dev, main]
+    branches: [dev]
   pull_request:
     branches: [dev, main]
   workflow_dispatch:

@@ -99,7 +99,7 @@ robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'sel
 
 Cloudflare Pages builds this public repo through its Git integration: a push to `main` deploys
 production, a push to `dev` deploys a preview. Nobody holds a deploy token. CI
-(`.github/workflows/ci.yml`, GitHub-hosted runners) runs the `light` gates on pull requests and the `full` gates on pushes to `dev` and `main`, and never deploys;
+(`.github/workflows/ci.yml`, GitHub-hosted runners) runs the `light` gates on pull requests and the `full` gates on pushes to `dev` (not `main`: it only fast-forwards to commits that passed `full` on `dev`), and never deploys;
 Pages runs the build and the guard too, so a build that fails the guard is never published.
 
 Pages project settings (set by the maintainer in the Cloudflare dashboard):
