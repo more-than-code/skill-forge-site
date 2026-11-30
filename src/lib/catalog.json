@@ -1,8 +1,8 @@
 {
 	"source": {
 		"repo": "more-than-code/skill-forge",
-		"commit": "814280834e5d9fe3624e105d0e9805962336e5e2",
-		"committedAt": "2026-11-30T11:34:02+00:00"
+		"commit": "8859fcbf18779067d3d8777aa4bb96e43d6914b7",
+		"committedAt": "2026-11-30T11:40:18+00:00"
 	},
 	"registryVersion": "1.4.0",
 	"skills": [
@@ -2320,8 +2320,8 @@
 			"files": [
 				"SKILL.md"
 			],
-			"added": "2026-11-30T11:34:02+00:00",
-			"updated": "2026-11-30T11:34:02+00:00",
+			"added": "2026-11-30T11:40:18+00:00",
+			"updated": "2026-11-30T11:40:18+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
