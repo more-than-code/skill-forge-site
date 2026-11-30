@@ -10,11 +10,60 @@
 	const BOX = 184;
 	const GAP = 40;
 	const PAD = 8;
-	const stages = $derived(showcase.howItWorks.stages);
+	const stages = $derived(showcase.howItWorks?.stages ?? []);
 	const boxHeight = $derived(40 + 16 * Math.max(...stages.map((stage) => stage.lines.length)));
 	const width = $derived(PAD * 2 + stages.length * BOX + (stages.length - 1) * GAP);
 	const height = $derived(boxHeight + PAD * 2);
 	const x = (i: number) => PAD + i * (BOX + GAP);
+
+	// Explainer diagrams (skill-forge docs/SHOWCASE.md), 880 units wide like the stage flow.
+	type Box = { name: string; lines: string[] };
+	const LINE = 15;
+	const maxLines = (boxes: Box[]) => Math.max(...boxes.map((b) => b.lines.length));
+
+	const model = $derived(showcase.model);
+	const modelHeight = $derived(model ? 34 + model.layers.length * 56 - 2 : 0);
+
+	// Operation: reads | the skill and its steps | outputs. Side boxes spread over the centre's height.
+	const operation = $derived(showcase.operation);
+	const TOP = 30;
+	const stepHeight = (b: Box) => 18 + LINE * b.lines.length + 10;
+	const opHeight = $derived.by(() => {
+		if (!operation) return 0;
+		const side = (boxes: Box[]) => boxes.length * (40 + LINE * maxLines(boxes)) + (boxes.length - 1) * 12;
+		const centre = 46 + operation.steps.reduce((sum, b) => sum + stepHeight(b), 0);
+		return Math.max(side(operation.reads), side(operation.outputs), centre);
+	});
+	function column(boxes: Box[], height: number) {
+		const h = 40 + LINE * maxLines(boxes);
+		const gap = boxes.length > 1 ? (height - boxes.length * h) / (boxes.length - 1) : 0;
+		return boxes.map((b, i) => ({ ...b, h, y: boxes.length > 1 ? TOP + i * (h + gap) : TOP + (height - h) / 2 }));
+	}
+	const reads = $derived(operation ? column(operation.reads, opHeight) : []);
+	const outputs = $derived(operation ? column(operation.outputs, opHeight) : []);
+	const steps = $derived.by(() => {
+		if (!operation) return [];
+		let y = TOP + 46;
+		return operation.steps.map((b, i) => {
+			const at = y;
+			y += stepHeight(b);
+			return { ...b, n: i + 1, y: at };
+		});
+	});
+
+	// Fit: the skill in the middle, up to four parts at the corners.
+	const fit = $derived(showcase.fit);
+	const fitRows = $derived(fit && fit.parts.length > 2 ? 2 : 1);
+	const SLOTS = [
+		{ x: 8, y: 8 },
+		{ x: 622, y: 8 },
+		{ x: 8, y: 120 },
+		{ x: 622, y: 120 }
+	];
+	const LINKS_TWO_ROWS = ['M258 48 H340 V80', 'M622 48 H540 V80', 'M258 160 H340 V128', 'M622 160 H540 V128'];
+	const LINKS_ONE_ROW = ['M258 48 H330', 'M622 48 H550'];
+	const fitSkills = $derived(fit ? fit.parts.filter((p) => p.skill) : []);
+	const said = (b: Box) => `${b.name}: ${b.lines.join(' ')}`;
 
 </script>
 
@@ -26,6 +75,71 @@
 	<p class="lead">{showcase.value}</p>
 </section>
 
+{#if model}
+	<section class="showcase" aria-labelledby="model-title">
+		<header class="section-head">
+			<p class="eyebrow">The model</p>
+			<h2 id="model-title">{model.title}</h2>
+		</header>
+		<figure class="figure wide">
+			<svg class="explainer" viewBox="0 0 880 {modelHeight}" role="img" aria-labelledby="model-svg-title" aria-describedby="model-svg-desc">
+				<title id="model-svg-title">{model.title}</title>
+				<desc id="model-svg-desc">{model.layers.map((l) => `${l.name}: ${l.holds}. Changed by: ${l.owner}${l.ownerNote ? `, ${l.ownerNote}` : ''}`).join('. ')}.</desc>
+				<text class="d-label d-head" x="8" y="16">Layer, top to bottom</text>
+				<text class="d-label d-head" x="560" y="16">Who changes it</text>
+				{#each model.layers as layer, i (i)}
+					<rect class={layer.accent ? 'd-box-accent' : 'd-box'} x="8" y={34 + i * 56} width="532" height="46" rx="8" />
+					<text class="d-label d-strong" x="20" y={34 + i * 56 + 20}>{layer.name}</text>
+					<text class="d-label d-small" x="20" y={34 + i * 56 + 36}>{layer.holds}</text>
+					<text class="d-label" x="560" y={34 + i * 56 + 20}>{layer.owner}</text>
+					{#if layer.ownerNote}
+						<text class="d-label d-small" x="560" y={34 + i * 56 + 36}>{layer.ownerNote}</text>
+					{/if}
+				{/each}
+			</svg>
+			{#if model.caption}<figcaption>{model.caption}</figcaption>{/if}
+		</figure>
+	</section>
+{/if}
+
+{#if operation}
+	<section class="showcase" aria-labelledby="how-title">
+		<header class="section-head">
+			<p class="eyebrow">How it works</p>
+			<h2 id="how-title">{operation.title}</h2>
+		</header>
+		<figure class="figure wide">
+			<svg class="explainer" viewBox="0 0 880 {TOP + opHeight + 8}" role="img" aria-labelledby="how-svg-title" aria-describedby="how-svg-desc">
+				<title id="how-svg-title">{operation.title}</title>
+				<desc id="how-svg-desc">It reads: {operation.reads.map(said).join('; ')}. Its steps: {operation.steps.map((b, i) => `${i + 1}. ${b.name}${b.lines.length ? `, ${b.lines.join(' ')}` : ''}`).join('; ')}. It hands back: {operation.outputs.map(said).join('; ')}.</desc>
+				<text class="d-label d-head" x="8" y="16">Reads</text>
+				<text class="d-label d-head" x="310" y="16">The skill</text>
+				<text class="d-label d-head" x="632" y="16">Hands back</text>
+				<g class="d-flow">
+					{#each reads as b, i (i)}<path d="M248 {b.y + b.h / 2} H310" />{/each}
+					{#each outputs as b, i (i)}<path d="M570 {b.y + b.h / 2} H632" />{/each}
+				</g>
+				{#each reads as b, i (i)}
+					<rect class="d-box" x="8" y={b.y} width="240" height={b.h} rx="8" />
+					<text class="d-label d-strong" x="20" y={b.y + 22}>{b.name}</text>
+					{#each b.lines as line, j (j)}<text class="d-label d-small" x="20" y={b.y + 40 + LINE * j}>{line}</text>{/each}
+				{/each}
+				<rect class="d-box-accent" x="310" y={TOP} width="260" height={opHeight} rx="8" />
+				<text class="d-label d-strong" x="326" y={TOP + 24}>{name}</text>
+				{#each steps as b (b.n)}
+					<text class="d-label d-strong" x="326" y={b.y + 14}>{b.n}  {b.name}</text>
+					{#each b.lines as line, j (j)}<text class="d-label d-small" x="342" y={b.y + 30 + LINE * j}>{line}</text>{/each}
+				{/each}
+				{#each outputs as b, i (i)}
+					<rect class="d-box" x="632" y={b.y} width="240" height={b.h} rx="8" />
+					<text class="d-label d-strong" x="644" y={b.y + 22}>{b.name}</text>
+					{#each b.lines as line, j (j)}<text class="d-label d-small" x="644" y={b.y + 40 + LINE * j}>{line}</text>{/each}
+				{/each}
+			</svg>
+			{#if operation.caption}<figcaption>{operation.caption}</figcaption>{/if}
+		</figure>
+	</section>
+{:else if showcase.howItWorks}
 <section class="showcase" aria-labelledby="how-title">
 	<header class="section-head">
 		<p class="eyebrow">How it works</p>
@@ -50,6 +164,57 @@
 		</svg>
 	</figure>
 </section>
+{/if}
+
+{#if fit}
+	<section class="showcase" aria-labelledby="fit-title">
+		<header class="section-head">
+			<p class="eyebrow">Where it fits</p>
+			<h2 id="fit-title">{fit.title}</h2>
+		</header>
+		<figure class="figure wide">
+			<svg class="explainer" viewBox="0 0 880 {fitRows === 2 ? 208 : 96}" role="img" aria-labelledby="fit-svg-title" aria-describedby="fit-svg-desc">
+				<title id="fit-svg-title">{fit.title}</title>
+				<desc id="fit-svg-desc">{name} works with: {fit.parts.map(said).join('; ')}.</desc>
+				<g class="d-flow">
+					{#each fit.parts as _, i (i)}<path d={(fitRows === 2 ? LINKS_TWO_ROWS : LINKS_ONE_ROW)[i]} />{/each}
+				</g>
+				<rect class="d-box-accent" x={fitRows === 2 ? 340 : 330} y={fitRows === 2 ? 80 : 24} width={fitRows === 2 ? 200 : 220} height="48" rx="8" />
+				<text class="d-label d-strong" x="440" y={fitRows === 2 ? 109 : 53} text-anchor="middle">{name}</text>
+				{#each fit.parts as part, i (i)}
+					<rect class="d-box" x={SLOTS[i].x} y={SLOTS[i].y} width="250" height="80" rx="8" />
+					<text class="d-label d-strong" x={SLOTS[i].x + 12} y={SLOTS[i].y + 24}>{part.name}</text>
+					{#each part.lines as line, j (j)}<text class="d-label d-small" x={SLOTS[i].x + 12} y={SLOTS[i].y + 44 + LINE * j}>{line}</text>{/each}
+				{/each}
+			</svg>
+			{#if fit.caption || fitSkills.length > 0}
+				<figcaption>
+					{#if fit.caption}{fit.caption}{/if}
+					{#if fitSkills.length > 0}
+						<span class="related">Skills here: {#each fitSkills as part, i (part.name)}{i > 0 ? ', ' : ''}<a href="/skills/{part.name}">{part.name}</a>{/each}</span>
+					{/if}
+				</figcaption>
+			{/if}
+		</figure>
+	</section>
+{/if}
+
+{#if showcase.useCases}
+	<section class="showcase" aria-labelledby="uses-title">
+		<header class="section-head">
+			<p class="eyebrow">Use cases</p>
+			<h2 id="uses-title">When to reach for it</h2>
+		</header>
+		<ul class="cases">
+			{#each showcase.useCases as use, i (i)}
+				<li>
+					<p class="ask"><span class="muted">You ask:</span> {use.ask}</p>
+					<p class="get"><strong>You get:</strong> {use.get}</p>
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/if}
 
 <section class="showcase" aria-labelledby="workflow-title">
 	<header class="section-head">
@@ -63,6 +228,7 @@
 	</ol>
 </section>
 
+{#if showcase.inAction.length > 0}
 <section class="showcase" aria-labelledby="action-title">
 	<header class="section-head">
 		<p class="eyebrow">See it in action</p>
@@ -96,6 +262,7 @@
 		{/each}
 	</div>
 </section>
+{/if}
 
 <style>
 	.showcase {
@@ -145,6 +312,52 @@
 	/* At most 4 stages (872 units), so text stays near its size; on phones the flow scrolls inside figure.wide. */
 	.figure.wide .flow {
 		min-width: 720px;
+	}
+
+	/* Explainer diagrams are 880 units wide; on phones they scroll inside figure.wide. */
+	.figure.wide .explainer {
+		min-width: 720px;
+	}
+
+	.related {
+		display: block;
+		margin-top: var(--space-1);
+	}
+
+	.cases {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+		gap: var(--space-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.cases li {
+		min-width: 0;
+		padding: var(--space-4);
+		background: var(--surface);
+		box-shadow: var(--edge);
+		border-radius: var(--r-lg);
+	}
+
+	.ask {
+		margin: 0 0 var(--space-2);
+		font-weight: var(--fw-bold);
+	}
+
+	.ask .muted {
+		font-weight: var(--fw-regular);
+	}
+
+	.get {
+		margin: 0;
+		color: var(--ink-2);
+		font-size: var(--fs-sm);
+	}
+
+	.get strong {
+		color: var(--ink);
 	}
 
 	/* The swatch keeps the brand colour as data; its edge makes light swatches visible on the surface. */

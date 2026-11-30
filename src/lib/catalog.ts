@@ -43,9 +43,18 @@ export type ShowcaseItem = { caption: string; source: string } & (
 	| { kind: 'swatches'; swatches: { name: string; hex: string }[] }
 );
 
+export type ShowcaseBox = { name: string; lines: string[] };
 export type Showcase = {
 	value: string;
-	howItWorks: { title: string; stages: { name: string; lines: string[]; accent: boolean }[] };
+	howItWorks: { title: string; stages: { name: string; lines: string[]; accent: boolean }[] } | null;
+	model: {
+		title: string;
+		caption: string | null;
+		layers: { name: string; holds: string; owner: string; ownerNote: string | null; accent: boolean }[];
+	} | null;
+	operation: { title: string; caption: string | null; reads: ShowcaseBox[]; steps: ShowcaseBox[]; outputs: ShowcaseBox[] } | null;
+	fit: { title: string; caption: string | null; parts: (ShowcaseBox & { skill: boolean })[] } | null;
+	useCases: { ask: string; get: string }[] | null;
 	workflow: string[];
 	inAction: ShowcaseItem[];
 };
