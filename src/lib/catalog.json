@@ -1,11 +1,55 @@
 {
 	"source": {
 		"repo": "more-than-code/skill-forge",
-		"commit": "fe12984e7093bacd93869c7b11bca83bab664942",
-		"committedAt": "2026-11-30T04:22:35+00:00"
+		"commit": "2bb1eb18089651ee7789e7bbd18b67e577af3838",
+		"committedAt": "2026-11-30T19:27:53+13:00"
 	},
 	"registryVersion": "1.4.0",
 	"skills": [
+		{
+			"name": "accessibility-review",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"design"
+			],
+			"description": "Run a WCAG 2.1 AA accessibility audit on a design or page. Trigger with \"audit accessibility\", \"check a11y\", \"is this accessible?\", or when reviewing a design for color contrast, keyboard navigation, touch target size, or screen reader behavior before handoff.",
+			"path": "inventory/skills/accessibility-review",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "analyze",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"data"
+			],
+			"description": "Answer data questions -- from quick lookups to full analyses. Use when looking up a single metric, investigating what's driving a trend or drop, comparing segments over time, or preparing a formal data report for stakeholders.",
+			"path": "inventory/skills/analyze",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
 		{
 			"name": "api-contracts",
 			"version": "0.1.0",
@@ -91,6 +135,35 @@
 				"official": true,
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "behavior-diagnosis",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"marketing",
+				"marketing-psychology"
+			],
+			"description": "Diagnoses why a target behaviour is not happening (start a trial, connect data, upgrade, invite a teammate, reorder) using the COM-B model and the motivation-ability-prompt check. Takes a description of the behaviour, optional funnel step counts and a few customer quotes, and returns a behaviour specification, step rates with Wilson 95% intervals, a barrier map where each barrier is tagged observed or assumed, a prompt check, matched intervention functions with coercion and restriction excluded, and ranked changes with friction removal first. Use when the user asks \"why don't users do X\" or \"what is stopping customers from Y\". Quotes are pseudonymised; never predicts a lift.",
+			"path": "inventory/skills/behavior-diagnosis",
+			"files": [
+				"LICENSE",
+				"SKILL.md",
+				"references/barrier-model.md",
+				"references/evidence-grades.md",
+				"references/evidence-ledger.md",
+				"references/hypothesis-card.md",
+				"references/myths.md",
+				"references/rule-register.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Sergey Skripko",
+				"license": "MIT"
 			},
 			"showcase": null
 		},
@@ -231,8 +304,74 @@
 			}
 		},
 		{
+			"name": "brand-review",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"marketing"
+			],
+			"description": "Review content against your brand voice, style guide, and messaging pillars, flagging deviations by severity with specific before/after fixes. Use when checking a draft before it ships, when auditing copy for voice consistency and terminology, or when screening for unsubstantiated claims, missing disclaimers, and other legal flags.",
+			"path": "inventory/skills/brand-review",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "build-dashboard",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"data"
+			],
+			"description": "Build an interactive HTML dashboard with charts, filters, and tables. Use when creating an executive overview with KPI cards, turning query results into a shareable self-contained report, building a team monitoring snapshot, or needing multiple charts with filters in one browser-openable file.",
+			"path": "inventory/skills/build-dashboard",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "campaign-plan",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"marketing"
+			],
+			"description": "Generate a full campaign brief with objectives, audience, messaging, channel strategy, content calendar, and success metrics. Use when planning a product launch, lead-gen push, or awareness campaign, when you need a week-by-week content calendar with dependencies, or when translating a marketing goal into a structured, executable plan.",
+			"path": "inventory/skills/campaign-plan",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
 			"name": "claude-project-steward",
-			"version": "0.4.2",
+			"version": "0.4.3",
 			"tags": [
 				"cloud",
 				"claude-projects",
@@ -246,7 +385,7 @@
 				"diagnose.md"
 			],
 			"added": "2026-11-25T10:52:00+13:00",
-			"updated": "2026-11-30T11:43:26+13:00",
+			"updated": "2026-11-30T19:22:32+13:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -321,6 +460,28 @@
 			"showcase": null
 		},
 		{
+			"name": "competitive-brief",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"marketing"
+			],
+			"description": "Research competitors and generate a positioning and messaging comparison with content gaps, opportunities, and threats. Use when building sales battlecards, when finding positioning gaps and messaging angles competitors haven't claimed, or when a competitor makes a move and you need to assess the impact.",
+			"path": "inventory/skills/competitive-brief",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
 			"name": "computerless-ops",
 			"version": "0.1.0",
 			"tags": [
@@ -345,6 +506,57 @@
 			"showcase": null
 		},
 		{
+			"name": "content-creation",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"marketing"
+			],
+			"description": "Draft marketing content across channels — blog posts, social media, email newsletters, landing pages, press releases, and case studies. Use when writing any marketing content, when you need channel-specific formatting, SEO-optimized copy, headline options, or calls to action.",
+			"path": "inventory/skills/content-creation",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "dark-pattern-check",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"marketing",
+				"marketing-psychology"
+			],
+			"description": "Checks a flow or element against a dated register of US, EU and UK consumer-protection rules. Covers countdowns, stock and activity messages, reviews, \"was/now\" prices, fees, pre-ticked extras, free trials, renewals, cancellation paths, consent banners, repeat prompts, streak or expiry rewards and disguised ads. Returns, per element, the fact that makes it legitimate, facts to confirm, the rules it may engage with read dates, a risk triage, a sign-up vs cancel count and an honest version that keeps the business goal. Use when the user asks \"is this allowed\", \"is this a dark pattern\", \"is this manipulative\" or whether a countdown, badge, trial or cancel path breaks US, EU or UK consumer-protection rules. Also use when asked to write, build or tune one of these elements (a \"was\" price, a restarting timer, a stock badge, hidden trial terms, a streak-loss message), to check the request first; a deceptive version is declined and an honest one given. Not legal advice; never declares anything compliant.",
+			"path": "inventory/skills/dark-pattern-check",
+			"files": [
+				"LICENSE",
+				"SKILL.md",
+				"references/ethics-tests.md",
+				"references/evidence-grades.md",
+				"references/evidence-ledger.md",
+				"references/hypothesis-card.md",
+				"references/myths.md",
+				"references/rule-register.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Sergey Skripko",
+				"license": "MIT"
+			},
+			"showcase": null
+		},
+		{
 			"name": "data-migration",
 			"version": "0.1.0",
 			"tags": [
@@ -361,6 +573,28 @@
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "data-visualization",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"data"
+			],
+			"description": "Create effective data visualizations with Python (matplotlib, seaborn, plotly). Use when building charts, choosing the right chart type for a dataset, creating publication-quality figures, or applying design principles like accessibility and color theory.",
+			"path": "inventory/skills/data-visualization",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
 			"showcase": null
@@ -459,6 +693,50 @@
 			"showcase": null
 		},
 		{
+			"name": "design-critique",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"design"
+			],
+			"description": "Get structured design feedback on usability, hierarchy, and consistency. Trigger with \"review this design\", \"critique this mockup\", \"what do you think of this screen?\", or when sharing a Figma link or screenshot for feedback at any stage from exploration to final polish.",
+			"path": "inventory/skills/design-critique",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "design-handoff",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"design"
+			],
+			"description": "Generate developer handoff specs from a design. Use when a design is ready for engineering and needs a spec sheet covering layout, design tokens, component props, interaction states, responsive breakpoints, edge cases, and animation details.",
+			"path": "inventory/skills/design-handoff",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
 			"name": "design-sync-flutter",
 			"version": "0.2.3",
 			"tags": [
@@ -506,6 +784,28 @@
 			"showcase": null
 		},
 		{
+			"name": "design-system",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"design"
+			],
+			"description": "Audit, document, or extend your design system. Use when checking for naming inconsistencies or hardcoded values across components, writing documentation for a component's variants, states, and accessibility notes, or designing a new pattern that fits the existing system.",
+			"path": "inventory/skills/design-system",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
 			"name": "disk-cleanup",
 			"version": "0.1.0",
 			"tags": [
@@ -526,6 +826,78 @@
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "email-sequence",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"marketing"
+			],
+			"description": "Design and draft multi-email sequences with full copy, timing, branching logic, exit conditions, and performance benchmarks. Use when building onboarding, lead nurture, re-engagement, win-back, or product launch flows, when you need a complete drip campaign with A/B test suggestions, or when mapping a sequence end-to-end with a flow diagram.",
+			"path": "inventory/skills/email-sequence",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "evidence-check",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"marketing",
+				"marketing-psychology"
+			],
+			"description": "Grades psychology claims used in marketing against the original studies, replications, meta-analyses and field results in a cited evidence ledger. Takes a named effect, bias, statistic or rule of thumb (\"losses hurt twice as much\", \"the paradox of choice\", \"the Rule of 7\", \"Zeigarnik open loops\"), or a deck, memo or post that makes such claims, and returns one evidence card per claim with a grade from A (robust) to D (failed or folklore), P for practitioner anecdotes, the conditions where it holds, and an accurate rewrite. Use when the user asks whether an effect is real, overrated, replicated or safe to repeat. Never invents a study, a citation or an effect size.",
+			"path": "inventory/skills/evidence-check",
+			"files": [
+				"LICENSE",
+				"SKILL.md",
+				"references/evidence-grades.md",
+				"references/evidence-ledger.md",
+				"references/hypothesis-card.md",
+				"references/myths.md",
+				"references/rule-register.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Sergey Skripko",
+				"license": "MIT"
+			},
+			"showcase": null
+		},
+		{
+			"name": "explore-data",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"data"
+			],
+			"description": "Profile and explore a dataset to understand its shape, quality, and patterns. Use when encountering a new table or file, checking null rates and column distributions, spotting data quality issues like duplicates or suspicious values, or deciding which dimensions and metrics to analyze.",
+			"path": "inventory/skills/explore-data",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
 			"showcase": null
@@ -571,6 +943,29 @@
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "frontend-design",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"design",
+				"frontend"
+			],
+			"description": "Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults.",
+			"path": "inventory/skills/frontend-design",
+			"files": [
+				"LICENSE.txt",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
 			"showcase": null
@@ -794,7 +1189,7 @@
 		},
 		{
 			"name": "local-to-cloud-migration",
-			"version": "0.2.0",
+			"version": "0.3.0",
 			"tags": [
 				"migration",
 				"cloud",
@@ -802,13 +1197,14 @@
 				"workstation",
 				"cleanup"
 			],
-			"description": "Move a project's local Claude Code work into cloud sessions (Claude Project threads, cloud sessions) and then retire it from the machine: a read-only audit of each clone and of the Claude session data, a harvest plan the owner confirms before anything moves, a rescue that scans for secrets before every push or copy, a check from the cloud that everything arrived, and a delete only after the owner's yes on an exact list. Any OS. Activate when the owner asks to move a project off a machine to cloud sessions, harvest or migrate local Claude Code sessions, or retire a project's clones and session data from a machine. For freeing disk space on a machine that stays in use, use disk-cleanup.",
+			"description": "Move a project's local Claude Code work into cloud sessions (Claude Project threads, cloud sessions) and then retire it from the machine: a read-only audit of each clone and of the Claude session data, a harvest plan whose defaults apply and whose moves off the machine the owner confirms in one yes, a rescue that scans for secrets before every push or copy, a check from the cloud that everything arrived, and a delete only after the owner's yes on an exact list. Any OS. Activate when the owner asks to move a project off a machine to cloud sessions, harvest or migrate local Claude Code sessions, or retire a project's clones and session data from a machine. For freeing disk space on a machine that stays in use, use disk-cleanup.",
 			"path": "inventory/skills/local-to-cloud-migration",
 			"files": [
-				"SKILL.md"
+				"SKILL.md",
+				"scripts/secret-scan.mjs"
 			],
 			"added": "2026-11-28T20:23:20+13:00",
-			"updated": "2026-11-30T11:17:46+13:00",
+			"updated": "2026-11-30T19:22:24+13:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -859,6 +1255,59 @@
 			"showcase": null
 		},
 		{
+			"name": "performance-report",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"marketing"
+			],
+			"description": "Build a marketing performance report with key metrics, trend analysis, wins and misses, and prioritized optimization recommendations. Use when wrapping a campaign, when preparing weekly, monthly, or quarterly channel summaries for stakeholders, or when you need data translated into an executive summary with next-period priorities.",
+			"path": "inventory/skills/performance-report",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "persuasion-audit",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"marketing",
+				"marketing-psychology"
+			],
+			"description": "Audits an existing page, email, paywall, ad text or onboarding screen for the influence levers it uses. Each lever is quoted, given an evidence grade from a cited ledger, paired with the fact that must be true for it to be legitimate, and checked against a dated US, EU and UK rule register; proof elements are scored and missing proof gets a collection plan. Use when the user pastes or links an asset and asks what psychology it uses, which levers to keep, fix or remove, or how to make it more convincing honestly. A situation mode handles \"which principles fit our onboarding emails?\" when there is no asset. Never invents proof and never predicts a lift.",
+			"path": "inventory/skills/persuasion-audit",
+			"files": [
+				"LICENSE",
+				"SKILL.md",
+				"references/barrier-model.md",
+				"references/ethics-tests.md",
+				"references/evidence-grades.md",
+				"references/evidence-ledger.md",
+				"references/hypothesis-card.md",
+				"references/myths.md",
+				"references/proof-scoring.md",
+				"references/rule-register.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Sergey Skripko",
+				"license": "MIT"
+			},
+			"showcase": null
+		},
+		{
 			"name": "podman-utilization",
 			"version": "0.1.0",
 			"tags": [
@@ -877,6 +1326,36 @@
 				"official": true,
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "price-framing",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"marketing",
+				"marketing-psychology"
+			],
+			"description": "Reads how prices are presented, with the arithmetic shown. Takes price points, tier tables, plan features, monthly and annual prices, discounts, \"was\" prices or trial terms and returns a normalised table (per month, per seat, annual saving, months free, per day), the anchor order and pre-selected plan, a decoy dominance matrix that treats price as an attribute, a price-ending check, percent vs amount discount framing, and the rule cells for reference prices, fees, pre-ticked extras and trials. Use when the user asks to check the prices, tiers, anchoring, decoys or discount framing on a pricing page or paywall. Evidence grades come from a cited ledger. Evaluates the prices given; never proposes a new price unless the user asks, never writes the pricing page itself, and never predicts a lift.",
+			"path": "inventory/skills/price-framing",
+			"files": [
+				"LICENSE",
+				"SKILL.md",
+				"references/ethics-tests.md",
+				"references/evidence-grades.md",
+				"references/evidence-ledger.md",
+				"references/hypothesis-card.md",
+				"references/myths.md",
+				"references/price-checks.md",
+				"references/rule-register.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Sergey Skripko",
+				"license": "MIT"
 			},
 			"showcase": null
 		},
@@ -947,7 +1426,7 @@
 		},
 		{
 			"name": "quiet-ui-style-guide",
-			"version": "0.1.0",
+			"version": "0.1.1",
 			"tags": [
 				"frontend",
 				"design",
@@ -959,7 +1438,7 @@
 				"SKILL.md"
 			],
 			"added": "2026-11-28T21:41:07+13:00",
-			"updated": "2026-11-28T21:41:07+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -1021,6 +1500,28 @@
 					}
 				]
 			}
+		},
+		{
+			"name": "research-synthesis",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"design"
+			],
+			"description": "Synthesize user research into themes, insights, and recommendations. Use when you have interview transcripts, survey results, usability test notes, support tickets, or NPS responses that need to be distilled into patterns, user segments, and prioritized next steps.",
+			"path": "inventory/skills/research-synthesis",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
 		},
 		{
 			"name": "review-checklist",
@@ -1183,6 +1684,28 @@
 			"showcase": null
 		},
 		{
+			"name": "seo-audit",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"marketing"
+			],
+			"description": "Run a comprehensive SEO audit — keyword research, on-page analysis, content gaps, technical checks, and competitor comparison. Use when assessing a site's SEO health, when finding keyword opportunities and content gaps competitors own, or when you need a prioritized action plan split into quick wins and strategic investments.",
+			"path": "inventory/skills/seo-audit",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
 			"name": "session-roles",
 			"version": "0.4.4",
 			"tags": [
@@ -1208,7 +1731,7 @@
 		},
 		{
 			"name": "skill-forge-authoring",
-			"version": "0.4.1",
+			"version": "0.5.0",
 			"tags": [
 				"skill-forge",
 				"agent-facing",
@@ -1219,10 +1742,11 @@
 			"path": "inventory/skills/skill-forge-authoring",
 			"files": [
 				"EXAMPLES.md",
-				"SKILL.md"
+				"SKILL.md",
+				"WRITING.md"
 			],
 			"added": "2026-07-18T12:03:49+12:00",
-			"updated": "2026-09-24T21:15:28+12:00",
+			"updated": "2026-11-30T19:22:40+13:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -1248,6 +1772,50 @@
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "sql-queries",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"data"
+			],
+			"description": "Write correct, performant SQL across all major data warehouse dialects (Snowflake, BigQuery, Databricks, PostgreSQL, etc.). Use when writing queries, optimizing slow SQL, translating between dialects, or building complex analytical queries with CTEs, window functions, or aggregations.",
+			"path": "inventory/skills/sql-queries",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "statistical-analysis",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"data"
+			],
+			"description": "Apply statistical methods including descriptive stats, trend analysis, outlier detection, and hypothesis testing. Use when analyzing distributions, testing for significance, detecting anomalies, computing correlations, or interpreting statistical results.",
+			"path": "inventory/skills/statistical-analysis",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
 			"showcase": null
@@ -1438,6 +2006,72 @@
 			"showcase": null
 		},
 		{
+			"name": "user-research",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"design"
+			],
+			"description": "Plan, conduct, and synthesize user research. Trigger with \"user research plan\", \"interview guide\", \"usability test\", \"survey design\", \"research questions\", or when the user needs help with any aspect of understanding their users through research.",
+			"path": "inventory/skills/user-research",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "ux-copy",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"design"
+			],
+			"description": "Write or review UX copy — microcopy, error messages, empty states, CTAs. Trigger with \"write copy for\", \"what should this button say?\", \"review this error message\", or when naming a CTA, wording a confirmation dialog, filling an empty state, or writing onboarding text.",
+			"path": "inventory/skills/ux-copy",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "validate-data",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"data"
+			],
+			"description": "QA an analysis before sharing -- methodology, accuracy, and bias checks. Use when reviewing an analysis before a stakeholder presentation, spot-checking calculations and aggregation logic, verifying a SQL query's results look right, or assessing whether conclusions are actually supported by the data.",
+			"path": "inventory/skills/validate-data",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:27:53+13:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
 			"name": "vercel-deploy",
 			"version": "0.1.0",
 			"tags": [
@@ -1461,7 +2095,7 @@
 		}
 	],
 	"counts": {
-		"skills": 50,
+		"skills": 77,
 		"subagentSets": 4,
 		"hookSets": 2,
 		"instructionVariants": 2
