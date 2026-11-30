@@ -1,8 +1,8 @@
 {
 	"source": {
 		"repo": "more-than-code/skill-forge",
-		"commit": "2bb1eb18089651ee7789e7bbd18b67e577af3838",
-		"committedAt": "2026-11-30T19:27:53+13:00"
+		"commit": "78fd9b63ee1c55eb0cdb5ee70eb8e2459326afd6",
+		"committedAt": "2026-11-30T10:21:52+00:00"
 	},
 	"registryVersion": "1.4.0",
 	"skills": [
@@ -371,21 +371,21 @@
 		},
 		{
 			"name": "claude-project-steward",
-			"version": "0.4.3",
+			"version": "0.5.0",
 			"tags": [
 				"cloud",
 				"claude-projects",
 				"setup",
 				"diagnosis"
 			],
-			"description": "Set up, check and repair how a Claude Project's threads get their instructions, skills and subagents from Skill Forge — the cloud environment's setup script, the topic line, the Project instructions and each repository's CLAUDE.md/AGENTS.md. Activate when the owner asks to set up Skill Forge for a Project, to check a Project's setup or context, why threads miss rules or skills, or why rules load twice; also when a thread notices its workflow rules, skills or subagents missing or duplicated, or when a local session finds a repo's declared skills missing.",
+			"description": "Set up, check and repair how a Claude Project's threads get their instructions, skills and subagents from Skill Forge — the cloud environment's setup script, the topic line, the Project instructions and each repository's CLAUDE.md/AGENTS.md. Activate when the owner asks to set up Skill Forge for a Project, to check a Project's setup or context, why threads miss rules or skills, or why rules load twice; also when a thread notices its workflow rules, skills or subagents missing or duplicated, when the owner asks which skills a Project's repos are missing or no longer use, or when a local session finds a repo's declared skills missing.",
 			"path": "inventory/skills/claude-project-steward",
 			"files": [
 				"SKILL.md",
 				"diagnose.md"
 			],
 			"added": "2026-11-25T10:52:00+13:00",
-			"updated": "2026-11-30T19:22:32+13:00",
+			"updated": "2026-11-30T10:04:48+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -1731,7 +1731,7 @@
 		},
 		{
 			"name": "skill-forge-authoring",
-			"version": "0.5.0",
+			"version": "0.5.1",
 			"tags": [
 				"skill-forge",
 				"agent-facing",
@@ -1746,7 +1746,29 @@
 				"WRITING.md"
 			],
 			"added": "2026-07-18T12:03:49+12:00",
-			"updated": "2026-11-30T19:22:40+13:00",
+			"updated": "2026-11-30T19:42:16+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "skill-forge-import",
+			"version": "0.1.1",
+			"tags": [
+				"skill-forge",
+				"registry"
+			],
+			"description": "Bring third-party skills (from a Claude plugin, a public skills repo, or an installed copy) into the Skill Forge inventory with their source, commit, licence and NOTICE, so projects declare them per project instead of loading a plugin account-wide. Also finds skills a project needs in the inventory and the registry's trusted sources (discovery, called by claude-project-steward), checks imported skills for upstream updates, and says when a plugin is safe to remove. Activate when the owner wants a plugin's skills, or any skill written by someone else, added to the registry or updated, or asks whether a plugin can go. Not for writing your own skill (skill-forge-authoring) or choosing a repo's skills from the inventory alone (skill-forge-project).",
+			"path": "inventory/skills/skill-forge-import",
+			"files": [
+				"SKILL.md",
+				"scripts/upstream-check.mjs"
+			],
+			"added": "2026-11-30T19:42:16+13:00",
+			"updated": "2026-11-30T09:56:27+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -1769,6 +1791,28 @@
 			],
 			"added": "2026-07-20T00:58:31+12:00",
 			"updated": "2026-11-25T18:12:48+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "social-posts",
+			"version": "0.1.0",
+			"tags": [
+				"marketing",
+				"social",
+				"writing"
+			],
+			"description": "Plan and draft the owner's own social posts for X and LinkedIn, which they publish by hand: a posting calendar that mixes their themes, drafts fitted to each platform, one consistent voice, and a log of what went out so posts and angles are not repeated. Activate when the user asks for a post, a thread, a week of posts or a posting plan for X or LinkedIn, or asks what they have already posted, even without saying \"social\". Not for publishing or scheduling through a service or API (it never posts), for other channels (content-creation), or for a full multi-channel campaign brief (campaign-plan).",
+			"path": "inventory/skills/social-posts",
+			"files": [
+				"SKILL.md"
+			],
+			"added": "2026-11-30T10:21:52+00:00",
+			"updated": "2026-11-30T10:21:52+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -2095,7 +2139,7 @@
 		}
 	],
 	"counts": {
-		"skills": 77,
+		"skills": 79,
 		"subagentSets": 4,
 		"hookSets": 2,
 		"instructionVariants": 2

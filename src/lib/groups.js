@@ -61,6 +61,7 @@ export const SKILL_GROUPS = {
 	'skill-forge-project': { group: 'setup', line: 'Pick the right registry skills for a repository and apply them.' },
 	'skill-forge-authoring': { group: 'setup', line: 'Write and version skills in the Skill Forge registry.' },
 	'aws-toolkit-skills': { group: 'setup', line: 'Fetch an AWS Agent Toolkit skill into a project when a task needs it.' },
+	'skill-forge-import': { group: 'setup', line: 'Bring other people\'s skills into the registry with their source and licence.' },
 	'codex-config-toml': { group: 'setup', line: 'Edit the Codex CLI configuration file safely.' },
 
 	'session-roles': { group: 'roles', line: 'How several role sessions share one product and hand work over.' },
@@ -101,6 +102,7 @@ export const SKILL_GROUPS = {
 	'content-creation': { group: 'marketing', line: 'Draft blog posts, social posts, newsletters and case studies.' },
 	'email-sequence': { group: 'marketing', line: 'Design multi-email sequences with copy, timing and branching.' },
 	'performance-report': { group: 'marketing', line: 'Report marketing results with trends and next steps.' },
+	'social-posts': { group: 'marketing', line: 'Plan and draft your own X and LinkedIn posts; you publish them.' },
 	'seo-audit': { group: 'marketing', line: 'Keywords, on-page checks, content gaps and technical SEO.' },
 	'behavior-diagnosis': { group: 'marketing', line: 'Find why users do not take a target action, with COM-B.' },
 	'dark-pattern-check': { group: 'marketing', line: 'Check a flow against US, EU and UK consumer-protection rules.' },
