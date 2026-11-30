@@ -31,7 +31,7 @@
 <footer>
 	<div class="wrap muted">
 		<p>
-			Skill Forge's registry and <code>skf</code> CLI are open source under the MIT licence:
+			Skill Forge's registry and <code>skf</code> CLI are open source under the Apache 2.0 licence:
 			<a href={REPO_URL}>more-than-code/skill-forge</a>.
 		</p>
 		<p class="dates">

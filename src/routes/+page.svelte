@@ -340,7 +340,7 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			</tr>
 			<tr>
 				<th scope="row">License or price</th>
-				<td data-label="Skill Forge">MIT.</td>
+				<td data-label="Skill Forge">Apache 2.0.</td>
 				<td data-label="Claude Code plugins">Part of Claude Code.</td>
 				<td data-label="skills CLI (skills.sh)">MIT.</td>
 				<td data-label="OpenSkills">Apache 2.0.</td>
