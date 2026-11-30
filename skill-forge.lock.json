@@ -3,10 +3,15 @@
   "registry": {
     "name": "skill-forge",
     "version": "1.4.0",
-    "commit": "887067805fabd5438efa08c6c817e037013f36f5",
-    "lockIntegrity": "sha256-WSs687fofErToMk+gpEulBMZWSF+Y2MvIq6oNm2NAZE="
+    "commit": "78fd9b63ee1c55eb0cdb5ee70eb8e2459326afd6",
+    "lockIntegrity": "sha256-vecCcuzeIeDHBTGAD4+4upZv2VsTtPUp8C8OlSaAKFM="
   },
   "skills": {
+    "accessibility-review": {
+      "version": "0.1.0",
+      "integrity": "sha256-guBc3qRiUASclr0lLD+dd4aTce0TzXcnXCIPPDXknTA=",
+      "source": "registry"
+    },
     "brand-palette-roles": {
       "version": "0.1.0",
       "integrity": "sha256-daai6twjAgURuH6JfFxsAiCAoC9jFgTtEo6lq+utiec=",
@@ -50,6 +55,11 @@
     "ui-design-tokens": {
       "version": "0.1.1",
       "integrity": "sha256-FHxaOxJdeTnwUVs+ByzDTclO2wD83TxA5FntfV6utmE=",
+      "source": "registry"
+    },
+    "ux-copy": {
+      "version": "0.1.0",
+      "integrity": "sha256-+FH5yVxZimB6oqeu0PYUswA4qmpK1jJYqSGZ7IYxw8I=",
       "source": "registry"
     }
   }
