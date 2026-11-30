@@ -15,7 +15,9 @@ export const GROUPS = [
 	{ id: 'ops', title: 'Release and operations', blurb: 'Deploys, production readiness, containers and machines.' },
 	{ id: 'setup', title: 'Agent setup', blurb: 'Skill Forge, Claude Projects and agent tool configuration.' },
 	{ id: 'roles', title: 'Roles and teamwork', blurb: 'Several agent sessions, or an agent and a worker, sharing one product.' },
-	{ id: 'stack', title: 'Stack-specific', blurb: 'Rules for one platform, SDK or service.' }
+	{ id: 'stack', title: 'Stack-specific', blurb: 'Rules for one platform, SDK or service.' },
+	{ id: 'data', title: 'Data and analysis', blurb: 'Queries, exploration, statistics, charts and checks before sharing.' },
+	{ id: 'marketing', title: 'Marketing and growth', blurb: 'Campaigns, content, SEO, reports and the psychology of persuasion.' }
 ];
 
 /** @type {Record<string, { group: string, line: string }>} */
@@ -76,6 +78,36 @@ export const SKILL_GROUPS = {
 	'supabase-postgres': { group: 'stack', line: 'Use Supabase as plain Postgres from an app with its own sessions.' },
 	'llm-integration': { group: 'stack', line: 'Validation and safe defaults for LLM calls in automated workflows.' },
 	'llm-json-portable': { group: 'stack', line: 'Get reliable JSON from any OpenAI-compatible model.' },
+	'accessibility-review': { group: 'design', line: 'Audit a design or page against WCAG 2.1 AA.' },
+	'design-critique': { group: 'design', line: 'Structured feedback on usability, hierarchy and consistency.' },
+	'design-handoff': { group: 'design', line: 'Turn a finished design into a spec sheet for engineers.' },
+	'design-system': { group: 'design', line: 'Audit, document or extend a design system.' },
+	'frontend-design': { group: 'design', line: 'Choose a distinctive visual direction, type and layout for new UI.' },
+	'research-synthesis': { group: 'design', line: 'Turn interviews, surveys and test notes into themes and insights.' },
+	'user-research': { group: 'design', line: 'Plan and run interviews, usability tests and surveys.' },
+	'ux-copy': { group: 'design', line: 'Write or review microcopy, error messages, empty states and buttons.' },
+
+	'analyze': { group: 'data', line: 'Answer data questions, from a quick lookup to a full analysis.' },
+	'build-dashboard': { group: 'data', line: 'Build an HTML dashboard with KPI cards, charts, filters and tables.' },
+	'data-visualization': { group: 'data', line: 'Pick the right chart and draw it with Python.' },
+	'explore-data': { group: 'data', line: 'Profile a new table or file: shape, quality, nulls and patterns.' },
+	'sql-queries': { group: 'data', line: 'Write correct, fast SQL for the major warehouse dialects.' },
+	'statistical-analysis': { group: 'data', line: 'Descriptive stats, trends, outliers and hypothesis tests.' },
+	'validate-data': { group: 'data', line: 'Check an analysis for method, accuracy and bias before sharing.' },
+
+	'brand-review': { group: 'marketing', line: 'Check content against brand voice and style, with before/after fixes.' },
+	'campaign-plan': { group: 'marketing', line: 'A full campaign brief: audience, messaging, channels and calendar.' },
+	'competitive-brief': { group: 'marketing', line: 'Compare competitors\' positioning and find content gaps.' },
+	'content-creation': { group: 'marketing', line: 'Draft blog posts, social posts, newsletters and case studies.' },
+	'email-sequence': { group: 'marketing', line: 'Design multi-email sequences with copy, timing and branching.' },
+	'performance-report': { group: 'marketing', line: 'Report marketing results with trends and next steps.' },
+	'seo-audit': { group: 'marketing', line: 'Keywords, on-page checks, content gaps and technical SEO.' },
+	'behavior-diagnosis': { group: 'marketing', line: 'Find why users do not take a target action, with COM-B.' },
+	'dark-pattern-check': { group: 'marketing', line: 'Check a flow against US, EU and UK consumer-protection rules.' },
+	'evidence-check': { group: 'marketing', line: 'Grade the psychology claims in marketing against the research.' },
+	'persuasion-audit': { group: 'marketing', line: 'List the influence levers a page uses, each graded by evidence.' },
+	'price-framing': { group: 'marketing', line: 'Read how prices are presented, with the arithmetic shown.' },
+
 	'ica-llm-gateway': { group: 'stack', line: 'Point a project or agent CLI at the IBM Consulting Advantage gateway.' }
 };
 

@@ -33,6 +33,12 @@
 		<path d="M3.5 19.5c.6-3 2.8-5 5.5-5s4.9 2 5.5 5" />
 		<circle cx="16.5" cy="9.5" r="2.5" />
 		<path d="M16 14.6c2.3.2 4 1.9 4.5 4.4" />
+	{:else if id === 'data'}
+		<path d="M4 20h16" />
+		<path d="M7 16v-4M12 16V6M17 16v-7" />
+	{:else if id === 'marketing'}
+		<path d="M4 10v4h3l7 4.5v-13L7 10Z" />
+		<path d="M17.5 9.5a3.5 3.5 0 0 1 0 5" />
 	{:else}
 		<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8Z" />
 		<path d="m3.5 12 8.5 4.5 8.5-4.5" />
