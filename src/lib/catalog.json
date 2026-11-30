@@ -1,8 +1,8 @@
 {
 	"source": {
 		"repo": "more-than-code/skill-forge",
-		"commit": "78fd9b63ee1c55eb0cdb5ee70eb8e2459326afd6",
-		"committedAt": "2026-11-30T10:21:52+00:00"
+		"commit": "8859fcbf18779067d3d8777aa4bb96e43d6914b7",
+		"committedAt": "2026-11-30T11:40:18+00:00"
 	},
 	"registryVersion": "1.4.0",
 	"skills": [
@@ -236,6 +236,10 @@
 						}
 					]
 				},
+				"model": null,
+				"operation": null,
+				"fit": null,
+				"useCases": null,
 				"workflow": [
 					"Collect the brand's seed colours and the look (light or dark).",
 					"Run palette.mjs with the seeds; it reports every role and every contrast check.",
@@ -371,7 +375,7 @@
 		},
 		{
 			"name": "claude-project-steward",
-			"version": "0.5.0",
+			"version": "0.5.1",
 			"tags": [
 				"cloud",
 				"claude-projects",
@@ -385,13 +389,213 @@
 				"diagnose.md"
 			],
 			"added": "2026-11-25T10:52:00+13:00",
-			"updated": "2026-11-30T10:04:48+00:00",
+			"updated": "2026-11-30T11:03:24+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
-			"showcase": null
+			"showcase": {
+				"value": "Every thread in a Project starts with the same rules, skills and subagents, each loaded once. When one is missing or doubled, the steward names the layer at fault and drafts the exact fix for whoever can make it.",
+				"howItWorks": null,
+				"model": {
+					"title": "A thread loads five layers at start, and every line belongs in exactly one",
+					"caption": "From the skill's layer table, tested in Project threads 2026-11-24 to 11-28. The steward checks all five; repo hooks never run in a thread.",
+					"layers": [
+						{
+							"name": "Topic line",
+							"holds": "what the Project is, in 1 or 2 sentences",
+							"owner": "Owner pastes",
+							"ownerNote": null,
+							"accent": false
+						},
+						{
+							"name": "Project instructions",
+							"holds": "how it works across repos: base branch, who merges",
+							"owner": "Owner pastes",
+							"ownerNote": null,
+							"accent": false
+						},
+						{
+							"name": "~/.claude from the setup script",
+							"holds": "workflow rules, subagents, each declared skill once",
+							"owner": "Owner pastes the declaration",
+							"ownerNote": "repos declare skills by PR",
+							"accent": true
+						},
+						{
+							"name": "Each repo's CLAUDE.md = @AGENTS.md",
+							"holds": "that repo's facts and gates, from its default branch",
+							"owner": "Threads, by PR",
+							"ownerNote": null,
+							"accent": false
+						},
+						{
+							"name": "Account connectors and plugins",
+							"holds": "tools, in every chat of the account",
+							"owner": "Owner, in claude.ai",
+							"ownerNote": null,
+							"accent": false
+						}
+					]
+				},
+				"operation": {
+					"title": "It reads the whole setup, then hands each fix to whoever can make it",
+					"caption": "doctor is read-only. Pasted settings and merged PRs reach new threads; a top-up or refresh also reaches the current one.",
+					"reads": [
+						{
+							"name": "Doctor report",
+							"lines": [
+								"skf-cloud.mjs doctor: setup,",
+								"repos, skills, SKF_REF"
+							]
+						},
+						{
+							"name": "Start-up context",
+							"lines": [
+								"Project instructions and the",
+								"setup-script block received"
+							]
+						},
+						{
+							"name": "Each repo",
+							"lines": [
+								"CLAUDE.md, AGENTS.md,",
+								"skill-forge.json, branches"
+							]
+						},
+						{
+							"name": "Its own tool list",
+							"lines": [
+								"connectors and skills the",
+								"Project never uses"
+							]
+						}
+					],
+					"steps": [
+						{
+							"name": "Diagnose",
+							"lines": [
+								"doctor, then the diagnose.md",
+								"checklist; skill gap report"
+							]
+						},
+						{
+							"name": "Draft",
+							"lines": [
+								"exact text the owner pastes"
+							]
+						},
+						{
+							"name": "Fix repos by PR",
+							"lines": [
+								"one per repo, into the base"
+							]
+						},
+						{
+							"name": "Verify",
+							"lines": [
+								"a new thread runs doctor:",
+								"no issues, each skill once"
+							]
+						}
+					],
+					"outputs": [
+						{
+							"name": "Thread fixes now",
+							"lines": [
+								"install --top-up adds missing",
+								"skills; --refresh updates",
+								"this thread to main"
+							]
+						},
+						{
+							"name": "Owner pastes",
+							"lines": [
+								"setup-script block, topic",
+								"line, Project instructions",
+								"(it cannot edit settings)"
+							]
+						},
+						{
+							"name": "Thread opens PRs",
+							"lines": [
+								"CLAUDE.md = @AGENTS.md, drop",
+								"vendored copies, add or drop",
+								"declared skills; never merges"
+							]
+						}
+					]
+				},
+				"fit": {
+					"title": "It runs Skill Forge's cloud installer and calls on two other skills",
+					"caption": "It also recommends each repo's opt-in ensure hook, so local sessions on any machine install the declared skills.",
+					"parts": [
+						{
+							"name": "skf-cloud.mjs",
+							"lines": [
+								"runs its doctor, install",
+								"--top-up and --refresh"
+							],
+							"skill": false
+						},
+						{
+							"name": "skill-forge-import",
+							"lines": [
+								"finds skills the registry",
+								"lacks, trusted sources only"
+							],
+							"skill": true
+						},
+						{
+							"name": "Thread-start refresh hook",
+							"lines": [
+								"brings each new thread to",
+								"main; setup installs it"
+							],
+							"skill": false
+						},
+						{
+							"name": "skill-forge-project",
+							"lines": [
+								"proposes skills in local",
+								"sessions without the report"
+							],
+							"skill": true
+						}
+					]
+				},
+				"useCases": [
+					{
+						"ask": "Set up Skill Forge for this Project.",
+						"get": "The setup-script block, topic line and Project instructions to paste, and one PR per repo."
+					},
+					{
+						"ask": "Why does this thread miss rules or skills?",
+						"get": "Doctor's findings grouped by who fixes them; a declared skill added now with install --top-up."
+					},
+					{
+						"ask": "Why do rules load twice?",
+						"get": "The duplicated managed block or vendored copy, and the PR that removes it."
+					},
+					{
+						"ask": "Which skills are my repos missing or not using?",
+						"get": "A gap report per repo: skills to add and drop, each with its evidence and a confidence."
+					},
+					{
+						"ask": "A local session lacks the repo's skills.",
+						"get": "ensure installs or upgrades the declared skills, on any OS."
+					}
+				],
+				"workflow": [
+					"Run doctor (read-only), also on the Project instructions and setup-script block the thread received, then work the diagnose checklist.",
+					"Report findings grouped by who fixes them, each with the exact fix, and fix the thread-owned ones now.",
+					"Draft the setup-script block, topic line and Project instructions for the owner to paste.",
+					"Fix each repo with one pull request into the Project's base branch.",
+					"Verify: a new thread runs doctor and shows no issues, one rules file and each skill once."
+				],
+				"inAction": []
+			}
 		},
 		{
 			"name": "code-quality",
@@ -439,7 +643,7 @@
 		},
 		{
 			"name": "coding-discipline",
-			"version": "0.3.1",
+			"version": "0.3.2",
 			"tags": [
 				"implementation",
 				"behavior"
@@ -451,7 +655,7 @@
 				"SKILL.md"
 			],
 			"added": "2026-06-11T19:36:07+12:00",
-			"updated": "2026-09-02T19:55:50+12:00",
+			"updated": "2026-11-30T11:03:28+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -650,7 +854,7 @@
 		},
 		{
 			"name": "defect-drainer-workflow",
-			"version": "0.1.0",
+			"version": "0.3.0",
 			"tags": [
 				"defects",
 				"workflow",
@@ -663,13 +867,168 @@
 				"SKILL.md"
 			],
 			"added": "2026-11-27T20:39:37+13:00",
-			"updated": "2026-11-27T20:39:37+13:00",
+			"updated": "2026-11-30T11:16:53+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
-			"showcase": null
+			"showcase": {
+				"value": "Every piece of work a session does shows up in Defect Drainer, from filing to resolution, and is verified by DD's own checks and reviewer before it counts as fixed, with a record of which skills did the work.",
+				"howItWorks": null,
+				"model": null,
+				"operation": {
+					"title": "A session files, claims and fixes an item, and DD verifies before it resolves",
+					"caption": "DD's tool schemas are the contract and win over the skill; call whats_new when a tool is missing.",
+					"reads": [
+						{
+							"name": "The owner's request",
+							"lines": [
+								"work asked for in a thread",
+								"or a DD item id"
+							]
+						},
+						{
+							"name": "DD project",
+							"lines": [
+								"get_project: repos, base",
+								"branches, verify commands"
+							]
+						},
+						{
+							"name": "Job brief",
+							"lines": [
+								"get_job_brief: the brief",
+								"DD gives its own agents"
+							]
+						}
+					],
+					"steps": [
+						{
+							"name": "File first",
+							"lines": [
+								"find it or report_defect;",
+								"features need direction"
+							]
+						},
+						{
+							"name": "Claim",
+							"lines": [
+								"keep the claim_token; a",
+								"call every 4 hours or less"
+							]
+						},
+						{
+							"name": "Fix and show",
+							"lines": [
+								"repo's own gates; after",
+								"screenshots or no-visual"
+							]
+						},
+						{
+							"name": "Submit",
+							"lines": [
+								"submit_fix with branch or PR,",
+								"summary and skills used"
+							]
+						},
+						{
+							"name": "Resolve after merge",
+							"lines": [
+								"the merged PR resolves it;",
+								"the owner merges"
+							]
+						}
+					],
+					"outputs": [
+						{
+							"name": "DD item",
+							"lines": [
+								"progress, evidence and a",
+								"skills-used timeline"
+							]
+						},
+						{
+							"name": "Pushed branch or PR",
+							"lines": [
+								"DD pins the commit and",
+								"opens the PR on a pass"
+							]
+						},
+						{
+							"name": "Owner decides",
+							"lines": [
+								"direction for requirements,",
+								"settings, workers, merges"
+							]
+						}
+					]
+				},
+				"fit": {
+					"title": "It drives DD's tools and leaves each repo's workflow in charge",
+					"caption": null,
+					"parts": [
+						{
+							"name": "Defect Drainer MCP tools",
+							"lines": [
+								"report, claim, progress,",
+								"evidence, submit, resolve"
+							],
+							"skill": false
+						},
+						{
+							"name": "Repo workflow and gates",
+							"lines": [
+								"branch, tier, gates and PR",
+								"base; DD verifies on top"
+							],
+							"skill": false
+						},
+						{
+							"name": "DD verifier and reviewer",
+							"lines": [
+								"run the project's checks",
+								"on a worker, then review"
+							],
+							"skill": false
+						},
+						{
+							"name": "Project instructions",
+							"lines": [
+								"name the DD project id and",
+								"the PR base, not the skill"
+							],
+							"skill": false
+						}
+					]
+				},
+				"useCases": [
+					{
+						"ask": "File this bug in Defect Drainer.",
+						"get": "A DD item in the project's own DD project, with similar open items named so duplicates are not worked twice."
+					},
+					{
+						"ask": "Work DEF-123.",
+						"get": "A claimed item with progress at each milestone, a pushed fix, evidence, and a submit DD verifies."
+					},
+					{
+						"ask": "Can you build this feature from DD?",
+						"get": "Open questions put to the owner first; it is claimed as a requirement only once they give direction."
+					},
+					{
+						"ask": "Why was my DD call refused?",
+						"get": "What the refusal code means and the next step: claim again, take over, wait for a merge, or ask the owner."
+					}
+				],
+				"workflow": [
+					"Look the item up, or file it in the project's own DD project before starting work.",
+					"Claim it, keep the claim token private, and report progress at each milestone.",
+					"Fix in your own checkout under the repo's workflow, and attach after screenshots or say why nothing is visible.",
+					"Push and submit the fix with a summary that ends in the skills-used timeline.",
+					"Let the merged PR resolve the item; use resolve_defect only when DD cannot see the merge."
+				],
+				"inAction": []
+			}
 		},
 		{
 			"name": "deployment-strategy",
@@ -1068,7 +1427,7 @@
 		},
 		{
 			"name": "landing-page",
-			"version": "0.2.0",
+			"version": "0.2.1",
 			"tags": [
 				"frontend",
 				"marketing",
@@ -1080,7 +1439,7 @@
 				"SKILL.md"
 			],
 			"added": "2026-11-28T20:19:26+13:00",
-			"updated": "2026-11-29T17:49:09+13:00",
+			"updated": "2026-11-30T11:03:50+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -1128,6 +1487,10 @@
 						}
 					]
 				},
+				"model": null,
+				"operation": null,
+				"fit": null,
+				"useCases": null,
 				"workflow": [
 					"Gather assets, the owner's strategy and the facts from the product's current branch.",
 					"Start a claims ledger: every claim with the file, test or doc that proves it.",
@@ -1210,7 +1573,218 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
-			"showcase": null
+			"showcase": {
+				"value": "A project leaves an old machine with nothing lost: unpushed work, docs and decisions reach the repos and the Project first, secrets never move, and nothing is deleted until a cloud session has seen it all arrive and the owner says yes to the exact list.",
+				"howItWorks": null,
+				"model": {
+					"title": "Every item on the machine gets one destination, and secrets get none",
+					"caption": "From the harvest plan's destination table. Lines the table answers take its default without a question.",
+					"layers": [
+						{
+							"name": "Unpushed commits, stashes, edits",
+							"holds": "a rescue/ branch on the repo's own remote",
+							"owner": "Pushed after the owner's yes",
+							"ownerNote": null,
+							"accent": false
+						},
+						{
+							"name": "Docs, specs, plans, assets",
+							"holds": "the repo's docs/ or assets/, by PR",
+							"owner": "Thread, by PR",
+							"ownerNote": null,
+							"accent": false
+						},
+						{
+							"name": "Decisions and preferences",
+							"holds": "Project memory or the repo's decision log",
+							"owner": "Proposed with their source",
+							"ownerNote": null,
+							"accent": false
+						},
+						{
+							"name": "Local rules, skills and hooks",
+							"holds": "Project setup, drafted by claude-project-steward",
+							"owner": "Owner pastes",
+							"ownerNote": null,
+							"accent": false
+						},
+						{
+							"name": "Secrets and database dumps",
+							"holds": "nowhere: never to a repo, file or memory",
+							"owner": "Owner confirms stored elsewhere",
+							"ownerNote": null,
+							"accent": true
+						},
+						{
+							"name": "Caches, build output, archives",
+							"holds": "nothing: regenerable, deleted at the end",
+							"owner": "Deleted from the exact list",
+							"ownerNote": null,
+							"accent": false
+						}
+					]
+				},
+				"operation": {
+					"title": "It audits read-only, moves only confirmed lines, and deletes last",
+					"caption": "Steps 1, 3 and 5 run on the machine; step 4 always runs from a cloud session of the Project.",
+					"reads": [
+						{
+							"name": "Each clone",
+							"lines": [
+								"unpushed commits, stashes,",
+								"edits, checked with ls-remote"
+							]
+						},
+						{
+							"name": "Claude session data",
+							"lines": [
+								"~/.claude/projects, app",
+								"sessions, scheduled tasks"
+							]
+						},
+						{
+							"name": "Files outside repos",
+							"lines": [
+								"umbrella docs, copies,",
+								"links, running servers"
+							]
+						}
+					],
+					"steps": [
+						{
+							"name": "Audit, read-only",
+							"lines": [
+								"changes no file, ref or",
+								"process"
+							]
+						},
+						{
+							"name": "Harvest plan",
+							"lines": [
+								"defaults apply; one yes for",
+								"lines leaving the machine"
+							]
+						},
+						{
+							"name": "Rescue",
+							"lines": [
+								"secrets scan before every",
+								"push and every copy"
+							]
+						},
+						{
+							"name": "Check from the cloud",
+							"lines": [
+								"each branch, PR and file",
+								"arrived"
+							]
+						},
+						{
+							"name": "Delete",
+							"lines": [
+								"only the exact list the",
+								"owner said yes to"
+							]
+						}
+					],
+					"outputs": [
+						{
+							"name": "Repos",
+							"lines": [
+								"rescue/ branches and doc",
+								"PRs, never the default branch"
+							]
+						},
+						{
+							"name": "Project",
+							"lines": [
+								"memory entries and files;",
+								"the steward drafts setup"
+							]
+						},
+						{
+							"name": "Owner decides",
+							"lines": [
+								"secrets the store lacks,",
+								"items with no destination,",
+								"the exact delete list"
+							]
+						},
+						{
+							"name": "The machine",
+							"lines": [
+								"the project removed and",
+								"the space freed, reported"
+							]
+						}
+					]
+				},
+				"fit": {
+					"title": "It hands setup to the steward and leaves machines that stay to other skills",
+					"caption": null,
+					"parts": [
+						{
+							"name": "claude-project-steward",
+							"lines": [
+								"drafts the Project setup",
+								"from what the plan hands it"
+							],
+							"skill": true
+						},
+						{
+							"name": "disk-cleanup",
+							"lines": [
+								"frees space on a machine",
+								"that stays in use"
+							],
+							"skill": true
+						},
+						{
+							"name": "umbrella-workspace",
+							"lines": [
+								"retires one worktree on a",
+								"machine that stays"
+							],
+							"skill": true
+						},
+						{
+							"name": "computerless-ops",
+							"lines": [
+								"can follow a migration:",
+								"phone-approved releases"
+							],
+							"skill": true
+						}
+					]
+				},
+				"useCases": [
+					{
+						"ask": "Move this project off my laptop to cloud threads.",
+						"get": "A read-only audit report, then a numbered harvest plan with a destination for every item."
+					},
+					{
+						"ask": "Is everything in these clones pushed?",
+						"get": "Per clone and worktree: unpushed commits, stashes and edits, checked against the remote rather than cached refs."
+					},
+					{
+						"ask": "Keep what matters from my local Claude sessions.",
+						"get": "Decisions and preferences proposed as Project memory entries, each with its source; whole transcripts are never copied."
+					},
+					{
+						"ask": "Clean the project off this machine.",
+						"get": "An exact delete list with paths and sizes, run only after your yes, and a report of the space freed."
+					}
+				],
+				"workflow": [
+					"Agree the scope with the owner: one product and the exact folders, clones and session entries that belong to it.",
+					"Audit read-only: unpushed work in every clone and worktree, files outside repos, session data and scheduled tasks.",
+					"Post the harvest plan; defaults apply, and the owner gives one yes for the lines that leave the machine.",
+					"Rescue the confirmed lines, scanning for secrets before every push and every copy.",
+					"Check from a cloud session that everything arrived.",
+					"Delete exactly the list the owner confirmed, and report the space freed."
+				],
+				"inAction": []
+			}
 		},
 		{
 			"name": "migration-deprecation",
@@ -1484,6 +2058,10 @@
 						}
 					]
 				},
+				"model": null,
+				"operation": null,
+				"fit": null,
+				"useCases": null,
 				"workflow": [
 					"Load ui-design-tokens alongside it; every value comes from there.",
 					"Lay out the page with its rules: hairline panels, few weights, spacing from the scale.",
@@ -1730,6 +2308,28 @@
 			"showcase": null
 		},
 		{
+			"name": "skill-explainer",
+			"version": "0.1.0",
+			"tags": [
+				"skill-forge",
+				"documentation",
+				"diagrams"
+			],
+			"description": "Explain how a Skill Forge skill works, as diagrams on its Site page - its mental model, what it reads, its steps and what it hands back, the skills and tools it works with, and its use cases - by writing the explainer fields of showcase/<skill>/showcase.json from the skill's own text. Activate when asked to illustrate, diagram, explain or visualise how a registry skill operates, or to add or refresh a skill's showcase. Not for selling a product (landing-page) or for one-off diagrams in chat or artifacts.",
+			"path": "inventory/skills/skill-explainer",
+			"files": [
+				"SKILL.md"
+			],
+			"added": "2026-11-30T11:40:18+00:00",
+			"updated": "2026-11-30T11:40:18+00:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
 			"name": "skill-forge-authoring",
 			"version": "0.5.1",
 			"tags": [
@@ -1774,23 +2374,170 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
-			"showcase": null
+			"showcase": {
+				"value": "Projects get the skills they need from plugins and public repos without loading whole plugins account-wide, and every imported skill keeps its source, commit and licence so updates and credit stay traceable.",
+				"howItWorks": null,
+				"model": null,
+				"operation": {
+					"title": "It checks for overlap first, copies only what a licence allows, and records the source",
+					"caption": "Connectors, commands, hooks and agents never move; only skills/<name>/ folders are copied.",
+					"reads": [
+						{
+							"name": "The inventory",
+							"lines": [
+								"skf skill list: same name",
+								"or overlapping purpose"
+							]
+						},
+						{
+							"name": "Trusted sources",
+							"lines": [
+								"trustedSources repos, or an",
+								"installed plugin copy"
+							]
+						},
+						{
+							"name": "Licence and files",
+							"lines": [
+								"root and skill licences;",
+								"every file before copying"
+							]
+						}
+					],
+					"steps": [
+						{
+							"name": "Check overlap",
+							"lines": [
+								"owner decides on clashes",
+								"before any copy"
+							]
+						},
+						{
+							"name": "Pin the source",
+							"lines": [
+								"40-character commit;",
+								"permissive licences only"
+							]
+						},
+						{
+							"name": "Read, then copy",
+							"lines": [
+								"skills folders only; mark",
+								"every change made"
+							]
+						},
+						{
+							"name": "Register",
+							"lines": [
+								"skf skill write, upstream",
+								"block, NOTICE, gates, PR"
+							]
+						}
+					],
+					"outputs": [
+						{
+							"name": "Inventory PR",
+							"lines": [
+								"the skills, their licence",
+								"files and NOTICE entries"
+							]
+						},
+						{
+							"name": "Project profiles",
+							"lines": [
+								"skills declared in each",
+								"repo's skill-forge.json"
+							]
+						},
+						{
+							"name": "Owner decides",
+							"lines": [
+								"what to import, overlaps,",
+								"when a plugin can go"
+							]
+						}
+					]
+				},
+				"fit": {
+					"title": "The steward calls its discovery, and a weekly Action keeps imports current",
+					"caption": null,
+					"parts": [
+						{
+							"name": "claude-project-steward",
+							"lines": [
+								"calls its discovery when a",
+								"project needs a new skill"
+							],
+							"skill": true
+						},
+						{
+							"name": "skill-forge-authoring",
+							"lines": [
+								"the skf skill CLI it writes",
+								"through; own skills go here"
+							],
+							"skill": true
+						},
+						{
+							"name": "Weekly upstream Action",
+							"lines": [
+								"opens one update PR per",
+								"changed upstream skill"
+							],
+							"skill": false
+						},
+						{
+							"name": "skill-forge-project",
+							"lines": [
+								"declares skills from the",
+								"inventory per project"
+							],
+							"skill": true
+						}
+					]
+				},
+				"useCases": [
+					{
+						"ask": "Add this plugin's design skills to our registry.",
+						"get": "An inventory PR with each skill's source, commit, licence and NOTICE, after overlaps are settled."
+					},
+					{
+						"ask": "Is there a skill for this in a trusted source?",
+						"get": "A short list from the inventory and trusted sources, each with its licence, fit and overlap."
+					},
+					{
+						"ask": "Are our imported skills behind upstream?",
+						"get": "Per skill: current, changed with its files, or removed, from upstream-check.mjs."
+					},
+					{
+						"ask": "Can I remove this plugin now?",
+						"get": "A yes only when every wanted skill is merged and declared, plus what leaves with the plugin."
+					}
+				],
+				"workflow": [
+					"Check the inventory for each wanted skill: same name, or overlapping purpose, with a recommendation the owner decides on.",
+					"Find the source in trustedSources, pin its commit and check the licence allows copying.",
+					"Read every file, then copy the skill folder, changing only what has to change and marking each change.",
+					"Write each skill with the skf CLI, add its upstream block and NOTICE entry, run the gates and open one PR."
+				],
+				"inAction": []
+			}
 		},
 		{
 			"name": "skill-forge-project",
-			"version": "0.6.3",
+			"version": "0.6.4",
 			"tags": [
 				"meta",
 				"workflow",
 				"workstation-only"
 			],
-			"description": "Drive skill selection for a Skill Forge consumer repository: detect the stack, propose a fitting set of registry skills with rationale, wait for user confirmation, then apply it via the `skf project`/`skf sync` CLI. Also covers the consumer's own staleness duty: checking the repo's profile against the registry and against `$HOME` before relying on it, and saying so when it has drifted. Activate when the repo contains `skill-forge.json`, or the user asks which skills a project should use, add, or drop.",
+			"description": "Apply a confirmed skill set to a Skill Forge consumer repository via the `skf project`/`skf sync` CLI; in a local session with no steward run, also propose a minimal stack-matched set and wait for confirmation (in Claude Project threads the claude-project-steward gap report chooses). Also covers the consumer's own staleness duty: checking the repo's profile against the registry and against `$HOME` before relying on it, and saying so when it has drifted. Activate when the repo contains `skill-forge.json`, or the user asks which skills a project should use, add, or drop.",
 			"path": "inventory/skills/skill-forge-project",
 			"files": [
 				"SKILL.md"
 			],
 			"added": "2026-07-20T00:58:31+12:00",
-			"updated": "2026-11-25T18:12:48+13:00",
+			"updated": "2026-11-30T11:03:24+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -1909,7 +2656,7 @@
 		},
 		{
 			"name": "ui-design-tokens",
-			"version": "0.1.1",
+			"version": "0.1.2",
 			"tags": [
 				"frontend",
 				"design-tokens",
@@ -1925,7 +2672,7 @@
 				"tokens.json"
 			],
 			"added": "2026-11-28T21:31:09+13:00",
-			"updated": "2026-11-28T21:37:55+13:00",
+			"updated": "2026-11-30T11:03:50+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -1973,6 +2720,10 @@
 						}
 					]
 				},
+				"model": null,
+				"operation": null,
+				"fit": null,
+				"useCases": null,
 				"workflow": [
 					"Copy tokens.json and its scripts into the repo, then swap the values for the product's own (brand-palette-roles when starting from brand colours).",
 					"Generate the CSS with tokens.mjs css --out tokens.css.",
@@ -2139,7 +2890,7 @@
 		}
 	],
 	"counts": {
-		"skills": 79,
+		"skills": 80,
 		"subagentSets": 4,
 		"hookSets": 2,
 		"instructionVariants": 2

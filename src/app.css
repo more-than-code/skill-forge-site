@@ -265,6 +265,11 @@ svg.mini {
 	font-size: 11px;
 }
 
+.d-head {
+	fill: var(--accent-ink);
+	font-weight: var(--fw-bold);
+}
+
 .d-muted {
 	fill: var(--ink-2);
 }

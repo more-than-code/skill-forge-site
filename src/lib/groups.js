@@ -61,6 +61,7 @@ export const SKILL_GROUPS = {
 	'skill-forge-project': { group: 'setup', line: 'Pick the right registry skills for a repository and apply them.' },
 	'skill-forge-authoring': { group: 'setup', line: 'Write and version skills in the Skill Forge registry.' },
 	'aws-toolkit-skills': { group: 'setup', line: 'Fetch an AWS Agent Toolkit skill into a project when a task needs it.' },
+	'skill-explainer': { group: 'setup', line: 'Draw how a registry skill works on its Site page: model, steps, neighbours, use cases.' },
 	'skill-forge-import': { group: 'setup', line: 'Bring other people\'s skills into the registry with their source and licence.' },
 	'codex-config-toml': { group: 'setup', line: 'Edit the Codex CLI configuration file safely.' },
 

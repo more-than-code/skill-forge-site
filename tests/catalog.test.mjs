@@ -198,7 +198,7 @@ test('checkShowcase enforces the layout limits, one accent and object items', ()
 	assert.throws(bad((d) => d.howItWorks.stages.forEach((st) => (st.accent = true))), /more than one accent/);
 	assert.throws(bad((d) => (d.inAction[0] = null)), /not an object/);
 	assert.throws(bad((d) => (d.inAction[0].caption = 'flip \u202E')), /printable/);
-	assert.throws(bad((d) => delete d.howItWorks), /printable/);
+	assert.throws(bad((d) => delete d.howItWorks), /needs howItWorks or operation/);
 });
 
 test('checkImage accepts real PNG bytes only, under the size cap', () => {
@@ -304,4 +304,42 @@ test('recentSkills orders by updated, newest first, then by name; changeLabel co
 	// Same UTC day, different local days in +13:00: still "Added".
 	assert.equal(changeLabel({ added: '2026-11-28T20:19:26+13:00', updated: '2026-11-28T21:37:55+13:00' }), 'Added');
 	assert.equal(formatDate('2026-11-28T23:39:59+13:00'), '28 November 2026');
+});
+
+const explainer = () => ({
+	value: 'v',
+	model: { title: 't', layers: [{ name: 'a', holds: 'h', owner: 'o' }, { name: 'b', holds: 'h', owner: 'o', ownerNote: 'n', accent: true }] },
+	operation: { title: 't', reads: [{ name: 'r', lines: ['l'] }], steps: [{ name: 's' }, { name: 's2', lines: ['l'] }], outputs: [{ name: 'o', lines: ['l'] }] },
+	fit: { title: 't', caption: 'c', parts: [{ name: 'a-skill', lines: ['l'], skill: true }, { name: 'A tool', lines: ['l'] }] },
+	useCases: [{ ask: 'a', get: 'g' }, { ask: 'a2', get: 'g2' }],
+	workflow: ['one', 'two']
+});
+
+test('checkShowcase keeps explainer sections and allows no howItWorks or inAction', () => {
+	const out = checkShowcase(explainer(), 'x');
+	assert.equal(out.howItWorks, null);
+	assert.deepEqual(out.inAction, []);
+	assert.deepEqual(out.operation.steps[0], { name: 's', lines: [] });
+	assert.equal(out.model.layers[0].ownerNote, null);
+	assert.equal(out.fit.parts[0].skill, true);
+	assert.equal(out.useCases.length, 2);
+});
+
+test('checkShowcase enforces explainer limits', () => {
+	const bad = (edit) => {
+		const data = explainer();
+		edit(data);
+		return () => checkShowcase(data, 'x');
+	};
+	assert.throws(bad((d) => (d.model.layers[0].name = 'n'.repeat(37))), /printable/);
+	assert.throws(bad((d) => (d.model.layers[0].accent = true)), /more than one accent/);
+	assert.throws(bad((d) => (d.operation.steps = [{ name: 's' }])), /2 to 5/);
+	assert.throws(bad((d) => (d.operation.reads[0].lines = ['l'.repeat(33)])), /printable/);
+	assert.throws(bad((d) => (d.useCases = [{ ask: 'a', get: 'g' }])), /2 to 6/);
+});
+
+test('buildCatalog refuses a fit part marked as a skill that is not in the catalog', () => {
+	const withShowcase = () => ({ ...read(), showcase: explainer() });
+	assert.doesNotThrow(() => buildCatalog(registry([skill(), skill({ name: 'a-skill' })]), withShowcase, LIC));
+	assert.throws(() => buildCatalog(registry([skill()]), withShowcase, LIC), /fit part a-skill is not a catalog skill/);
 });

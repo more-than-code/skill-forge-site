@@ -111,6 +111,13 @@ export function buildCatalog(registry, readSkill, license) {
 			};
 		})
 		.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+	// A fit part marked as a skill links to that skill's page, so it must be in the catalog.
+	const names = new Set(skills.map((skill) => skill.name));
+	for (const skill of skills) {
+		for (const part of skill.showcase?.fit?.parts ?? []) {
+			if (part.skill && !names.has(part.name)) throw new Error(`showcase: ${skill.name} fit part ${part.name} is not a catalog skill`);
+		}
+	}
 	return {
 		registryVersion: registry.version,
 		skills,
@@ -175,6 +182,12 @@ const LINE = /^[^\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E\u2066-\u20
 const BLOCK = /^[^\u0000-\u0009\u000B-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E\u2066-\u2069\uFEFF]+$/;
 // Same caps as skill-forge: SVG text does not wrap, so lengths fit the boxes in Showcase.svelte.
 export const SHOWCASE_LIMITS = { stageName: 18, stageLine: 26, swatchName: 10, imageBytes: 512 * 1024 };
+// Explainer diagrams (model, operation, fit): same caps as skill-forge EXPLAINER_LIMITS.
+export const EXPLAINER_LIMITS = {
+	layerName: 36, layerHolds: 56, layerOwner: 40, layerOwnerNote: 44,
+	boxName: 22, boxLine: 32, stepName: 24, partName: 26, partLine: 30,
+	caption: 200, ask: 100, get: 200
+};
 
 export const SHOWCASE_PATTERNS = { IMAGE_FILE, HEX };
 
@@ -201,6 +214,80 @@ function oneAccent(stages, name) {
 	return stages;
 }
 
+/** @param {any} box @param {string} where @param {number} nameMax @param {number} min @param {number} max @param {number} lineMax */
+function box(box, where, nameMax, min, max, lineMax) {
+	if (!box || typeof box !== 'object') throw new Error(`showcase: ${where} is not an object`);
+	return {
+		name: str(box.name, `${where}.name`, nameMax),
+		lines: arr(box.lines ?? (min === 0 ? [] : undefined), `${where}.lines`, min, max).map((line, j) => str(line, `${where}.lines[${j}]`, lineMax))
+	};
+}
+
+/** @param {any} object @param {string} where */
+function figure(object, where) {
+	if (!object || typeof object !== 'object') throw new Error(`showcase: ${where} is not an object`);
+	return {
+		title: str(object.title, `${where}.title`, 120),
+		caption: object.caption === undefined ? null : str(object.caption, `${where}.caption`, EXPLAINER_LIMITS.caption)
+	};
+}
+
+/**
+ * The optional explainer sections (skill-forge docs/SHOWCASE.md): model, operation, fit, useCases.
+ * Each is null when absent. Fit parts marked as skills are checked against the catalog in buildCatalog.
+ * @param {any} data @param {string} name
+ */
+function explainer(data, name) {
+	const L = EXPLAINER_LIMITS;
+	const at = (/** @type {string} */ path) => `${name} ${path}`;
+	const model =
+		data.model === undefined
+			? null
+			: {
+					...figure(data.model, at('model')),
+					layers: oneAccent(arr(data.model.layers, at('model.layers'), 2, 6), name).map((layer, i) => {
+						const where = at(`model.layers[${i}]`);
+						if (!layer || typeof layer !== 'object') throw new Error(`showcase: ${where} is not an object`);
+						return {
+							name: str(layer.name, `${where}.name`, L.layerName),
+							holds: str(layer.holds, `${where}.holds`, L.layerHolds),
+							owner: str(layer.owner, `${where}.owner`, L.layerOwner),
+							ownerNote: layer.ownerNote === undefined ? null : str(layer.ownerNote, `${where}.ownerNote`, L.layerOwnerNote),
+							accent: layer.accent === true
+						};
+					})
+				};
+	const op = data.operation;
+	const operation =
+		op === undefined
+			? null
+			: {
+					...figure(op, at('operation')),
+					reads: arr(op.reads, at('operation.reads'), 1, 4).map((b, i) => box(b, at(`operation.reads[${i}]`), L.boxName, 1, 2, L.boxLine)),
+					steps: arr(op.steps, at('operation.steps'), 2, 5).map((b, i) => box(b, at(`operation.steps[${i}]`), L.stepName, 0, 2, L.boxLine)),
+					outputs: arr(op.outputs, at('operation.outputs'), 1, 4).map((b, i) => box(b, at(`operation.outputs[${i}]`), L.boxName, 1, 3, L.boxLine))
+				};
+	const fit =
+		data.fit === undefined
+			? null
+			: {
+					...figure(data.fit, at('fit')),
+					parts: arr(data.fit.parts, at('fit.parts'), 1, 4).map((part, i) => ({
+						...box(part, at(`fit.parts[${i}]`), L.partName, 1, 2, L.partLine),
+						skill: part.skill === true
+					}))
+				};
+	const useCases =
+		data.useCases === undefined
+			? null
+			: arr(data.useCases, at('useCases'), 2, 6).map((use, i) => {
+					const where = at(`useCases[${i}]`);
+					if (!use || typeof use !== 'object') throw new Error(`showcase: ${where} is not an object`);
+					return { ask: str(use.ask, `${where}.ask`, L.ask), get: str(use.get, `${where}.get`, L.get) };
+				});
+	return { model, operation, fit, useCases };
+}
+
 /**
  * A showcase.json reduced to the fields the site shows, each checked. Throws on anything else,
  * so a bad showcase fails the snapshot instead of the page. Unknown fields are dropped.
@@ -210,19 +297,24 @@ function oneAccent(stages, name) {
 export function checkShowcase(data, name) {
 	const at = (/** @type {string} */ path) => `${name} ${path}`;
 	if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(`showcase: ${name} is not an object`);
-	const how = data.howItWorks ?? {};
+	if (data.howItWorks === undefined && data.operation === undefined) throw new Error(`showcase: ${name} needs howItWorks or operation`);
+	const how = data.howItWorks;
 	return {
 		value: str(data.value, at('value'), 400),
-		howItWorks: {
-			title: str(how.title, at('howItWorks.title'), 120),
-			stages: oneAccent(arr(how.stages, at('howItWorks.stages'), 2, 4), name).map((stage, i) => ({
-				name: str(stage?.name, at(`stages[${i}].name`), SHOWCASE_LIMITS.stageName),
-				lines: arr(stage?.lines, at(`stages[${i}].lines`), 1, 4).map((line, j) => str(line, at(`stages[${i}].lines[${j}]`), SHOWCASE_LIMITS.stageLine)),
-				accent: stage?.accent === true
-			}))
-		},
+		howItWorks:
+			how === undefined
+				? null
+				: {
+						title: str(how?.title, at('howItWorks.title'), 120),
+						stages: oneAccent(arr(how?.stages, at('howItWorks.stages'), 2, 4), name).map((stage, i) => ({
+							name: str(stage?.name, at(`stages[${i}].name`), SHOWCASE_LIMITS.stageName),
+							lines: arr(stage?.lines, at(`stages[${i}].lines`), 1, 4).map((line, j) => str(line, at(`stages[${i}].lines[${j}]`), SHOWCASE_LIMITS.stageLine)),
+							accent: stage?.accent === true
+						}))
+					},
+		...explainer(data, name),
 		workflow: arr(data.workflow, at('workflow'), 2, 6).map((step, i) => str(step, at(`workflow[${i}]`), 200)),
-		inAction: arr(data.inAction, at('inAction'), 1, 6).map((item, i) => {
+		inAction: arr(data.inAction ?? [], at('inAction'), 0, 6).map((item, i) => {
 			const where = at(`inAction[${i}]`);
 			if (!item || typeof item !== 'object') throw new Error(`showcase: ${where} is not an object`);
 			const kinds = ['image', 'excerpt', 'swatches'].filter((kind) => item[kind] !== undefined);
