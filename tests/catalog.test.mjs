@@ -13,6 +13,7 @@ import {
 	checkImage,
 	checkShowcase,
 	englishOnly,
+	repoLicense,
 	frontmatterDescription,
 	skillDates,
 	trackedBlob
@@ -38,6 +39,7 @@ test('frontmatterDescription reads plain, quoted and block descriptions', () => 
 });
 
 const DATES = { added: '2026-06-11T19:36:07+12:00', updated: '2026-09-02T19:55:50+12:00' };
+const LIC = 'Apache-2.0';
 const read = () => ({ description: 'd', files: ['SKILL.md'], ...DATES });
 const registry = (skills) => ({ version: '1.0.0', skills, managedSubagents: [{}], managedHooks: [], instructionVariants: [{}, {}] });
 const skill = (over = {}) => ({ type: 'skill', name: 'b-skill', version: '0.1.0', path: 'inventory/skills/b', tags: ['x'], ...over });
@@ -45,25 +47,60 @@ const skill = (over = {}) => ({ type: 'skill', name: 'b-skill', version: '0.1.0'
 test('buildCatalog keeps installable skills, sorted, with counts', () => {
 	const catalog = buildCatalog(
 		registry([skill(), skill({ name: 'a-skill' }), skill({ name: 'hidden', installable: false }), { type: 'hooks', name: 'h' }]),
-		read
+		read,
+		LIC
 	);
 	assert.deepEqual(catalog.skills.map((s) => s.name), ['a-skill', 'b-skill']);
 	assert.deepEqual(catalog.counts, { skills: 2, subagentSets: 1, hookSets: 0, instructionVariants: 2 });
 });
 
 test('buildCatalog refuses names, versions and tags it cannot show safely', () => {
-	assert.throws(() => buildCatalog(registry([skill({ name: '<b>' })]), read), /bad skill name/);
-	assert.throws(() => buildCatalog(registry([skill({ version: '1.0' })]), read), /bad version/);
-	assert.throws(() => buildCatalog(registry([skill({ tags: ['../x'] })]), read), /bad tag/);
-	assert.throws(() => buildCatalog(registry([skill({ path: 'inventory/skills/../../etc' })]), read), /bad path/);
-	assert.throws(() => buildCatalog(registry([skill({ path: '/etc' })]), read), /bad path/);
-	assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: '', files: ['SKILL.md'], ...DATES })), /no description/);
+	assert.throws(() => buildCatalog(registry([skill({ name: '<b>' })]), read, LIC), /bad skill name/);
+	assert.throws(() => buildCatalog(registry([skill({ version: '1.0' })]), read, LIC), /bad version/);
+	assert.throws(() => buildCatalog(registry([skill({ tags: ['../x'] })]), read, LIC), /bad tag/);
+	assert.throws(() => buildCatalog(registry([skill({ path: 'inventory/skills/../../etc' })]), read, LIC), /bad path/);
+	assert.throws(() => buildCatalog(registry([skill({ path: '/etc' })]), read, LIC), /bad path/);
+	assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: '', files: ['SKILL.md'], ...DATES }), LIC), /no description/);
 	for (const file of ['../x', 'a/../b', 'a#b', 'a?b', 'a%2e', '.']) {
-		assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: 'd', files: [file], ...DATES })), /bad file/, file);
+		assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: 'd', files: [file], ...DATES }), LIC), /bad file/, file);
 	}
 	for (const dates of [{}, { added: 'yesterday', updated: DATES.updated }, { added: DATES.updated, updated: DATES.added }]) {
-		assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: 'd', files: ['SKILL.md'], ...dates })), /bad added\/updated/);
+		assert.throws(() => buildCatalog(registry([skill()]), () => ({ description: 'd', files: ['SKILL.md'], ...dates }), LIC), /bad added\/updated/);
 	}
+});
+
+test('buildCatalog labels own skills official under the registry licence and upstream ones by author', () => {
+	const gh = { source: 'github:anthropics/knowledge-work-plugins', path: 'marketing/skills/brand-review', commit: 'a'.repeat(40), license: 'Apache-2.0', modified: true };
+	const plugin = { source: 'plugin:marketing-psychology@0.1.0 (installed copy, 2026-11-30)', license: 'MIT', copyright: 'Copyright (c) 2025 Jane Doe' };
+	const other = { source: 'github:someone/skills', license: 'MIT', commit: 'b'.repeat(40) };
+	const catalog = buildCatalog(
+		registry([skill(), skill({ name: 'gh', upstream: gh }), skill({ name: 'plug', upstream: plugin }), skill({ name: 'other', upstream: other })]),
+		read,
+		'MIT'
+	);
+	assert.deepEqual(
+		Object.fromEntries(catalog.skills.map((s) => [s.name, s.origin])),
+		{
+			'b-skill': { official: true, author: 'Skill Forge', license: 'MIT' },
+			gh: { official: false, author: 'Anthropic', license: 'Apache-2.0' },
+			other: { official: false, author: 'someone', license: 'MIT' },
+			plug: { official: false, author: 'Jane Doe', license: 'MIT' }
+		}
+	);
+	const bad = (upstream) => () => buildCatalog(registry([skill({ upstream })]), read, LIC);
+	assert.throws(bad({ ...gh, license: undefined }), /bad upstream licence/);
+	assert.throws(bad({ ...gh, license: '<b>' }), /bad upstream licence/);
+	assert.throws(bad({ ...gh, source: 'https://example.com/x' }), /unknown upstream source/);
+	assert.throws(bad({ ...plugin, copyright: undefined }), /no author/);
+	assert.throws(bad({ ...plugin, copyright: 'Copyright (c) 2025 <script>' }), /no author/);
+	assert.throws(bad(null), /bad upstream/);
+	assert.throws(() => buildCatalog(registry([skill()]), read, undefined), /bad registry licence/);
+});
+
+test('repoLicense reads Apache 2.0 and MIT LICENSE files', () => {
+	assert.equal(repoLicense('                                 Apache License\n                           Version 2.0, January 2004\n'), 'Apache-2.0');
+	assert.equal(repoLicense('MIT License\n\nCopyright (c) 2026 x\n\nPermission is hereby granted, free of charge'), 'MIT');
+	assert.throws(() => repoLicense('All rights reserved.'), /neither/);
 });
 
 test('the committed snapshot is well formed', () => {
@@ -86,6 +123,8 @@ test('the committed snapshot is well formed', () => {
 		assert.match(s.added, PATTERNS.DATE, `${s.name} added`);
 		assert.match(s.updated, PATTERNS.DATE, `${s.name} updated`);
 		assert.ok(Date.parse(s.added) <= Date.parse(s.updated), `${s.name}: added before updated`);
+		assert.equal(typeof s.origin?.official, 'boolean', `${s.name}: origin`);
+		assert.ok(s.origin.author && s.origin.license, `${s.name}: author and licence`);
 		for (const item of s.showcase?.inAction ?? []) {
 			assert.ok(['image', 'excerpt', 'swatches'].includes(item.kind), `${s.name}: item kind`);
 			if (item.kind === 'image') assert.match(item.file, SHOWCASE_PATTERNS.IMAGE_FILE);

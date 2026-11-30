@@ -3,8 +3,8 @@
 	import GroupIcon from './GroupIcon.svelte';
 	import { skillGroup, skillLine } from './groups.js';
 
-	// One row per skill: the group's icon, the name, the version and one short line. The full
-	// description is on the skill's own page.
+	// One row per skill: the group's icon, the name, the version, who it is by and one short line.
+	// The full description and the licence are on the skill's own page.
 	let { skills, icons = true }: { skills: Skill[]; icons?: boolean } = $props();
 </script>
 
@@ -16,6 +16,7 @@
 			<div class="text">
 				<a class="name" href="/skills/{skill.name}">{skill.name}</a>
 				<span class="muted version">{skill.version}</span>
+				<span class="chip origin" class:official={skill.origin.official}>{skill.origin.official ? 'Official' : `By ${skill.origin.author}`}</span>
 				<p>{skillLine(skill.name)}</p>
 			</div>
 		</li>
@@ -59,6 +60,13 @@
 	.version {
 		margin-left: var(--space-2);
 		font-size: var(--fs-sm);
+	}
+
+.origin {
+		margin-left: var(--space-2);
+		min-height: 0;
+		vertical-align: 1px; /* off-scale: centres the chip on the name's line */
+		font-size: var(--fs-xs);
 	}
 
 	p {

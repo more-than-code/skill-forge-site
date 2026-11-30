@@ -119,6 +119,12 @@ pre {
 	text-decoration: none;
 }
 
+/* A skill by Skill Forge itself; other authors' skills get a plain chip with their name. */
+.chip.official {
+	background: var(--accent-wash);
+	color: var(--accent-ink);
+}
+
 a.chip:hover {
 	background: var(--surface-3);
 	color: var(--ink);
