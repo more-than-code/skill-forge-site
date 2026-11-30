@@ -78,8 +78,10 @@ export function englishOnly(text, name) {
  * show safely, so a bad registry fails the snapshot instead of the page.
  * @param {any} registry parsed registry.json
  * @param {(skill: any) => { description: string, files: string[], showcase?: any }} readSkill
+ * @param {string} license the registry's own licence (repoLicense), which covers every skill with no upstream block
  */
-export function buildCatalog(registry, readSkill) {
+export function buildCatalog(registry, readSkill, license) {
+	if (!LICENSE_ID.test(license ?? '')) throw new Error(`bad registry licence: ${license}`);
 	const skills = registry.skills
 		.filter((skill) => skill.type === 'skill' && skill.installable !== false)
 		.map((skill) => {
@@ -104,6 +106,7 @@ export function buildCatalog(registry, readSkill) {
 				files,
 				added,
 				updated,
+				origin: skillOrigin(skill.upstream, skill.name, license),
 				showcase: showcase ? checkShowcase(showcase, skill.name) : null
 			};
 		})
@@ -118,6 +121,49 @@ export function buildCatalog(registry, readSkill) {
 			instructionVariants: (registry.instructionVariants ?? []).length
 		}
 	};
+}
+
+// ---- Who wrote a skill, and its licence (skill-forge issue #46: the optional upstream block) ----
+
+const LICENSE_ID = /^[A-Za-z0-9][A-Za-z0-9.+-]{0,63}$/;
+const GITHUB_SOURCE = /^github:([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\/[A-Za-z0-9._-]{1,100}$/;
+// GitHub owners whose display name differs from their login.
+const OWNER_NAMES = /** @type {Record<string, string>} */ ({ anthropics: 'Anthropic' });
+// "Copyright (c) 2025 Jane Doe." -> "Jane Doe"
+const COPYRIGHT = /^Copyright\s+(?:\(c\)\s*|©\s*)?(?:\d{4}(?:\s*[-,]\s*\d{4})*\s+)?(.+?)\.?\s*$/i;
+const AUTHOR = /^[\p{L}\p{N}][\p{L}\p{N} .,&'-]{0,79}$/u;
+
+/**
+ * The registry's licence from its LICENSE file. Releases before 2026-11-30 are MIT, later ones Apache 2.0.
+ * @param {string} text
+ */
+export function repoLicense(text) {
+	if (/Apache License\s+Version 2\.0/.test(text)) return 'Apache-2.0';
+	if (/^MIT License/m.test(text) || /Permission is hereby granted, free of charge/.test(text)) return 'MIT';
+	throw new Error('LICENSE is neither Apache 2.0 nor MIT');
+}
+
+/**
+ * Who a skill is by and its licence. No upstream block means Skill Forge's own skill under the
+ * registry's licence; with one, the author is the GitHub owner of its source or, for an installed
+ * plugin copy, the holder in its copyright line.
+ * @param {any} upstream
+ * @param {string} name the skill, for messages
+ * @param {string} license the registry's licence
+ * @returns {{ official: boolean, author: string, license: string }}
+ */
+export function skillOrigin(upstream, name, license) {
+	if (upstream === undefined) return { official: true, author: 'Skill Forge', license };
+	if (!upstream || typeof upstream !== 'object') throw new Error(`bad upstream for ${name}`);
+	if (!LICENSE_ID.test(upstream.license ?? '')) throw new Error(`bad upstream licence for ${name}: ${upstream.license}`);
+	const source = String(upstream.source ?? '');
+	const github = GITHUB_SOURCE.exec(source);
+	let author;
+	if (github) author = OWNER_NAMES[github[1]] ?? github[1];
+	else if (source.startsWith('plugin:')) author = COPYRIGHT.exec(String(upstream.copyright ?? ''))?.[1];
+	else throw new Error(`unknown upstream source for ${name}: ${source}`);
+	if (!author || !AUTHOR.test(author)) throw new Error(`no author for ${name} from its upstream block`);
+	return { official: false, author, license: upstream.license };
 }
 
 // ---- Skill showcases (skill-forge docs/SHOWCASE.md): showcase/<skill>/showcase.json ----

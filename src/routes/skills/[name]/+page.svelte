@@ -20,6 +20,11 @@
 	{#if formatDate(skill.added) !== formatDate(skill.updated)}· Updated <time datetime={skill.updated}>{formatDate(skill.updated)}</time>{/if}
 </p>
 
+<p class="tags">
+	<span class="chip" class:official={skill.origin.official}>{skill.origin.official ? 'Official · by Skill Forge' : `By ${skill.origin.author}`}</span>
+	<span class="chip">Licence: {skill.origin.license}</span>
+</p>
+
 {#if skill.tags.length > 0}
 	<p class="tags">
 		{#each skill.tags as tag (tag)}

@@ -1,8 +1,8 @@
 {
 	"source": {
 		"repo": "more-than-code/skill-forge",
-		"commit": "9722bb43dfa90d13ac07619c03b5d3ed418c8ed4",
-		"committedAt": "2026-11-28T23:39:59+13:00"
+		"commit": "fe12984e7093bacd93869c7b11bca83bab664942",
+		"committedAt": "2026-11-30T04:22:35+00:00"
 	},
 	"registryVersion": "1.4.0",
 	"skills": [
@@ -20,6 +20,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-06-16T15:43:00+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -38,6 +43,11 @@
 			],
 			"added": "2026-07-18T17:41:27+12:00",
 			"updated": "2026-07-20T00:58:31+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -54,6 +64,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-06-16T15:43:00+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -72,6 +87,11 @@
 			],
 			"added": "2026-09-27T10:29:38+13:00",
 			"updated": "2026-09-27T10:29:38+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -95,6 +115,11 @@
 			],
 			"added": "2026-11-28T21:45:10+13:00",
 			"updated": "2026-11-28T21:45:10+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": {
 				"value": "Brands hand over one to four colours; a deck or report needs about a dozen. This skill derives the rest in a fixed, checkable way, so every slide uses named roles and the result is readable before anyone looks.",
 				"howItWorks": {
@@ -207,7 +232,7 @@
 		},
 		{
 			"name": "claude-project-steward",
-			"version": "0.3.0",
+			"version": "0.4.2",
 			"tags": [
 				"cloud",
 				"claude-projects",
@@ -221,7 +246,12 @@
 				"diagnose.md"
 			],
 			"added": "2026-11-25T10:52:00+13:00",
-			"updated": "2026-11-28T20:32:19+13:00",
+			"updated": "2026-11-30T11:43:26+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -238,6 +268,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-07-14T00:01:15+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -256,6 +291,11 @@
 			],
 			"added": "2026-07-18T13:46:45+12:00",
 			"updated": "2026-07-18T13:46:45+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -273,6 +313,35 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-09-02T19:55:50+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "computerless-ops",
+			"version": "0.1.0",
+			"tags": [
+				"ops",
+				"security",
+				"cloud",
+				"release",
+				"claude-projects"
+			],
+			"description": "Move a user's operational workflows (releases, signing, key storage, deploys, host access, secrets, backups) off their computer to paths that work from a phone, with agents doing the work and the owner approving: one workflow at a time, as much or as little as the user wants. Starts with a structured survey of who the user is, what they need, what they already use and why; every recommendation traces to the answers, and products are named only as examples. Activate when the user wants to release, sign, deploy or reach hosts without their laptop, keep keys off a machine, hand ops work to agents with phone approval, or plan for losing or leaving a computer. Not a migration: to move Claude Code work off a machine and retire it, use local-to-cloud-migration.",
+			"path": "inventory/skills/computerless-ops",
+			"files": [
+				"SKILL.md"
+			],
+			"added": "2026-11-29T11:10:02+13:00",
+			"updated": "2026-11-29T11:10:02+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -289,6 +358,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-06-16T15:43:00+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -308,6 +382,11 @@
 			],
 			"added": "2026-08-17T15:08:31+12:00",
 			"updated": "2026-08-18T00:25:45+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -328,6 +407,11 @@
 			],
 			"added": "2026-09-25T20:22:57+12:00",
 			"updated": "2026-09-27T14:42:22+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -346,6 +430,11 @@
 			],
 			"added": "2026-11-27T20:39:37+13:00",
 			"updated": "2026-11-27T20:39:37+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -362,6 +451,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-06-16T15:43:00+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -380,6 +474,11 @@
 			],
 			"added": "2026-07-20T00:57:38+12:00",
 			"updated": "2026-09-03T20:41:12+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -399,6 +498,11 @@
 			],
 			"added": "2026-07-20T00:57:38+12:00",
 			"updated": "2026-10-12T23:50:57+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -419,6 +523,11 @@
 			],
 			"added": "2026-09-24T20:34:40+12:00",
 			"updated": "2026-09-24T20:34:40+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -438,6 +547,11 @@
 			],
 			"added": "2026-08-18T20:30:41+12:00",
 			"updated": "2026-10-16T22:30:20+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -454,6 +568,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-06-16T15:43:00+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -473,6 +592,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-11-14T10:01:36+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -491,6 +615,11 @@
 			],
 			"added": "2026-08-02T16:47:30+12:00",
 			"updated": "2026-09-03T11:48:57+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -511,6 +640,11 @@
 			],
 			"added": "2026-08-05T19:32:05+12:00",
 			"updated": "2026-10-16T22:30:20+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -530,23 +664,33 @@
 			],
 			"added": "2026-09-24T20:34:41+12:00",
 			"updated": "2026-09-26T16:00:46+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
 			"name": "landing-page",
-			"version": "0.1.2",
+			"version": "0.2.0",
 			"tags": [
 				"frontend",
 				"marketing",
 				"site"
 			],
-			"description": "Create or refresh a product's public landing page (the Site) so it sells the product's business value, demonstrates rather than describes, stays true to the code that ships today, and belongs to the owner's family of sibling sites without copying them. Covers inputs, the section order, the claims ledger, colour and contrast, gated wording, a separate site repo with previews, and visual checks before hand-off. Activate when building, redesigning or reviewing a landing or marketing page, or its comparison table.",
+			"description": "Create or refresh a product's public landing page (the Site) so it sells the product's business value, demonstrates rather than describes, stays true to the code that ships today, and belongs to the owner's family of sibling sites without copying them. Covers inputs, the section order, the claims ledger, colour and contrast, gated wording, Updated and Added dates from source history, a separate site repo with previews, and visual checks before hand-off. Activate when building, redesigning or reviewing a landing or marketing page, or its comparison table.",
 			"path": "inventory/skills/landing-page",
 			"files": [
 				"SKILL.md"
 			],
 			"added": "2026-11-28T20:19:26+13:00",
-			"updated": "2026-11-28T21:37:55+13:00",
+			"updated": "2026-11-29T17:49:09+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": {
 				"value": "A product site that sells what the team saves or wins, shows each point with a picture, and says only what ships today, with every claim traced to the code in a claims ledger.",
 				"howItWorks": {
@@ -619,6 +763,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-06-16T15:43:00+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -636,11 +785,16 @@
 			],
 			"added": "2026-07-18T17:41:27+12:00",
 			"updated": "2026-07-20T00:58:31+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
 			"name": "local-to-cloud-migration",
-			"version": "0.1.0",
+			"version": "0.2.0",
 			"tags": [
 				"migration",
 				"cloud",
@@ -654,7 +808,12 @@
 				"SKILL.md"
 			],
 			"added": "2026-11-28T20:23:20+13:00",
-			"updated": "2026-11-28T20:23:20+13:00",
+			"updated": "2026-11-30T11:17:46+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -671,6 +830,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-06-16T15:43:00+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -687,6 +851,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-06-16T15:43:00+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -704,6 +873,11 @@
 			],
 			"added": "2026-06-16T15:43:00+12:00",
 			"updated": "2026-06-16T15:43:00+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -743,6 +917,11 @@
 			],
 			"added": "2026-08-05T19:32:05+12:00",
 			"updated": "2026-11-14T20:15:10+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -759,6 +938,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-06-16T15:43:00+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -776,6 +960,11 @@
 			],
 			"added": "2026-11-28T21:41:07+13:00",
 			"updated": "2026-11-28T21:41:07+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": {
 				"value": "A calm, dense interface people can look at all day: greyscale first, hairlines instead of shadows, one primary action per page, and a checklist to review a diff or a screenshot against.",
 				"howItWorks": {
@@ -835,18 +1024,23 @@
 		},
 		{
 			"name": "review-checklist",
-			"version": "0.1.0",
+			"version": "0.1.2",
 			"tags": [
 				"review",
 				"review-lens"
 			],
-			"description": "The checks every code review runs before it passes a change or lets it merge: review the rebased head, rerun the repo's gates, trace each change to the request, security, tests (skipped is not passed), docs and contracts, CI config, and one severity rubric ending in APPROVE or CHANGES NEEDED. Activate when reviewing a PR, branch or diff, in a reviewer thread, or when merging reviewer subagent findings into a verdict.",
+			"description": "The checks every code review runs before it passes a change or lets it merge: review the head with its base merged in, rerun the repo's fast gates, trace each change to the request, security, tests (skipped is not passed), docs and contracts, CI config, and one severity rubric ending in APPROVE or CHANGES NEEDED. Activate when reviewing a PR, branch or diff, in a reviewer thread, or when merging reviewer subagent findings into a verdict.",
 			"path": "inventory/skills/review-checklist",
 			"files": [
 				"SKILL.md"
 			],
 			"added": "2026-11-27T20:27:00+13:00",
-			"updated": "2026-11-27T20:27:00+13:00",
+			"updated": "2026-11-30T11:43:22+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -866,6 +1060,11 @@
 			],
 			"added": "2026-11-06T20:13:25+13:00",
 			"updated": "2026-11-16T23:32:33+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -884,6 +1083,11 @@
 			],
 			"added": "2026-11-06T20:13:25+13:00",
 			"updated": "2026-11-12T23:58:19+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -902,6 +1106,11 @@
 			],
 			"added": "2026-11-06T20:13:25+13:00",
 			"updated": "2026-11-06T20:13:25+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -921,6 +1130,11 @@
 			],
 			"added": "2026-11-06T20:13:25+13:00",
 			"updated": "2026-11-11T18:11:36+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -939,6 +1153,11 @@
 			],
 			"added": "2026-11-07T10:17:34+13:00",
 			"updated": "2026-11-12T23:58:19+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -956,6 +1175,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-06-16T15:43:00+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -975,6 +1199,11 @@
 			],
 			"added": "2026-11-06T20:13:25+13:00",
 			"updated": "2026-11-13T00:32:01+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -994,6 +1223,11 @@
 			],
 			"added": "2026-07-18T12:03:49+12:00",
 			"updated": "2026-09-24T21:15:28+12:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -1011,6 +1245,11 @@
 			],
 			"added": "2026-07-20T00:58:31+12:00",
 			"updated": "2026-11-25T18:12:48+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -1028,6 +1267,11 @@
 			],
 			"added": "2026-10-04T23:02:04+13:00",
 			"updated": "2026-10-04T23:02:04+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -1044,6 +1288,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-11-25T10:52:00+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -1065,6 +1314,11 @@
 			],
 			"added": "2026-11-28T21:31:09+13:00",
 			"updated": "2026-11-28T21:37:55+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": {
 				"value": "Every colour, type size, spacing step, radius and motion value lives in one token file, in light and dark, and its checker fails (exit 1) when a declared colour pair drops below WCAG AA in either theme.",
 				"howItWorks": {
@@ -1151,6 +1405,11 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-11-28T21:31:09+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -1171,6 +1430,11 @@
 			],
 			"added": "2026-07-18T17:41:27+12:00",
 			"updated": "2026-11-13T00:32:01+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		},
 		{
@@ -1188,11 +1452,16 @@
 			],
 			"added": "2026-10-04T23:02:04+13:00",
 			"updated": "2026-10-04T23:02:04+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
 			"showcase": null
 		}
 	],
 	"counts": {
-		"skills": 49,
+		"skills": 50,
 		"subagentSets": 4,
 		"hookSets": 2,
 		"instructionVariants": 2

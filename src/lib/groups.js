@@ -50,6 +50,7 @@ export const SKILL_GROUPS = {
 	'production-readiness': { group: 'ops', line: 'Check observability and infrastructure before production.' },
 	'failure-analysis': { group: 'ops', line: 'Find failure modes and risky partial rollouts before they happen.' },
 	'vercel-deploy': { group: 'ops', line: 'Deploy a Node app with the Vercel CLI.' },
+	'computerless-ops': { group: 'ops', line: 'Release, sign, deploy and reach hosts from a phone, without a laptop.' },
 	'podman-utilization': { group: 'ops', line: 'Container workflows that also work where Podman replaces Docker.' },
 	'disk-cleanup': { group: 'ops', line: 'Free disk space on a developer Mac safely.' },
 

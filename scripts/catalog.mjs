@@ -10,7 +10,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildCatalog, checkImage, frontmatterDescription, skillDates, trackedBlob } from './catalog-lib.mjs';
+import { buildCatalog, checkImage, repoLicense, frontmatterDescription, skillDates, trackedBlob } from './catalog-lib.mjs';
 
 const root = process.argv[2];
 if (!root) {
@@ -37,6 +37,8 @@ function readShowcase(/** @type {string} */ name) {
 }
 
 const registry = JSON.parse(readFileSync(join(repo, 'registry.json'), 'utf8'));
+const licenseBytes = trackedBlob(repo, 'LICENSE');
+if (licenseBytes === null) throw new Error('catalog: LICENSE is not a committed regular file');
 const catalog = buildCatalog(registry, (skill) => {
 	// buildCatalog has already checked skill.path against inventory/skills/<name>. Only tracked files
 	// are listed, so nothing git-ignored in the checkout can reach the public snapshot.
@@ -51,7 +53,7 @@ const catalog = buildCatalog(registry, (skill) => {
 		files,
 		showcase: readShowcase(skill.name)
 	};
-});
+}, repoLicense(licenseBytes.toString('utf8')));
 
 // Showcase images come from the commit, never through a link in the worktree. They are written to a
 // fresh folder that replaces static/showcase/ only once every image has passed, so a failed refresh
