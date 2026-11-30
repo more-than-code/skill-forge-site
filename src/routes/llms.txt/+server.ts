@@ -13,7 +13,7 @@ export function GET() {
 > declare skills and version ranges in skill-forge.json; \`skf sync\` vendors exact copies with a
 > SHA-256 lockfile.
 
-- Source and CLI (MIT): ${REPO_URL}
+- Source and CLI (Apache-2.0): ${REPO_URL}
 - Catalog snapshot: commit ${catalog.source.commit} of ${catalog.source.repo}, registry ${catalog.registryVersion}
 
 ## Skills
