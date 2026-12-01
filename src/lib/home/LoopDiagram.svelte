@@ -1,10 +1,11 @@
 <script module lang="ts">
-	export type Stage = { name: string; live: boolean; hint: string };
+	export type Stage = { name: string; status: 'live' | 'partial' | 'coming'; hint: string };
 </script>
 
 <script lang="ts">
 	// The forge loop as a ring: one segment per stage, clockwise from the top, around the tagline.
-	// A stage that is not live yet gets a dashed outline and "Coming" in place of its number.
+	// A stage that is not live yet gets a dashed outline and "Coming" in place of its number; a partly
+	// live one keeps its solid outline on a plain fill, with "Partly live" in place of its number.
 	let { stages }: { stages: Stage[] } = $props();
 
 	const c = 200;
@@ -34,15 +35,17 @@
 		<title id="loop-title">The forge loop</title>
 		<desc id="loop-desc">
 			A ring of stages around your workflow: {stages
-				.map((stage) => `${stage.name}, ${stage.hint} (${stage.live ? 'live' : 'coming'})`)
+				.map((stage) => `${stage.name}, ${stage.hint} (${{ live: 'live', partial: 'partly live', coming: 'coming' }[stage.status]})`)
 				.join('; then ')}; and back to the start.
 		</desc>
 		<g class="d-flow">
 			<circle cx={c} cy={c} r="195" />
 		</g>
 		{#each segments as seg (seg.name)}
-			<path class={seg.live ? 'seg' : 'seg coming'} d={seg.d} />
-			<text class="d-label d-mono num" x={seg.x} y={seg.y - 17} text-anchor="middle">{seg.live ? seg.n : 'Coming'}</text>
+			<path class="seg {seg.status}" d={seg.d} />
+			<text class="d-label d-mono num" x={seg.x} y={seg.y - 17} text-anchor="middle"
+				>{{ live: seg.n, partial: 'Partly live', coming: 'Coming' }[seg.status]}</text
+			>
 			<text class="d-label d-strong name" x={seg.x} y={seg.y + 2} text-anchor="middle">{seg.name}</text>
 			<text class="d-label d-small" x={seg.x} y={seg.y + 18} text-anchor="middle">{seg.hint}</text>
 		{/each}
@@ -53,7 +56,13 @@
 		<text class="d-label d-small" x={c} y={c + 34} text-anchor="middle">Bring your own skills.</text>
 		<text class="d-label d-small" x={c} y={c + 49} text-anchor="middle">Your workflow at the centre.</text>
 	</svg>
-	<figcaption>The forge loop. The dashed stage is not live yet.</figcaption>
+	<figcaption>
+		The forge loop.{stages.some((stage) => stage.status === 'coming') ? ' The dashed stage is not live yet.' : ''}{stages.some(
+			(stage) => stage.status === 'partial'
+		)
+			? ' The unfilled stage is partly live.'
+			: ''}
+	</figcaption>
 </figure>
 
 <style>
@@ -73,6 +82,10 @@
 		fill: var(--accent-wash);
 		stroke: var(--accent);
 		stroke-width: 1.5;
+	}
+
+	.seg.partial {
+		fill: var(--surface);
 	}
 
 	.seg.coming {
