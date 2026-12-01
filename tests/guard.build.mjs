@@ -51,10 +51,12 @@ test('the only JavaScript is search.js, loaded only by /search; no SvelteKit cli
 	assert.doesNotMatch(read('_headers'), /unsafe-/);
 });
 
-test('the home page marks Evaluate as Coming, in the ring and on its card', () => {
+test('the home page marks Evaluate as Coming, or Partly live once the console is live, in the ring and on its card', () => {
 	const home = read('index.html');
-	assert.match(home, />Coming<\/text>[\s\S]{0,300}>Evaluate<\/text>/, 'ring');
-	assert.match(home, /class="status coming[^"]*"[^>]*>Coming<\/span>[\s\S]{0,200}<h3[^>]*>Evaluate<\/h3>/, 'card');
+	const [cls, label] = process.env.CONSOLE_LIVE === '1' ? ['partial', 'Partly live'] : ['coming', 'Coming'];
+	assert.match(home, new RegExp(`>${label}</text>[\\s\\S]{0,300}>Evaluate</text>`), 'ring');
+	assert.match(home, new RegExp(`class="status ${cls}[^"]*"[^>]*>${label}</span>[\\s\\S]{0,200}<h3[^>]*>Evaluate</h3>`), 'card');
+	if (process.env.CONSOLE_LIVE !== '1') assert.doesNotMatch(home, /Partly live|Usage tracking is live/);
 });
 
 test('the search index lists every skill', () => {
@@ -140,11 +142,11 @@ test('no page has a robots meta (noindex comes from _headers on preview hosts on
 test('Sign in appears only when the console is live', () => {
 	const home = read('index.html');
 	if (process.env.CONSOLE_LIVE === '1') {
-		const signIn = [...home.matchAll(/href="(https:\/\/console\.[^"]+\/signin)"/g)];
-		assert.ok(signIn.length >= 3, 'header Sign in, Get started and the registries section link to the console');
+		const signIn = [...home.matchAll(/href="https:\/\/console\.skillforgecloud\.com\/"/g)];
+		assert.ok(signIn.length >= 3, 'header Sign in, Get started and the usage section link to the console');
 		assert.match(home, /id="console"/);
-		assert.match(read('skills.html'), /href="https:\/\/console\.[^"]+\/signin"/, 'header on other pages');
+		assert.match(read('skills.html'), /href="https:\/\/console\.skillforgecloud\.com\/"/, 'header on other pages');
 	} else {
-		for (const f of text) assert.doesNotMatch(read(f), /\/signin|id="console"/, f);
+		for (const f of text) assert.doesNotMatch(read(f), /console\.skillforgecloud\.com|id="console"/, f);
 	}
 });

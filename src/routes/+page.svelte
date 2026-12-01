@@ -2,7 +2,7 @@
 	import Head from '$lib/Head.svelte';
 	import { catalog, findSkill, snapshotDate, tagCounts } from '$lib/catalog';
 	import { REPO_URL, SIGN_IN_URL, sourceUrl } from '$lib/links';
-	import LoopDiagram from '$lib/home/LoopDiagram.svelte';
+	import LoopDiagram, { type Stage } from '$lib/home/LoopDiagram.svelte';
 	import ReviewDiagram from '$lib/home/ReviewDiagram.svelte';
 	import LockDiagram from '$lib/home/LockDiagram.svelte';
 	import AgentsDiagram from '$lib/home/AgentsDiagram.svelte';
@@ -24,39 +24,44 @@
 		{ value: catalog.counts.instructionVariants, label: 'instruction variants' }
 	];
 	const baseline = findSkill('security-baseline');
-	// The forge loop. `live: false` stages are marked "Coming" everywhere they appear: say only what ships.
-	const loop = [
+	// The forge loop. Each stage is live, partly live or coming, marked the same in the ring and on its
+	// card: say only what ships. Evaluate is partly live once the console accepts sign-ins, since usage
+	// tracking needs a token from the console; evaluations are not built yet.
+	const statusLabel = { live: 'Live', partial: 'Partly live', coming: 'Coming' } as const;
+	const loop: (Stage & { text: string })[] = $derived([
 		{
 			name: 'Bring',
 			hint: 'from your workflow',
-			live: true,
+			status: 'live',
 			text: 'Start from how you already work. Write the skills your team uses to review, test, ship and operate, as plain SKILL.md files in a git registry you own.'
 		},
 		{
 			name: 'Use',
 			hint: 'pinned',
-			live: true,
+			status: 'live',
 			text: 'Pin them in each repo, for Claude Code, Codex, Copilot CLI and Grok. skf sync vendors exact, hash-locked copies, and Claude cloud sessions install the same ones at start-up.'
 		},
 		{
 			name: 'Evaluate',
 			hint: 'measured',
-			live: false,
-			text: 'Skill Forge Cloud will run each new version against no skill and against the previous version, and gather signals from real use.'
+			status: data.consoleLive ? 'partial' : 'coming',
+			text: data.consoleLive
+				? 'Usage tracking is live: sign in to Skill Forge Cloud, create a token for your environments, and see which skills your agents load. Coming: runs of each new version against no skill and against the previous version.'
+				: 'Skill Forge Cloud will run each new version against no skill and against the previous version, and gather signals from real use.'
 		},
 		{
 			name: 'Evolve',
 			hint: 'new versions',
-			live: true,
+			status: 'live',
 			text: 'Revise the skill as it meets real work and ship a new version through a reviewed pull request. Repos on a version range pick it up on their next sync.'
 		},
 		{
 			name: 'Share',
 			hint: 'PR or fork',
-			live: true,
+			status: 'live',
 			text: 'Propose what works to the public registry through a pull request. Once merged, others install it as it is, or fork it for their own workflow, and the loop starts again for them.'
 		}
-	];
+	]);
 	const installCommand = `npm install -g git+${REPO_URL}.git`;
 </script>
 
@@ -101,7 +106,7 @@
 			<li class="panel">
 				<p class="stage-head">
 					<span class="step-num" aria-hidden="true">{i + 1}</span>
-					<span class={stage.live ? 'status live' : 'status coming'}>{stage.live ? 'Live' : 'Coming'}</span>
+					<span class="status {stage.status}">{statusLabel[stage.status]}</span>
 				</p>
 				<h3>{stage.name}</h3>
 				<p>{stage.text}</p>
@@ -257,7 +262,11 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 				repository; once it is merged, anyone can install your skill. To adapt someone else's skill, fork
 				the repository or copy the skill into your own registry and change it there.
 			</p>
-			<p class="small"><strong>Coming:</strong> evaluations on each skill pull request, and feedback from real use.</p>
+			{#if data.consoleLive}
+				<p class="small"><strong>Coming:</strong> evaluations on each skill pull request.</p>
+			{:else}
+				<p class="small"><strong>Coming:</strong> evaluations on each skill pull request, and feedback from real use.</p>
+			{/if}
 		</li>
 	</ul>
 </section>
@@ -362,10 +371,10 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 
 {#if data.consoleLive}
 	<section aria-labelledby="console">
-		<h2 id="console">Your own registries</h2>
+		<h2 id="console">Your own usage</h2>
 		<p>
-			Sign in with GitHub to connect your organisation's private registries and see which skills your
-			agents load.
+			Sign in with GitHub to create the tokens that let your environments send usage to Skill Forge Cloud,
+			then see which skills your agents load.
 		</p>
 		<a class="button primary" href={SIGN_IN_URL}>Sign in with GitHub</a>
 	</section>
@@ -469,6 +478,10 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 
 	.status.live {
 		background: var(--good-wash);
+	}
+
+	.status.partial {
+		background: var(--accent-wash);
 	}
 
 	.status.coming {

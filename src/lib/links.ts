@@ -6,8 +6,8 @@
  * so www and pages.dev copies never become canonical. */
 export const SITE_URL = 'https://skillforgecloud.com';
 
-/** The console's sign-in page (the SvelteKit console, a different host). Shown only with CONSOLE_LIVE=1. */
-export const SIGN_IN_URL = 'https://console.skillforgecloud.com/signin';
+/** The console (a different host); its home page offers Sign in with GitHub. Shown only with CONSOLE_LIVE=1. */
+export const SIGN_IN_URL = 'https://console.skillforgecloud.com/';
 
 /** The open-source registry and skf CLI: the public catalog's source. */
 export const REPO_URL = 'https://github.com/more-than-code/skill-forge';
