@@ -21,3 +21,16 @@ export const FAMILY = [
 /** A file or folder in the public registry at the snapshot's commit, so links match what the page shows. */
 export const sourceUrl = (commit: string, path: string) =>
 	`${REPO_URL}/tree/${commit}/${path.split('/').map(encodeURIComponent).join('/')}`;
+
+/** The Site's own repo, linked from the footer as "Site source". */
+export const SITE_REPO_URL = 'https://github.com/more-than-code/skill-forge-site';
+
+/** The guide for AI agents, served at /llms.txt. */
+export const LLMS_URL = `${SITE_URL}/llms.txt`;
+
+/** The paste-ready prompt on the home page; llms.txt says the same. */
+export const AGENT_PROMPT = `Read ${LLMS_URL} and help me set up Skill Forge.`;
+
+/** Skill Forge Cloud's MCP server (Streamable HTTP, OAuth sign-in through the console). Shown only with
+ * CONSOLE_LIVE=1, like the console. The guard checks the home page and llms.txt both carry this URL. */
+export const MCP_URL = 'https://mcp.skillforgecloud.com/mcp';

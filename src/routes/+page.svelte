@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import { catalog, findSkill, snapshotDate, tagCounts } from '$lib/catalog';
-	import { REPO_URL, SIGN_IN_URL, sourceUrl } from '$lib/links';
+	import { AGENT_PROMPT, MCP_URL, REPO_URL, SIGN_IN_URL, sourceUrl } from '$lib/links';
 	import LoopDiagram, { type Stage } from '$lib/home/LoopDiagram.svelte';
 	import ReviewDiagram from '$lib/home/ReviewDiagram.svelte';
 	import LockDiagram from '$lib/home/LockDiagram.svelte';
@@ -81,12 +81,8 @@
 			run them in Claude Code, Codex, Copilot CLI and Grok, and evolve them version by version.
 		</p>
 		<div class="actions">
-			{#if data.consoleLive}
-				<a class="button primary" href={SIGN_IN_URL}>Get started</a>
-			{:else}
-				<a class="button primary" href="/skills">Browse skills</a>
-			{/if}
-			<a class="scroll-link" href="#loop">See the forge loop ↓</a>
+			<a class="button primary" href="/skills">Browse skills</a>
+			<a class="button" href="#agents">Set up with your agent</a>
 		</div>
 	</div>
 	<LoopDiagram stages={loop} />
@@ -113,25 +109,6 @@
 			</li>
 		{/each}
 	</ol>
-</section>
-
-<section aria-labelledby="proof">
-	<header class="section-head">
-		<p class="eyebrow">Built this way</p>
-		<h2 id="proof">Skills that started as real workflows</h2>
-	</header>
-	<div class="proof panel">
-		<p>
-			The {catalog.counts.skills} public skills were not written as templates. Most began as workflows their
-			maintainer runs on real projects (reviewing changes, keeping secrets out of commits, releasing,
-			moving work from a laptop to cloud agent sessions) and were revised as they met real work. The
-			registry's git history shows each change.
-		</p>
-		<p class="proof-actions">
-			<a href="{REPO_URL}/commits/main/inventory/skills">See how the skills changed</a>
-			<a href="/skills">Browse the skills</a>
-		</p>
-	</div>
 </section>
 
 <section aria-labelledby="value">
@@ -237,6 +214,48 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 	</ol>
 </section>
 
+<section class="agents" aria-labelledby="agents">
+	<header class="section-head">
+		<p class="eyebrow">Set up with your agent</p>
+		<h2 id="agents">Let your coding agent do the setup</h2>
+		<p>
+			Your agent can read the same guide you are reading, as plain text, and set Skill Forge up in your repo
+			with you. First, what it can and cannot do.
+		</p>
+	</header>
+	<ul class="limits" role="list">
+		<li><code>skf sync</code> copies skill files into your repo and writes the lockfile. It runs no skill code.</li>
+		<li>Every copy is pinned by version and SHA-256 hash, so a review shows exactly what your agent will read.</li>
+		{#if data.consoleLive}
+			<li>Over MCP, the agent acts as you, with your console role, in one organization. It changes anything only if you allow changes when you connect it.</li>
+			<li>It never creates a token: it hands you a console link, and you paste the token into your environment's settings, not into a chat.</li>
+		{/if}
+	</ul>
+	<div class="guides">
+		<article class="guide panel">
+			<h3>Point your agent at the guide</h3>
+			<p>Paste this into your agent's chat. The guide lists the setup steps and every skill in the catalog.</p>
+			<p class="paste" aria-label="Prompt to paste">{AGENT_PROMPT}</p>
+			<p class="guide-actions"><a class="button" href="/llms.txt">Read the guide (llms.txt)</a></p>
+		</article>
+		{#if data.consoleLive}
+			<article class="guide panel">
+				<h3>Connect Skill Forge Cloud over MCP</h3>
+				<p>Let your agent see which skills your sessions load, compare versions in real use, and manage projects as you would in the console.</p>
+				<dl class="facts">
+					<dt>Server URL</dt>
+					<dd><span class="paste">{MCP_URL}</span></dd>
+					<dt>Transport</dt>
+					<dd>Streamable HTTP</dd>
+					<dt>Sign-in</dt>
+					<dd>OAuth. You sign in with GitHub on the console's consent page and choose the organization, the projects, and whether to allow changes.</dd>
+				</dl>
+				<p class="guide-note">Setup commands and the full tool list are in <a href="/llms.txt">the guide</a>.</p>
+			</article>
+		{/if}
+	</div>
+</section>
+
 <section aria-labelledby="uses">
 	<header class="section-head">
 		<p class="eyebrow">Use cases</p>
@@ -269,6 +288,25 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			{/if}
 		</li>
 	</ul>
+</section>
+
+<section aria-labelledby="proof">
+	<header class="section-head">
+		<p class="eyebrow">Built this way</p>
+		<h2 id="proof">Skills that started as real workflows</h2>
+	</header>
+	<div class="proof panel">
+		<p>
+			The {catalog.counts.skills} public skills were not written as templates. Most began as workflows their
+			maintainer runs on real projects (reviewing changes, keeping secrets out of commits, releasing,
+			moving work from a laptop to cloud agent sessions) and were revised as they met real work. The
+			registry's git history shows each change.
+		</p>
+		<p class="proof-actions">
+			<a href="{REPO_URL}/commits/main/inventory/skills">See how the skills changed</a>
+			<a href="/skills">Browse the skills</a>
+		</p>
+	</div>
 </section>
 
 <section aria-labelledby="parts">
@@ -324,14 +362,6 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 				<td data-label="Skillry">Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode and more.</td>
 			</tr>
 			<tr>
-				<th scope="row">How is a version pinned?</th>
-				<td data-label="Skill Forge">A version range in the manifest, an exact sha256 hash in the lock.</td>
-				<td data-label="Claude Code plugins">A marketplace can be pinned to a branch or tag; each plugin carries a version.</td>
-				<td data-label="skills CLI (skills.sh)">A lockfile records a hash per skill, and the commit for skills from git.</td>
-				<td data-label="OpenSkills">Skills install into the project, where they can be versioned with it.</td>
-				<td data-label="Skillry">Its CLI installs a chosen skill version.</td>
-			</tr>
-			<tr>
 				<th scope="row">How do I spot a stale copy?</th>
 				<td data-label="Skill Forge"><code>skf sync --check</code> fails, so CI can catch it.</td>
 				<td data-label="Claude Code plugins"><code>claude plugin update</code>; official marketplaces update on their own.</td>
@@ -339,24 +369,42 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 				<td data-label="OpenSkills"><code>openskills update</code> refreshes installed skills.</td>
 				<td data-label="Skillry">None described in its docs.</td>
 			</tr>
-			<tr>
-				<th scope="row">Can I check the whole registry before a release?</th>
-				<td data-label="Skill Forge">Yes: <code>skf validate</code> fails on a stale lock or bad metadata.</td>
-				<td data-label="Claude Code plugins">Per plugin: <code>claude plugin validate</code> checks its manifest and paths.</td>
-				<td data-label="skills CLI (skills.sh)">None described in its docs.</td>
-				<td data-label="OpenSkills">None described in its docs.</td>
-				<td data-label="Skillry">None described in its docs.</td>
-			</tr>
-			<tr>
-				<th scope="row">License or price</th>
-				<td data-label="Skill Forge">Apache 2.0.</td>
-				<td data-label="Claude Code plugins">Part of Claude Code.</td>
-				<td data-label="skills CLI (skills.sh)">MIT.</td>
-				<td data-label="OpenSkills">Apache 2.0.</td>
-				<td data-label="Skillry">Free skills, plus a paid Pro plan for premium skills.</td>
-			</tr>
 		</tbody>
 	</table>
+	<details class="more">
+		<summary>Three more questions: pinning, checking a release, licence</summary>
+		<table class="compare wide">
+			<thead>
+				<tr><th scope="col">Question</th><th scope="col">Skill Forge</th><th scope="col">Claude Code plugins</th><th scope="col">skills CLI (skills.sh)</th><th scope="col">OpenSkills</th><th scope="col">Skillry</th></tr>
+			</thead>
+			<tbody>
+				<tr>
+					<th scope="row">How is a version pinned?</th>
+					<td data-label="Skill Forge">A version range in the manifest, an exact sha256 hash in the lock.</td>
+					<td data-label="Claude Code plugins">A marketplace can be pinned to a branch or tag; each plugin carries a version.</td>
+					<td data-label="skills CLI (skills.sh)">A lockfile records a hash per skill, and the commit for skills from git.</td>
+					<td data-label="OpenSkills">Skills install into the project, where they can be versioned with it.</td>
+					<td data-label="Skillry">Its CLI installs a chosen skill version.</td>
+				</tr>
+				<tr>
+					<th scope="row">Can I check the whole registry before a release?</th>
+					<td data-label="Skill Forge">Yes: <code>skf validate</code> fails on a stale lock or bad metadata.</td>
+					<td data-label="Claude Code plugins">Per plugin: <code>claude plugin validate</code> checks its manifest and paths.</td>
+					<td data-label="skills CLI (skills.sh)">None described in its docs.</td>
+					<td data-label="OpenSkills">None described in its docs.</td>
+					<td data-label="Skillry">None described in its docs.</td>
+				</tr>
+				<tr>
+					<th scope="row">License or price</th>
+					<td data-label="Skill Forge">Apache 2.0.</td>
+					<td data-label="Claude Code plugins">Part of Claude Code.</td>
+					<td data-label="skills CLI (skills.sh)">MIT.</td>
+					<td data-label="OpenSkills">Apache 2.0.</td>
+					<td data-label="Skillry">Free skills, plus a paid Pro plan for premium skills.</td>
+				</tr>
+			</tbody>
+		</table>
+	</details>
 	<p class="note">
 		From each tool's own documentation, checked 28 November 2026:
 		<a href="https://code.claude.com/docs/en/discover-plugins">Claude Code plugins</a>
@@ -389,7 +437,7 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 	</ol>
 	<p class="band-actions">
 		<a class="button primary" href="/skills">Browse all {catalog.counts.skills} skills</a>
-		<a href={REPO_URL}>Read the docs on GitHub</a>
+		<a class="button" href={REPO_URL}>Read the docs on GitHub</a>
 	</p>
 </section>
 
@@ -428,16 +476,96 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 		margin-top: var(--space-5);
 	}
 
-	.scroll-link {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		font-weight: var(--fw-bold);
-		text-decoration: none;
+	/* The second-ranked path (after browsing skills): a highlighted section the hero links to. */
+	.agents {
+		padding: var(--space-6);
+		border-radius: var(--r-lg);
+		box-shadow: inset 0 0 0 2px var(--accent);
+		outline: 1px solid transparent;
 	}
 
-	.scroll-link:hover {
-		text-decoration: underline;
+	.limits {
+		margin: 0 0 var(--space-5);
+		padding-left: var(--space-5);
+		display: grid;
+		gap: var(--space-2);
+		max-width: 48rem;
+	}
+
+	.guides {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+		gap: var(--space-4);
+	}
+
+	.guide {
+		padding: var(--space-5);
+		min-width: 0;
+	}
+
+	.guide h3 {
+		margin: 0 0 var(--space-2);
+	}
+
+	.guide p {
+		margin: 0 0 var(--space-3);
+		color: var(--ink-2);
+	}
+
+	/* No copy button on a page without JavaScript: one click selects the whole prompt or URL. */
+	.paste {
+		user-select: all;
+		font-family: var(--font-mono);
+		font-size: var(--fs-sm);
+		color: var(--ink);
+		overflow-wrap: anywhere;
+	}
+
+	p.paste {
+		padding: var(--space-3) var(--space-4);
+		background: var(--surface-2);
+		border-radius: var(--r-md);
+	}
+
+	.guide .guide-actions,
+	.guide .guide-note {
+		margin: var(--space-4) 0 0;
+	}
+
+	.facts {
+		margin: 0;
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+		gap: var(--space-2) var(--space-4);
+	}
+
+	.facts dt {
+		font-weight: var(--fw-bold);
+	}
+
+	.facts dd {
+		margin: 0;
+		color: var(--ink-2);
+	}
+
+	.more {
+		margin-top: var(--space-4);
+	}
+
+	.more summary {
+		padding: var(--space-2) 0;
+		font-weight: var(--fw-bold);
+		cursor: pointer;
+	}
+
+	.more summary:focus-visible {
+		outline: var(--focus-width) solid var(--focus);
+		outline-offset: var(--focus-offset);
+		border-radius: var(--r-sm);
+	}
+
+	.more table {
+		margin-top: var(--space-3);
 	}
 
 	.stages {
@@ -652,6 +780,14 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 
 		.hero,
 		.walk li {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.agents {
+			padding: var(--space-4);
+		}
+
+		.facts {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}

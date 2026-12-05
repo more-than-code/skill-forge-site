@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '$lib/tokens/tokens.css';
 	import '../app.css';
-	import { FAMILY, REPO_URL, SIGN_IN_URL } from '$lib/links';
+	import { FAMILY, REPO_URL, SIGN_IN_URL, SITE_REPO_URL } from '$lib/links';
 	import { formatDate, snapshotDate } from '$lib/catalog';
 
 	let { data, children } = $props();
@@ -15,6 +15,7 @@
 		</a>
 		<div class="links">
 			<a href="/skills">Skills</a>
+			<a href="/#agents">Agent setup</a>
 			<a href="/search">Search</a>
 			<a href={REPO_URL}>GitHub</a>
 			{#if data.consoleLive}
@@ -33,6 +34,7 @@
 		<p>
 			Skill Forge's registry and <code>skf</code> CLI are open source under the Apache 2.0 licence:
 			<a href={REPO_URL}>more-than-code/skill-forge</a>.
+			For AI agents: <a href="/llms.txt">llms.txt</a>. <a href={SITE_REPO_URL}>Site source</a>.
 		</p>
 		<p class="dates">
 			{#if data.siteUpdated}Site last changed <time datetime={data.siteUpdated}>{formatDate(data.siteUpdated)}</time>{' · '}{/if}Skill catalog as of {snapshotDate()}
@@ -82,8 +84,19 @@
 
 	.links {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-4);
+		gap: 0 var(--space-4);
+	}
+
+	.links > a {
+		white-space: nowrap;
+	}
+
+	@media (max-width: 480px) {
+		.links {
+			gap: 0 var(--space-3);
+		}
 	}
 
 	.links > a:not(.button) {
