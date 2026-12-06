@@ -22,6 +22,9 @@ const read = (f) => readFileSync(join(build, f), 'utf8');
 const ALLOWED_URL = [
 	/^https:\/\/skillforgecloud\.com(\/|$)/,
 	/^https:\/\/console\.skillforgecloud\.com\//,
+	/^https:\/\/mcp\.skillforgecloud\.com\/mcp$/,
+	// The Site's own repo ("Site source" in the footer).
+	/^https:\/\/github\.com\/more-than-code\/skill-forge-site$/,
 	/^https:\/\/github\.com\/more-than-code\/skill-forge(\.git)?(\/|$)/,
 	// Sources for the home page comparison.
 	/^https:\/\/code\.claude\.com\/docs\/en\/(discover-plugins|plugins-reference)$/,
@@ -143,10 +146,38 @@ test('Sign in appears only when the console is live', () => {
 	const home = read('index.html');
 	if (process.env.CONSOLE_LIVE === '1') {
 		const signIn = [...home.matchAll(/href="https:\/\/console\.skillforgecloud\.com\/"/g)];
-		assert.ok(signIn.length >= 3, 'header Sign in, Get started and the usage section link to the console');
+		assert.ok(signIn.length >= 2, 'header Sign in and the usage section link to the console');
 		assert.match(home, /id="console"/);
 		assert.match(read('skills.html'), /href="https:\/\/console\.skillforgecloud\.com\/"/, 'header on other pages');
 	} else {
 		for (const f of text) assert.doesNotMatch(read(f), /console\.skillforgecloud\.com|id="console"/, f);
+	}
+});
+
+// The shared constants in src/lib/links.ts, read as text so the guard checks the built output against them.
+const links = readFileSync(new URL('../src/lib/links.ts', import.meta.url), 'utf8');
+const MCP_URL = links.match(/export const MCP_URL = '([^']+)'/)?.[1];
+const SITE_URL = links.match(/export const SITE_URL = '([^']+)'/)?.[1];
+
+test('the hero has one primary action, Browse skills, and a secondary button to the agent guide', () => {
+	const hero = read('index.html').match(/<section class="hero[^"]*">([\s\S]*?)<\/section>/)?.[1] ?? '';
+	assert.deepEqual([...hero.matchAll(/<a class="button primary[^"]*" href="([^"]+)"/g)].map((m) => m[1]), ['/skills']);
+	assert.deepEqual([...hero.matchAll(/<a class="button(?! primary)[^"]*" href="([^"]+)"/g)].map((m) => m[1]), ['#agents']);
+	assert.match(read('index.html'), /id="agents"/);
+});
+
+test('the agent guide: the prompt on the page names llms.txt, and the MCP URL matches llms.txt', () => {
+	assert.ok(MCP_URL && SITE_URL, 'links.ts exports MCP_URL and SITE_URL');
+	const home = read('index.html');
+	const llms = read('llms.txt');
+	const prompt = `Read ${SITE_URL}/llms.txt and help me set up Skill Forge.`;
+	assert.ok(home.includes(prompt), 'prompt on the home page');
+	assert.ok(llms.includes(prompt), 'prompt in llms.txt');
+	assert.match(home, /href="\/llms\.txt"/);
+	if (process.env.CONSOLE_LIVE === '1') {
+		assert.ok(home.includes(`>${MCP_URL}<`), 'MCP URL on the home page');
+		assert.ok(llms.includes(`Server URL: ${MCP_URL}\n`), 'MCP URL in llms.txt');
+	} else {
+		for (const f of text) assert.doesNotMatch(read(f), /mcp\.skillforgecloud\.com|Connect over MCP/, f);
 	}
 });

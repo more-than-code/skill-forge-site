@@ -90,7 +90,7 @@ claim is absent from the output while its flag is off, so the site says only wha
 
 | Flag | Turns on | Set to 1 when |
 |---|---|---|
-| `CONSOLE_LIVE` | Sign in (header), Get started, the "Your own usage" section, and Evaluate marked Partly live (usage tracking) | the console accepts sign-ins |
+| `CONSOLE_LIVE` | Sign in (header), the "Your own usage" section, Evaluate marked Partly live (usage tracking), and the MCP connect card and its `llms.txt` section | the console accepts sign-ins |
 
 ## Commands
 
@@ -105,9 +105,9 @@ pnpm guard   # tests/guard.build.mjs over build/
 `pnpm dev` and `pnpm preview` use `127.0.0.1:5200`. Local preview does not apply `_headers`.
 
 `guard` checks: no `.js` file but `search.js`, and no `<script>` except its one tag on `search.html`; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
-`github.com/more-than-code/skill-forge`, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
+`github.com/more-than-code/skill-forge` (and the Site's own repo), the MCP server URL, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
 with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present and no `_redirects`; no
-robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Partly live only with `CONSOLE_LIVE=1`, Sign in pointing at the console. CI runs build and guard with the flag off and on.
+robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Partly live only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the agent prompt is the same on the home page and in `llms.txt`, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on both only with `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
 
 ## Deploy
 
