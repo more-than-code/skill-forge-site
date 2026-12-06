@@ -315,6 +315,10 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 		<h2 id="parts">A git registry, a CLI, and the files your agents already read</h2>
 	</header>
 	<ArchitectureDiagram />
+	<p class="harness-link">
+		In Claude cloud threads, a setup installer and a thread-start hook keep every thread on the latest rules and
+		skills. <a href="/harness">See how the harness works</a>.
+	</p>
 	<ul class="stats" role="list">
 		{#each stats as stat (stat.label)}
 			<li class="panel"><strong>{stat.value}</strong><span>{stat.label}</span></li>
@@ -715,6 +719,11 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 		margin: var(--space-2) 0 0;
 		color: var(--ink-2);
 		font-size: var(--fs-xs);
+	}
+
+	.harness-link {
+		max-width: 48rem;
+		margin: var(--space-4) 0;
 	}
 
 	.stats {

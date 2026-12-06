@@ -15,6 +15,7 @@
 		</a>
 		<div class="links">
 			<a href="/skills">Skills</a>
+			<a href="/harness">Harness</a>
 			<a href="/#agents">Agent setup</a>
 			<a href="/search">Search</a>
 			<a href={REPO_URL}>GitHub</a>
