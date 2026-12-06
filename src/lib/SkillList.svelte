@@ -4,20 +4,22 @@
 	import { skillGroup, skillLine } from './groups.js';
 
 	// One row per skill: the group's icon, the name, the version, who it is by and one short line.
-	// The full description and the licence are on the skill's own page.
-	let { skills, icons = true }: { skills: Skill[]; icons?: boolean } = $props();
+	// The full description and the licence are on the skill's own page. Under a group heading the icon
+	// only repeats the heading; elsewhere (showGroup) the row names its group in words, since a phone
+	// cannot hover to read an icon's title.
+	let { skills, icons = true, showGroup = false }: { skills: Skill[]; icons?: boolean; showGroup?: boolean } = $props();
 </script>
 
 <ul class="skills" role="list">
 	{#each skills as skill (skill.name)}
 		{@const group = skillGroup(skill.name)}
 		<li>
-			{#if icons && group}<span class="icon" title={group.title}><GroupIcon id={group.id} size={18} /></span>{/if}
+			{#if icons && group}<span class="icon" aria-hidden="true"><GroupIcon id={group.id} size={18} /></span>{/if}
 			<div class="text">
-				<a class="name" href="/skills/{skill.name}">{skill.name}</a>
+				<a class="name tap" href="/skills/{skill.name}">{skill.name}</a>
 				<span class="muted version">{skill.version}</span>
 				<span class="chip origin" class:official={skill.origin.official}>{skill.origin.official ? 'Official' : `By ${skill.origin.author}`}</span>
-				<p>{skillLine(skill.name)}</p>
+				<p>{#if showGroup && group}<span class="group">{group.title}.</span>{" "}{/if}{skillLine(skill.name)}</p>
 			</div>
 		</li>
 	{/each}
@@ -67,6 +69,10 @@
 		min-height: 0;
 		vertical-align: 1px; /* off-scale: centres the chip on the name's line */
 		font-size: var(--fs-xs);
+	}
+
+	.group {
+		color: var(--ink);
 	}
 
 	p {

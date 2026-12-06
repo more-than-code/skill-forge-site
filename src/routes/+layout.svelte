@@ -5,8 +5,17 @@
 	import { formatDate, snapshotDate } from '$lib/catalog';
 
 	let { data, children } = $props();
+
+	const NAV = [
+		{ href: '/skills', label: 'Skills' },
+		{ href: '/#agents', label: 'Agent setup' },
+		{ href: '/search', label: 'Search' },
+		{ href: REPO_URL, label: 'GitHub' }
+	];
 </script>
 
+<!-- One header row at every width. Below 640 px the four page links move behind "Menu", a <details>
+     disclosure (no script on the Site), and the row stays at the top of the screen as you scroll. -->
 <header>
 	<nav class="wrap" aria-label="Main">
 		<a class="brand" href="/">
@@ -14,13 +23,20 @@
 			<span>Skill Forge</span>
 		</a>
 		<div class="links">
-			<a href="/skills">Skills</a>
-			<a href="/#agents">Agent setup</a>
-			<a href="/search">Search</a>
-			<a href={REPO_URL}>GitHub</a>
+			{#each NAV as link (link.href)}
+				<a class="wide-only" href={link.href}>{link.label}</a>
+			{/each}
 			{#if data.consoleLive}
 				<a class="button primary" href={SIGN_IN_URL}>Sign in</a>
 			{/if}
+			<details class="menu">
+				<summary>Menu</summary>
+				<ul role="list">
+					{#each NAV as link (link.href)}
+						<li><a href={link.href}>{link.label}</a></li>
+					{/each}
+				</ul>
+			</details>
 		</div>
 	</nav>
 </header>
@@ -93,12 +109,6 @@
 		white-space: nowrap;
 	}
 
-	@media (max-width: 480px) {
-		.links {
-			gap: 0 var(--space-3);
-		}
-	}
-
 	.links > a:not(.button) {
 		display: inline-flex;
 		align-items: center;
@@ -109,6 +119,114 @@
 
 	.links > a:not(.button):hover {
 		color: var(--accent-ink);
+	}
+
+	.menu {
+		display: none;
+	}
+
+	/* The phone boundary (640 px, as in app.css): one sticky row with Sign in and Menu. */
+	@media (max-width: 640px) {
+		header {
+			position: sticky;
+			top: 0;
+			z-index: 1;
+		}
+
+		nav {
+			flex-wrap: nowrap;
+			gap: var(--space-2);
+		}
+
+		/* On the narrowest phones the name wraps onto two lines rather than run under Sign in. */
+		.brand {
+			min-width: 0;
+			line-height: var(--lh-tight);
+		}
+
+		.links {
+			flex-wrap: nowrap;
+			gap: var(--space-2);
+		}
+
+		.links > a.wide-only {
+			display: none;
+		}
+
+		.links > .button {
+			padding: 0 var(--space-4);
+		}
+
+		.menu {
+			display: block;
+		}
+
+		.menu summary {
+			display: inline-flex;
+			align-items: center;
+			min-height: 44px;
+			min-width: 44px;
+			padding: 0 var(--space-3);
+			border: 1px solid var(--line-strong);
+			border-radius: var(--r-md);
+			color: var(--ink);
+			font-weight: var(--fw-bold);
+			cursor: pointer;
+			list-style: none;
+		}
+
+		.menu summary::-webkit-details-marker {
+			display: none;
+		}
+
+		.menu summary::after {
+			content: '';
+			width: 0.45em;
+			height: 0.45em;
+			margin-left: var(--space-2);
+			border-right: 2px solid currentColor;
+			border-bottom: 2px solid currentColor;
+			transform: translateY(-25%) rotate(45deg);
+		}
+
+		.menu[open] summary {
+			background: var(--surface-2);
+		}
+
+		.menu[open] summary::after {
+			transform: translateY(25%) rotate(-135deg);
+		}
+
+		.menu summary:focus-visible {
+			outline: var(--focus-width) solid var(--focus);
+			outline-offset: var(--focus-offset);
+		}
+
+		/* The open menu drops down under the row, full width, one 48 px row per page. */
+		.menu ul {
+			position: absolute;
+			top: 100%;
+			left: 0;
+			right: 0;
+			list-style: none;
+			margin: 0;
+			padding: var(--space-2) var(--space-4);
+			background: var(--surface);
+			border-bottom: 1px solid var(--line);
+		}
+
+		.menu li a {
+			display: flex;
+			align-items: center;
+			min-height: 48px;
+			color: var(--ink);
+			font-weight: var(--fw-bold);
+			text-decoration: none;
+		}
+
+		.menu li + li a {
+			border-top: 1px solid var(--line);
+		}
 	}
 
 	main {

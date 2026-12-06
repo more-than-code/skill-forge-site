@@ -56,6 +56,7 @@
 			kind.className = 'kind';
 			kind.textContent = entry.kind;
 			const link = document.createElement('a');
+			link.className = 'tap';
 			link.href = entry.url;
 			link.textContent = entry.title;
 			const line = document.createElement('p');

@@ -1,6 +1,11 @@
-<!-- Components: the registry, the CLI, and where it writes. Paths match skill-forge dev. -->
+<!-- Components: the registry, the CLI, and where it writes. Paths match skill-forge dev.
+     Below 640 px the same boxes are stacked (StackedDiagram); keep the two in step. -->
+<script lang="ts">
+	import StackedDiagram from '$lib/StackedDiagram.svelte';
+</script>
+
 <figure class="figure wide">
-	<svg viewBox="0 0 640 300" role="img" aria-labelledby="arch-title arch-desc">
+	<svg class="diagram-wide" viewBox="0 0 640 300" role="img" aria-labelledby="arch-title arch-desc">
 		<title id="arch-title">How Skill Forge is put together</title>
 		<desc id="arch-desc">
 			A git registry with registry.json, the inventory and a lockfile. The skf CLI reads it and writes three
@@ -42,5 +47,28 @@
 		<text class="d-label d-mono" x="446" y="252">skf-cloud setup script</text>
 		<text class="d-label d-mono" x="446" y="272">+ doctor</text>
 	</svg>
-	<figcaption>The repository is the source of truth; everything on the right is a deployment target.</figcaption>
+	<StackedDiagram
+		rows={[
+			{
+				boxes: [
+					{
+						name: 'Registry (git)',
+						accent: true,
+						mono: true,
+						lines: ['registry.json', 'inventory/skills', 'inventory/agents', 'inventory/subagents', 'registry-lock.json', 'versions + SHA-256']
+					}
+				]
+			},
+			{ boxes: [{ name: 'skf CLI', mono: true, lines: ['sync · validate · lock · install'] }] },
+			{
+				head: 'Writes to',
+				boxes: [
+					{ name: 'Your repo', mono: true, lines: ['skill-forge.json', '.lock.json · .agents/skills'] },
+					{ name: 'Agent tool files', mono: true, lines: ['CLAUDE.md · AGENTS.md', 'subagents · hooks'] },
+					{ name: 'Claude cloud sessions', mono: true, lines: ['skf-cloud setup script', '+ doctor'] }
+				]
+			}
+		]}
+	/>
+	<figcaption>The repository is the source of truth; everything the CLI writes to is a deployment target.</figcaption>
 </figure>

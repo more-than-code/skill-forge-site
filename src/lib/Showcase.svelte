@@ -3,6 +3,7 @@
      swatches are drawn here with the shared diagram classes, so they follow the tokens in light and dark. -->
 <script lang="ts">
 	import type { Showcase } from '$lib/catalog';
+	import StackedDiagram from '$lib/StackedDiagram.svelte';
 
 	let { name, showcase }: { name: string; showcase: Showcase } = $props();
 
@@ -64,6 +65,7 @@
 	const LINKS_ONE_ROW = ['M258 48 H330', 'M622 48 H550'];
 	const fitSkills = $derived(fit ? fit.parts.filter((p) => p.skill) : []);
 	const said = (b: Box) => `${b.name}: ${b.lines.join(' ')}`;
+	const owner = (l: { owner: string; ownerNote: string | null }) => `Changed by: ${l.owner}${l.ownerNote ? `, ${l.ownerNote}` : ''}`;
 
 </script>
 
@@ -82,7 +84,7 @@
 			<h2 id="model-title">{model.title}</h2>
 		</header>
 		<figure class="figure wide">
-			<svg class="explainer" viewBox="0 0 880 {modelHeight}" role="img" aria-labelledby="model-svg-title" aria-describedby="model-svg-desc">
+			<svg class="explainer diagram-wide" viewBox="0 0 880 {modelHeight}" role="img" aria-labelledby="model-svg-title" aria-describedby="model-svg-desc">
 				<title id="model-svg-title">{model.title}</title>
 				<desc id="model-svg-desc">{model.layers.map((l) => `${l.name}: ${l.holds}. Changed by: ${l.owner}${l.ownerNote ? `, ${l.ownerNote}` : ''}`).join('. ')}.</desc>
 				<text class="d-label d-head" x="8" y="16">Layer, top to bottom</text>
@@ -97,6 +99,10 @@
 					{/if}
 				{/each}
 			</svg>
+			<StackedDiagram
+				flow={false}
+				rows={[{ head: 'Layer, top to bottom', boxes: model.layers.map((l) => ({ name: l.name, lines: [l.holds, owner(l)], accent: l.accent })) }]}
+			/>
 			{#if model.caption}<figcaption>{model.caption}</figcaption>{/if}
 		</figure>
 	</section>
@@ -109,7 +115,7 @@
 			<h2 id="how-title">{operation.title}</h2>
 		</header>
 		<figure class="figure wide">
-			<svg class="explainer" viewBox="0 0 880 {TOP + opHeight + 8}" role="img" aria-labelledby="how-svg-title" aria-describedby="how-svg-desc">
+			<svg class="explainer diagram-wide" viewBox="0 0 880 {TOP + opHeight + 8}" role="img" aria-labelledby="how-svg-title" aria-describedby="how-svg-desc">
 				<title id="how-svg-title">{operation.title}</title>
 				<desc id="how-svg-desc">It reads: {operation.reads.map(said).join('; ')}. Its steps: {operation.steps.map((b, i) => `${i + 1}. ${b.name}${b.lines.length ? `, ${b.lines.join(' ')}` : ''}`).join('; ')}. It hands back: {operation.outputs.map(said).join('; ')}.</desc>
 				<text class="d-label d-head" x="8" y="16">Reads</text>
@@ -136,6 +142,13 @@
 					{#each b.lines as line, j (j)}<text class="d-label d-small" x="644" y={b.y + 40 + LINE * j}>{line}</text>{/each}
 				{/each}
 			</svg>
+			<StackedDiagram
+				rows={[
+					{ head: 'Reads', boxes: operation.reads },
+					{ head: 'The skill', boxes: [{ name, accent: true, steps: operation.steps }] },
+					{ head: 'Hands back', boxes: operation.outputs }
+				]}
+			/>
 			{#if operation.caption}<figcaption>{operation.caption}</figcaption>{/if}
 		</figure>
 	</section>
@@ -146,7 +159,7 @@
 		<h2 id="how-title">{showcase.howItWorks.title}</h2>
 	</header>
 	<figure class="figure wide">
-		<svg class="flow" viewBox="0 0 {width} {height}" role="img" aria-labelledby="how-svg-title" aria-describedby="how-svg-desc">
+		<svg class="flow diagram-wide" viewBox="0 0 {width} {height}" role="img" aria-labelledby="how-svg-title" aria-describedby="how-svg-desc">
 			<title id="how-svg-title">{showcase.howItWorks.title}</title>
 			<desc id="how-svg-desc">{stages.map((stage) => `${stage.name}: ${stage.lines.join(' ')}`).join('. Then ')}.</desc>
 			<g class="d-flow">
@@ -162,6 +175,7 @@
 				{/each}
 			{/each}
 		</svg>
+		<StackedDiagram rows={stages.map((stage) => ({ boxes: [stage] }))} />
 	</figure>
 </section>
 {/if}
@@ -173,7 +187,7 @@
 			<h2 id="fit-title">{fit.title}</h2>
 		</header>
 		<figure class="figure wide">
-			<svg class="explainer" viewBox="0 0 880 {fitRows === 2 ? 208 : 96}" role="img" aria-labelledby="fit-svg-title" aria-describedby="fit-svg-desc">
+			<svg class="explainer diagram-wide" viewBox="0 0 880 {fitRows === 2 ? 208 : 96}" role="img" aria-labelledby="fit-svg-title" aria-describedby="fit-svg-desc">
 				<title id="fit-svg-title">{fit.title}</title>
 				<desc id="fit-svg-desc">{name} works with: {fit.parts.map(said).join('; ')}.</desc>
 				<g class="d-flow">
@@ -187,6 +201,13 @@
 					{#each part.lines as line, j (j)}<text class="d-label d-small" x={SLOTS[i].x + 12} y={SLOTS[i].y + 44 + LINE * j}>{line}</text>{/each}
 				{/each}
 			</svg>
+			<StackedDiagram
+				flow={false}
+				rows={[
+					{ boxes: [{ name, accent: true }] },
+					{ head: 'Works with', boxes: fit.parts }
+				]}
+			/>
 			{#if fit.caption || fitSkills.length > 0}
 				<figcaption>
 					{#if fit.caption}{fit.caption}{/if}

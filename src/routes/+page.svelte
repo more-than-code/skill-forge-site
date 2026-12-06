@@ -303,8 +303,8 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			registry's git history shows each change.
 		</p>
 		<p class="proof-actions">
-			<a href="{REPO_URL}/commits/main/inventory/skills">See how the skills changed</a>
-			<a href="/skills">Browse the skills</a>
+			<a class="tap" href="{REPO_URL}/commits/main/inventory/skills">See how the skills changed</a>
+			<a class="tap" href="/skills">Browse the skills</a>
 		</p>
 	</div>
 </section>

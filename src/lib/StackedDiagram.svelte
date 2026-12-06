@@ -1,0 +1,113 @@
+<!-- The phone drawing of a wide diagram (phone-usability rule D4): the same boxes, stacked top to bottom in
+     HTML, so text wraps at reading size instead of shrinking or running off the screen. A figure shows its
+     SVG (class diagram-wide) above the 640 px boundary and this (class diagram-phone) below it; app.css
+     switches them, and only one is ever displayed, so screen readers meet the content once. -->
+<script module lang="ts">
+	export type StackStep = { name: string; lines: string[] };
+	export type StackBox = { name: string; lines?: string[]; accent?: boolean; mono?: boolean; steps?: StackStep[] };
+	export type StackRow = { head?: string; boxes: StackBox[] };
+</script>
+
+<script lang="ts">
+	// flow: rows follow one another, so a dashed connector joins each row to the next.
+	let { rows, flow = true }: { rows: StackRow[]; flow?: boolean } = $props();
+</script>
+
+<div class="diagram-phone stack" class:flow>
+	{#each rows as row, i (i)}
+		<div class="row">
+			{#if row.head}<p class="head">{row.head}</p>{/if}
+			<ul role="list">
+				{#each row.boxes as box, j (j)}
+					<li class="box" class:accent={box.accent}>
+						<strong>{box.name}</strong>
+						{#each box.lines ?? [] as line, k (k)}
+							<span class="line" class:mono={box.mono}>{line}</span>
+						{/each}
+						{#if box.steps}
+							<ol>
+								{#each box.steps as step, k (k)}
+									<li>
+										<strong>{step.name}</strong>
+										{#each step.lines as line, m (m)}<span class="line">{line}</span>{/each}
+									</li>
+								{/each}
+							</ol>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		</div>
+	{/each}
+</div>
+
+<style>
+	.stack {
+		font-size: var(--fs-sm);
+		line-height: var(--lh-snug);
+	}
+
+	.head {
+		margin: 0 0 var(--space-2);
+		color: var(--accent-ink);
+		font-weight: var(--fw-bold);
+	}
+
+	ul {
+		display: grid;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* A dashed connector from one row to the next, like the SVG's d-flow lines. */
+	.flow .row + .row::before {
+		content: '';
+		display: block;
+		width: 0;
+		height: var(--space-5);
+		margin: var(--space-1) auto;
+		border-left: 2px dashed var(--accent);
+	}
+
+	.stack:not(.flow) .row + .row {
+		margin-top: var(--space-4);
+	}
+
+	.box {
+		display: grid;
+		gap: var(--space-1);
+		padding: var(--space-3);
+		background: var(--surface-2);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--r-md);
+		overflow-wrap: anywhere;
+	}
+
+	.box.accent {
+		background: var(--accent-wash);
+		border-color: var(--accent);
+	}
+
+	.line {
+		color: var(--ink-2);
+	}
+
+	.line.mono {
+		color: var(--ink);
+		font-family: var(--font-mono);
+	}
+
+	ol {
+		display: grid;
+		gap: var(--space-2);
+		margin: var(--space-1) 0 0;
+		padding-left: var(--space-5);
+	}
+
+	ol li {
+		display: grid;
+		gap: var(--space-1);
+	}
+</style>
