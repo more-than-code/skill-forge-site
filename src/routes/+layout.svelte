@@ -8,6 +8,7 @@
 
 	const NAV = [
 		{ href: '/skills', label: 'Skills' },
+		{ href: '/harness', label: 'Harness' },
 		{ href: '/#agents', label: 'Agent setup' },
 		{ href: '/search', label: 'Search' },
 		{ href: REPO_URL, label: 'GitHub' }
@@ -102,7 +103,9 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0 var(--space-4);
+		/* Just above the phone boundary the five links and Sign in need tighter gaps to stay on one row;
+		   from about 660 px on, the gap is the full space-4. */
+		gap: 0 clamp(var(--space-3), calc(100vw - 645px), var(--space-4)); /* off-scale: 645px tracks the 640 px boundary */
 	}
 
 	.links > a {
