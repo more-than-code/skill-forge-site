@@ -7,6 +7,7 @@ export function GET() {
 	const paths = [
 		'',
 		'/skills',
+		'/harness',
 		...catalog.skills.map((skill) => `/skills/${skill.name}`),
 		...tagCounts().map(({ tag }) => `/tags/${tag}`)
 	];

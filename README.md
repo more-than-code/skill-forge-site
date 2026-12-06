@@ -1,7 +1,8 @@
 # Skill Forge site
 
 The public landing site, at the root domain (`skillforgecloud.com`, with `www.skillforgecloud.com` redirecting to it): the home page, the public skill catalog (`/skills`, one page per skill
-and per tag), a 404 page, `robots.txt`, `sitemap.xml` and `llms.txt`. Visitors browse without
+and per tag), the harness page (`/harness`: how rules and skills reach Claude cloud threads, each claim sourced from
+skill-forge's `bin/skf-cloud.mjs` and docs), a 404 page, `robots.txt`, `sitemap.xml` and `llms.txt`. Visitors browse without
 signing in; using the platform means signing in to the console, a separate app at `console.skillforgecloud.com`.
 The site is static, on Cloudflare Pages (project `skill-forge-site`), built from this public repo,
 which releases at its own pace, apart from the private platform repo (API and console).
@@ -107,7 +108,7 @@ pnpm guard   # tests/guard.build.mjs over build/
 `guard` checks: no `.js` file but `search.js`, and no `<script>` except its one tag on `search.html`; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
 `github.com/more-than-code/skill-forge` (and the Site's own repo), the MCP server URL, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
 with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present and no `_redirects`; no
-robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Partly live only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the agent prompt is the same on the home page and in `llms.txt`, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on both only with `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
+robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Partly live only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the agent prompt is the same on the home page and in `llms.txt`, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on both only with `CONSOLE_LIVE=1`. The harness page is linked from the header and the home page, and its usage push part shows Coming until `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
 
 ## Deploy
 
