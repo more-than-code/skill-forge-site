@@ -30,7 +30,7 @@
 	<ul role="list">
 		{#each recentSkills(5) as skill (skill.name)}
 			<li>
-				<a href="/skills/{skill.name}">{skill.name}</a>
+				<a class="tap" href="/skills/{skill.name}">{skill.name}</a>
 				<span class="muted">{changeLabel(skill)} <time datetime={skill.updated}>{formatDate(skill.updated)}</time></span>
 			</li>
 		{/each}
@@ -134,6 +134,12 @@
 		color: var(--ink);
 		font-size: var(--fs-sm);
 		text-decoration: none;
+	}
+
+	@media (max-width: 640px) {
+		.jump a {
+			min-height: 44px; /* off-scale: touch target */
+		}
 	}
 
 	.jump a:hover {

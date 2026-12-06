@@ -1,6 +1,8 @@
 <!-- The harness, end to end, in the skill-explainer diagram style (880 units wide, one accent).
      Every box traces to skill-forge bin/skf-cloud.mjs and docs/THREAD-REFRESH.md, docs/CLOUD-USAGE.md. -->
 <script lang="ts">
+	import StackedDiagram from '$lib/StackedDiagram.svelte';
+
 	let { usageLive }: { usageLive: boolean } = $props();
 
 	type Box = { x: number; y: number; name: string; lines: string[]; accent?: boolean };
@@ -25,10 +27,18 @@
 			'. The registry feeds the environment build, which the cloned repos also feed; the build hands its snapshot to the thread-start hook, which hands ~/.claude to the agent session. The agent runs doctor when asked, and a hook pushes usage after each turn.'
 	);
 	const mid = ROW1 + ROW1_H / 2;
+	// Below 640 px the same boxes, one stage per row (StackedDiagram); order as in `boxes`.
+	const [registry, build, hook, session, repos, doctor, usage] = $derived(boxes);
+	const stacked = $derived([
+		{ head: 'Source', boxes: [registry] },
+		{ head: 'When the environment is built', boxes: [build, repos] },
+		{ head: 'At every thread start', boxes: [hook] },
+		{ head: 'In the thread', boxes: [session, { ...doctor, lines: [...doctor.lines, 'the agent runs it when asked'] }, usage] }
+	]);
 </script>
 
 <figure class="figure wide">
-	<svg class="explainer" viewBox="0 0 880 {ROW2 + ROW2_H + 8}" role="img" aria-labelledby="harness-title" aria-describedby="harness-desc">
+	<svg class="explainer diagram-wide" viewBox="0 0 880 {ROW2 + ROW2_H + 8}" role="img" aria-labelledby="harness-title" aria-describedby="harness-desc">
 		<title id="harness-title">How rules and skills reach a Claude cloud thread</title>
 		<desc id="harness-desc">{description}</desc>
 		<text class="d-label d-head" x="8" y="16">Source</text>
@@ -52,6 +62,7 @@
 			{/each}
 		{/each}
 	</svg>
+	<StackedDiagram rows={stacked} />
 	<figcaption>
 		One commit on the registry's main carries everything. The setup run installs it into the environment's snapshot;
 		the hook moves each new thread to main's latest commit as it starts.

@@ -11,11 +11,11 @@
 	path="/tags/{data.tag}"
 />
 
-<p><a href="/skills">All skills</a></p>
+<p><a class="tap" href="/skills">All skills</a></p>
 <h1>Tagged <span class="chip tag">{data.tag}</span></h1>
 <p class="muted">{data.skills.length} {data.skills.length === 1 ? 'skill' : 'skills'}</p>
 
-<SkillList skills={data.skills} />
+<SkillList skills={data.skills} showGroup />
 
 <style>
 	.tag {

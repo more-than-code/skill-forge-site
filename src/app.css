@@ -183,7 +183,12 @@ svg.mini {
 	height: auto;
 }
 
-/* A wide diagram keeps a readable size on phones and scrolls inside its frame. */
+/* A wide diagram keeps a readable size on narrow screens and scrolls inside its frame. Below the phone
+   boundary a figure with a stacked drawing (StackedDiagram.svelte) shows that instead (phone block). */
+.diagram-phone {
+	display: none;
+}
+
 .figure.wide {
 	overflow-x: auto;
 }
@@ -385,5 +390,42 @@ table.compare {
 		content: attr(data-label) ': ';
 		color: var(--ink-2);
 		font-weight: var(--fw-bold);
+	}
+}
+
+/* ---- Phone block: the one width boundary, 640 px (phone-usability RULES.md section 1) ----
+   Every stand-alone link gets a 44 px tap target: a row's title, a chip, a "back" or file link.
+   Mark one with .tap; chips that are links are covered here too. Links inside a sentence stay as they are. */
+@media (max-width: 640px) {
+	/* The sticky header row is 64 px: keep anchor targets clear of it. */
+	html {
+		scroll-padding-top: calc(64px + var(--space-2)); /* off-scale: the header row's height */
+	}
+
+	.tap,
+	a.chip {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px; /* off-scale: touch target */
+		min-width: 44px; /* off-scale: touch target */
+	}
+
+	a.chip {
+		justify-content: center;
+	}
+
+	/* Wide diagrams: the stacked drawing replaces the SVG. */
+	.figure .diagram-wide {
+		display: none;
+	}
+
+	.diagram-phone {
+		display: block;
+	}
+
+	/* Small inline drawings are about full width here (scale ~1.05): 12 units keeps labels at 12 px. */
+	svg.mini .d-small,
+	svg.mini .d-mono {
+		font-size: 12px; /* SVG user units */
 	}
 }

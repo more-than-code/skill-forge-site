@@ -53,8 +53,8 @@
 		<image href="/favicon.svg" x={c - 15} y={c - 64} width="30" height="30" />
 		<text class="d-label d-strong" x={c} y={c - 10} text-anchor="middle">Forged in real workflows.</text>
 		<text class="d-label d-strong" x={c} y={c + 9} text-anchor="middle">Proven in real use.</text>
-		<text class="d-label d-small" x={c} y={c + 34} text-anchor="middle">Bring your own skills.</text>
-		<text class="d-label d-small" x={c} y={c + 49} text-anchor="middle">Your workflow at the centre.</text>
+		<text class="d-label d-small hub-note" x={c} y={c + 34} text-anchor="middle">Bring your own skills.</text>
+		<text class="d-label d-small hub-note" x={c} y={c + 49} text-anchor="middle">Your workflow at the centre.</text>
 	</svg>
 	<figcaption>
 		The forge loop.{stages.some((stage) => stage.status === 'coming') ? ' The dashed stage is not live yet.' : ''}{stages.some(
@@ -103,18 +103,34 @@
 		font-size: 16px;
 	}
 
-	/* On phones the ring is drawn at about two thirds scale: larger SVG text keeps labels readable. */
-	@media (max-width: 480px) {
+	/* Below the phone boundary the ring is drawn at about 0.85 scale (400 units in about 340 px): these
+	   sizes keep every label at 12 px or more as drawn (phone-usability rule D5). */
+	@media (max-width: 640px) {
+		.loop {
+			padding: var(--space-2);
+		}
+
 		.loop :global(.d-small) {
-			font-size: 12px;
+			font-size: 14px;
 		}
 
 		.num {
-			font-size: 12px;
+			font-family: var(--font-sans);
+			font-size: 14px;
+		}
+
+		/* At a readable size the hub's two small lines no longer fit inside it; the eyebrow above the
+		   headline already says "Bring your own skills". */
+		.hub-note {
+			display: none;
 		}
 
 		.name {
-			font-size: 18px;
+			font-size: 19px;
+		}
+
+		.loop :global(.d-strong:not(.name)) {
+			font-size: 15px;
 		}
 	}
 

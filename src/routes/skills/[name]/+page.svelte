@@ -3,6 +3,7 @@
 	import Showcase from '$lib/Showcase.svelte';
 	import { catalog, formatDate, showcaseOf } from '$lib/catalog';
 	import { sourceUrl } from '$lib/links';
+	import { skillLine } from '$lib/groups.js';
 
 	let { data } = $props();
 	const skill = $derived(data.skill);
@@ -12,13 +13,21 @@
 
 <Head title="{skill.name} · Skill Forge" description={skill.description} path="/skills/{skill.name}" />
 
-<p><a href="/skills">All skills</a></p>
+<!-- First screen: what it is in one line, then the line to copy. The full activation description follows. -->
+<p><a class="tap" href="/skills">All skills</a></p>
 <h1>{skill.name} <span class="muted version">{skill.version}</span></h1>
-<p class="description">{skill.description}</p>
+<p class="summary">{skillLine(skill.name)}</p>
 <p class="muted dates">
 	Added <time datetime={skill.added}>{formatDate(skill.added)}</time>
 	{#if formatDate(skill.added) !== formatDate(skill.updated)}· Updated <time datetime={skill.updated}>{formatDate(skill.updated)}</time>{/if}
 </p>
+
+<h2>Use it</h2>
+<p>Add it to <code>skills.dependencies</code> in your repo's <code>skill-forge.json</code>, then run <code>skf sync</code>:</p>
+<pre><code>{manifest}</code></pre>
+
+<h2>Full description</h2>
+<p class="description">{skill.description}</p>
 
 <p class="tags">
 	<span class="chip" class:official={skill.origin.official}>{skill.origin.official ? 'Official · by Skill Forge' : `By ${skill.origin.author}`}</span>
@@ -37,14 +46,10 @@
 	<Showcase name={skill.name} {showcase} />
 {/if}
 
-<h2>Use it</h2>
-<p>Add it to <code>skills.dependencies</code> in your repo's <code>skill-forge.json</code>, then run <code>skf sync</code>:</p>
-<pre><code>{manifest}</code></pre>
-
 <h2>Files</h2>
 <ul>
 	{#each skill.files as file (file)}
-		<li><a href={sourceUrl(catalog.source.commit, `${skill.path}/${file}`)}><code>{file}</code></a></li>
+		<li><a class="tap" href={sourceUrl(catalog.source.commit, `${skill.path}/${file}`)}><code>{file}</code></a></li>
 	{/each}
 </ul>
 
@@ -62,8 +67,12 @@
 		font-size: var(--fs-sm);
 	}
 
-	.description {
+	.summary {
 		font-size: var(--fs-lg);
+		max-width: 70ch;
+	}
+
+	.description {
 		max-width: 70ch;
 	}
 
