@@ -4,6 +4,7 @@ These apply only to work in `more-than-code/skill-forge-site`, the public landin
 (skillforgecloud.com). `README.md` holds the full facts; read it before changing the Site.
 
 - Pull requests go into `dev`. `main` only fast-forwards from `dev`, and a push to `main` deploys production.
+- Work items: Defect Drainer project "Skill Forge" (prj_04cbc9005cfa7d06). Every fix or feature starts from an item there.
 - Gates, in this order: `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm test`, `pnpm build`, `pnpm guard`.
   Before a change that touches the console flag, also run `CONSOLE_LIVE=1 pnpm build && pnpm guard`.
 - The Site is static: no client JavaScript on any page except `/search` (`static/search.js`), no inline styles.
