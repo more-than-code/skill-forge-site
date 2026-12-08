@@ -198,3 +198,14 @@ test('the harness page: linked from the header and the home page, usage push Com
 		assert.match(page, /Usage push \(Coming\)/);
 	}
 });
+
+test('home page sections follow the ranking table in README.md', () => {
+	const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+	const table = readme.split('## Home page sections')[1].split('\n## ')[0];
+	const rows = [...table.matchAll(/^\| `([a-z-]+)` \|.*\| (.+) \|$/gm)].map(([, id, weight]) => ({ id, weight }));
+	assert.ok(rows.length > 0, 'README.md has no Home page sections table');
+	const live = process.env.CONSOLE_LIVE === '1';
+	const expected = rows.filter((r) => live || !r.weight.includes('CONSOLE_LIVE')).map((r) => r.id);
+	const actual = [...read('index.html').split('</main>')[0].matchAll(/<section\b[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
+	assert.deepEqual(actual, expected);
+});
