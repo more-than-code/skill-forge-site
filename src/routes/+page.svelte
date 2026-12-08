@@ -91,7 +91,7 @@
 <section aria-labelledby="loop">
 	<header class="section-head">
 		<p class="eyebrow">The forge loop</p>
-		<h2 id="loop">Bring, use, evaluate, evolve, share</h2>
+		<h2 id="loop">How a skill goes from your workflow to every repo</h2>
 		<p>
 			Skill Forge is for growing your own skills from practice: write them, run the same pinned version in
 			every repo, revise them and share them. Checking that each version works is coming next.
