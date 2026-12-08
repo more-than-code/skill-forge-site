@@ -84,6 +84,28 @@ in UTC.
 The script refuses a dirty checkout and rejects names, versions or tags outside the registry's
 patterns. Skill and file links point at the snapshot's commit, so they always match the page.
 
+## Home page sections
+
+The home page's section ranking (the `landing-page` skill, doctrine 4), in page order after the
+hero. The id is the section's `aria-labelledby` anchor; rank is the visitor path it serves (1 browse
+skills, 2 set up with your agent, 3 see how it works, 4 compare and decide, 5 background); weight is
+how it is shown. `pnpm guard` fails when the built home page's sections differ from this table, in
+order or membership; a row whose weight names `CONSOLE_LIVE` is present only with that flag on.
+Change this table in the same PR as the page, with the owner's OK for a new rank.
+
+| Section id | Question it answers | Rank | Weight |
+|---|---|---|---|
+| `loop` | How does a skill go from my workflow to every repo and back? | 3 | stage cards under the hero's loop diagram |
+| `value` | What kind of skills is Skill Forge for? | 3 | plain |
+| `action` | What does using a skill look like, step by step? | 3 | plain |
+| `agents` | How do I let my coding agent set it up? | 2 | highlight panel, hero secondary button |
+| `uses` | What can I do with it? | 4 | plain |
+| `proof` | Where do these skills come from? | 5 | plain |
+| `parts` | What is it made of? | 5 | plain |
+| `compare` | How does it compare with other skill tools? | 4 | compact table, full table behind an expander |
+| `console` | Where do I see my own agents' usage? | 5 | plain, `CONSOLE_LIVE` only |
+| `install` | How do I install it and pin my first skill? | 1 | closing band, repeats the primary action |
+
 ## Gate flags
 
 Build-time environment variables, `0` (default) or `1`; anything else fails the build. A gated
@@ -108,7 +130,7 @@ pnpm guard   # tests/guard.build.mjs over build/
 `guard` checks: no `.js` file but `search.js`, and no `<script>` except its one tag on `search.html`; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
 `github.com/more-than-code/skill-forge` (and the Site's own repo), the MCP server URL, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
 with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present and no `_redirects`; no
-robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Partly live only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the agent prompt is the same on the home page and in `llms.txt`, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on both only with `CONSOLE_LIVE=1`. The harness page is linked from the header and the home page, and its usage push part shows Coming until `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
+robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Partly live only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the agent prompt is the same on the home page and in `llms.txt`, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on both only with `CONSOLE_LIVE=1`. The harness page is linked from the header and the home page, and its usage push part shows Coming until `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
 
 ## Deploy
 
