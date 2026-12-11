@@ -1,11 +1,14 @@
-<!-- A skill's showcase (skill-forge docs/SHOWCASE.md): value, how it works, workflow, see it in action.
+<!-- A skill's showcase (skill-forge docs/SHOWCASE.md), in reading layers: value and highlights, the diagrams,
+     use cases, workflow and runs, then the page's own children (install) and where it fits.
      Everything comes from the catalog snapshot, checked by scripts/catalog-lib.mjs. The diagram and the
      swatches are drawn here with the shared diagram classes, so they follow the tokens in light and dark. -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { Showcase } from '$lib/catalog';
 	import StackedDiagram from '$lib/StackedDiagram.svelte';
 
-	let { name, showcase }: { name: string; showcase: Showcase } = $props();
+	// children: what the page shows between the detail and the related skills (how to install it).
+	let { name, showcase, children }: { name: string; showcase: Showcase; children?: Snippet } = $props();
 
 	// Diagram geometry, in SVG user units: boxes left to right, all as tall as the tallest.
 	const BOX = 184;
@@ -75,6 +78,16 @@
 		<h2 id="value-title">What it gives a team</h2>
 	</header>
 	<p class="lead">{showcase.value}</p>
+	{#if showcase.highlights}
+		<ul class="highlights">
+			{#each showcase.highlights as item, i (i)}
+				<li>
+					<strong>{item.title}</strong>
+					<span>{item.line}</span>
+				</li>
+			{/each}
+		</ul>
+	{/if}
 </section>
 
 {#if model}
@@ -180,46 +193,6 @@
 </section>
 {/if}
 
-{#if fit}
-	<section class="showcase" aria-labelledby="fit-title">
-		<header class="section-head">
-			<p class="eyebrow">Where it fits</p>
-			<h2 id="fit-title">{fit.title}</h2>
-		</header>
-		<figure class="figure wide">
-			<svg class="explainer diagram-wide" viewBox="0 0 880 {fitRows === 2 ? 208 : 96}" role="img" aria-labelledby="fit-svg-title" aria-describedby="fit-svg-desc">
-				<title id="fit-svg-title">{fit.title}</title>
-				<desc id="fit-svg-desc">{name} works with: {fit.parts.map(said).join('; ')}.</desc>
-				<g class="d-flow">
-					{#each fit.parts as _, i (i)}<path d={(fitRows === 2 ? LINKS_TWO_ROWS : LINKS_ONE_ROW)[i]} />{/each}
-				</g>
-				<rect class="d-box-accent" x={fitRows === 2 ? 340 : 330} y={fitRows === 2 ? 80 : 24} width={fitRows === 2 ? 200 : 220} height="48" rx="8" />
-				<text class="d-label d-strong" x="440" y={fitRows === 2 ? 109 : 53} text-anchor="middle">{name}</text>
-				{#each fit.parts as part, i (i)}
-					<rect class="d-box" x={SLOTS[i].x} y={SLOTS[i].y} width="250" height="80" rx="8" />
-					<text class="d-label d-strong" x={SLOTS[i].x + 12} y={SLOTS[i].y + 24}>{part.name}</text>
-					{#each part.lines as line, j (j)}<text class="d-label d-small" x={SLOTS[i].x + 12} y={SLOTS[i].y + 44 + LINE * j}>{line}</text>{/each}
-				{/each}
-			</svg>
-			<StackedDiagram
-				flow={false}
-				rows={[
-					{ boxes: [{ name, accent: true }] },
-					{ head: 'Works with', boxes: fit.parts }
-				]}
-			/>
-			{#if fit.caption || fitSkills.length > 0}
-				<figcaption>
-					{#if fit.caption}{fit.caption}{/if}
-					{#if fitSkills.length > 0}
-						<span class="related">Skills here: {#each fitSkills as part, i (part.name)}{i > 0 ? ', ' : ''}<a href="/skills/{part.name}">{part.name}</a>{/each}</span>
-					{/if}
-				</figcaption>
-			{/if}
-		</figure>
-	</section>
-{/if}
-
 {#if showcase.useCases}
 	<section class="showcase" aria-labelledby="uses-title">
 		<header class="section-head">
@@ -285,6 +258,48 @@
 </section>
 {/if}
 
+{@render children?.()}
+
+{#if fit}
+	<section class="showcase" aria-labelledby="fit-title">
+		<header class="section-head">
+			<p class="eyebrow">Where it fits</p>
+			<h2 id="fit-title">{fit.title}</h2>
+		</header>
+		<figure class="figure wide">
+			<svg class="explainer diagram-wide" viewBox="0 0 880 {fitRows === 2 ? 208 : 96}" role="img" aria-labelledby="fit-svg-title" aria-describedby="fit-svg-desc">
+				<title id="fit-svg-title">{fit.title}</title>
+				<desc id="fit-svg-desc">{name} works with: {fit.parts.map(said).join('; ')}.</desc>
+				<g class="d-flow">
+					{#each fit.parts as _, i (i)}<path d={(fitRows === 2 ? LINKS_TWO_ROWS : LINKS_ONE_ROW)[i]} />{/each}
+				</g>
+				<rect class="d-box-accent" x={fitRows === 2 ? 340 : 330} y={fitRows === 2 ? 80 : 24} width={fitRows === 2 ? 200 : 220} height="48" rx="8" />
+				<text class="d-label d-strong" x="440" y={fitRows === 2 ? 109 : 53} text-anchor="middle">{name}</text>
+				{#each fit.parts as part, i (i)}
+					<rect class="d-box" x={SLOTS[i].x} y={SLOTS[i].y} width="250" height="80" rx="8" />
+					<text class="d-label d-strong" x={SLOTS[i].x + 12} y={SLOTS[i].y + 24}>{part.name}</text>
+					{#each part.lines as line, j (j)}<text class="d-label d-small" x={SLOTS[i].x + 12} y={SLOTS[i].y + 44 + LINE * j}>{line}</text>{/each}
+				{/each}
+			</svg>
+			<StackedDiagram
+				flow={false}
+				rows={[
+					{ boxes: [{ name, accent: true }] },
+					{ head: 'Works with', boxes: fit.parts }
+				]}
+			/>
+			{#if fit.caption || fitSkills.length > 0}
+				<figcaption>
+					{#if fit.caption}{fit.caption}{/if}
+					{#if fitSkills.length > 0}
+						<span class="related">Skills here: {#each fitSkills as part, i (part.name)}{i > 0 ? ', ' : ''}<a href="/skills/{part.name}">{part.name}</a>{/each}</span>
+					{/if}
+				</figcaption>
+			{/if}
+		</figure>
+	</section>
+{/if}
+
 <style>
 	.showcase {
 		margin: var(--space-7) 0;
@@ -294,6 +309,30 @@
 		max-width: 48rem;
 		font-size: var(--fs-lg);
 		margin: 0;
+	}
+
+	.highlights {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+		gap: var(--space-4);
+		margin: var(--space-5) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.highlights li {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		min-width: 0;
+	}
+
+	.highlights strong {
+		font-size: var(--fs-md);
+	}
+
+	.highlights span {
+		color: var(--ink-2);
 	}
 
 	.steps {
