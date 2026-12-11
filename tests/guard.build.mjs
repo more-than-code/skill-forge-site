@@ -119,6 +119,11 @@ test('a skill with a showcase shows each section it has, and every image it name
 		const c = s.showcase;
 		const sections = { 'value-title': true, 'how-title': true, 'workflow-title': true, 'model-title': !!c.model, 'fit-title': !!c.fit, 'uses-title': !!c.useCases, 'action-title': c.inAction.length > 0 };
 		for (const [id, shown] of Object.entries(sections)) assert.equal(page.includes(`id="${id}"`), shown, `${s.name}: ${id}`);
+		assert.equal(page.includes('class="highlights'), !!c.highlights, `${s.name}: highlights`);
+		// Reading layers: the value comes before the install line, and the full description is folded away.
+		assert.ok(page.indexOf('id="value-title"') < page.indexOf('>Use it</h2>'), `${s.name}: value before Use it`);
+		if (c.fit) assert.ok(page.indexOf('>Use it</h2>') < page.indexOf('id="fit-title"'), `${s.name}: Use it before fit`);
+		assert.match(page, /<details class="full[^"]*"><summary[^>]*><h2[^>]*>Full description<\/h2>/, `${s.name}: description folded`);
 		for (const item of s.showcase.inAction.filter((i) => i.kind === 'image')) {
 			assert.ok(files.includes(`showcase/${s.name}/${item.file}`), `${s.name}: ${item.file}`);
 			assert.ok(page.includes(`src="/showcase/${s.name}/${item.file}"`), `${s.name}: img ${item.file}`);
