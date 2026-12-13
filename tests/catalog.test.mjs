@@ -381,3 +381,12 @@ test('checkShowcase refuses bad heads, steps and relations', () => {
 	assert.throws(bad((d) => (d.operation.steps[0].gate = 'x'.repeat(31))), /gate/);
 	assert.throws(bad((d) => (d.fit.parts[0].relation = 'toString')), /must be one of/);
 });
+
+test('checkShowcase keeps adapters roles and refuses bad ones', () => {
+	const data = explained();
+	data.adapters = { title: 'Tools', caption: 'Examples only.', roles: [{ name: 'Tracker', needs: 'where work items go', tools: ['Defect Drainer', 'Jira'] }] };
+	assert.deepEqual(checkShowcase(data, 'x').adapters.roles[0].tools, ['Defect Drainer', 'Jira']);
+	assert.equal(checkShowcase(explained(), 'x').adapters, null);
+	data.adapters.roles[0].tools = [];
+	assert.throws(() => checkShowcase(data, 'x'), /1 to 4/);
+});

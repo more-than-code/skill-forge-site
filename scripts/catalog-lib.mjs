@@ -187,7 +187,8 @@ export const EXPLAINER_LIMITS = {
 	layerName: 36, layerHolds: 56, layerOwner: 40, layerOwnerNote: 44,
 	boxName: 22, boxLine: 32, stepName: 24, partName: 26, partLine: 30,
 	caption: 200, ask: 100, get: 200,
-	headName: 36, headOwner: 24, stepWhere: 16, stepGate: 30
+	headName: 36, headOwner: 24, stepWhere: 16, stepGate: 30,
+	roleName: 32, roleLine: 100, toolName: 24
 };
 // What a fit part is to the skill (skill-forge FIT_RELATIONS), and the label drawn on its connector.
 export const FIT_RELATIONS = { calls: 'calls', 'called-by': 'called by', 'hands-to': 'hands to', instead: 'use instead', follows: 'can follow' };
@@ -315,6 +316,22 @@ function explainer(data, name) {
 						relation: relationOf(part.relation, at(`fit.parts[${i}].relation`))
 					}))
 				};
+	// Roles the skill's core leaves to a tool, each with example tools (skill-forge docs/SHOWCASE.md).
+	const adapters =
+		data.adapters === undefined
+			? null
+			: {
+					...figure(data.adapters, at('adapters')),
+					roles: arr(data.adapters.roles, at('adapters.roles'), 1, 6).map((role, i) => {
+						const where = at(`adapters.roles[${i}]`);
+						if (!role || typeof role !== 'object') throw new Error(`showcase: ${where} is not an object`);
+						return {
+							name: str(role.name, `${where}.name`, L.roleName),
+							needs: str(role.needs, `${where}.needs`, L.roleLine),
+							tools: arr(role.tools, `${where}.tools`, 1, 4).map((tool, j) => str(tool, `${where}.tools[${j}]`, L.toolName))
+						};
+					})
+				};
 	const useCases =
 		data.useCases === undefined
 			? null
@@ -323,7 +340,7 @@ function explainer(data, name) {
 					if (!use || typeof use !== 'object') throw new Error(`showcase: ${where} is not an object`);
 					return { ask: str(use.ask, `${where}.ask`, L.ask), get: str(use.get, `${where}.get`, L.get) };
 				});
-	return { model, operation, fit, useCases };
+	return { model, operation, adapters, fit, useCases };
 }
 
 /**

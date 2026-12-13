@@ -117,7 +117,7 @@ test('a skill with a showcase shows each section it has, and every image it name
 	for (const s of snapshot.skills.filter((s) => s.showcase)) {
 		const page = read(`skills/${s.name}.html`);
 		const c = s.showcase;
-		const sections = { 'value-title': true, 'how-title': true, 'workflow-title': !c.operation, 'model-title': !!c.model, 'fit-title': !!c.fit, 'uses-title': !!c.useCases, 'action-title': c.inAction.length > 0 };
+		const sections = { 'value-title': true, 'how-title': true, 'workflow-title': !c.operation, 'model-title': !!c.model, 'fit-title': !!c.fit, 'adapters-title': !!c.adapters, 'uses-title': !!c.useCases, 'action-title': c.inAction.length > 0 };
 		for (const [id, shown] of Object.entries(sections)) assert.equal(page.includes(`id="${id}"`), shown, `${s.name}: ${id}`);
 		for (const item of s.showcase.inAction.filter((i) => i.kind === 'image')) {
 			assert.ok(files.includes(`showcase/${s.name}/${item.file}`), `${s.name}: ${item.file}`);

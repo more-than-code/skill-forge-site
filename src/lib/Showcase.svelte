@@ -203,6 +203,25 @@
 </section>
 {/if}
 
+{#if showcase.adapters}
+	<section class="showcase" aria-labelledby="adapters-title">
+		<header class="section-head">
+			<p class="eyebrow">Adapters</p>
+			<h2 id="adapters-title">{showcase.adapters.title}</h2>
+		</header>
+		<ul class="cases roles">
+			{#each showcase.adapters.roles as role, i (i)}
+				<li>
+					<p class="ask">{role.name}</p>
+					<p class="get">{role.needs}</p>
+					<p class="get tools"><span class="muted">For example:</span> {role.tools.join(', ')}</p>
+				</li>
+			{/each}
+		</ul>
+		{#if showcase.adapters.caption}<p class="note">{showcase.adapters.caption}</p>{/if}
+	</section>
+{/if}
+
 {#if fit}
 	<section class="showcase" aria-labelledby="fit-title">
 		<header class="section-head">
@@ -425,6 +444,17 @@
 
 	.get {
 		margin: 0;
+		color: var(--ink-2);
+		font-size: var(--fs-sm);
+	}
+
+	.tools {
+		margin-top: var(--space-2);
+		color: var(--ink);
+	}
+
+	.note {
+		margin: var(--space-3) 0 0;
 		color: var(--ink-2);
 		font-size: var(--fs-sm);
 	}

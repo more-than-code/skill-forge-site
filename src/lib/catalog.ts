@@ -60,6 +60,7 @@ export type Showcase = {
 		steps: (ShowcaseBox & { where: string | null; gate: string | null })[];
 		outputs: (ShowcaseBox & { step: number | null })[];
 	} | null;
+	adapters: { title: string; caption: string | null; roles: { name: string; needs: string; tools: string[] }[] } | null;
 	fit: { title: string; caption: string | null; parts: (ShowcaseBox & { skill: boolean; relation: string | null })[] } | null;
 	useCases: { ask: string; get: string }[] | null;
 	workflow: string[];
