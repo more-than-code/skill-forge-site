@@ -24,9 +24,12 @@
      disclosure (the Site runs no script of its own here), and the row stays at the top of the screen as you scroll. -->
 <header>
 	<nav class="wrap" aria-label="Main">
-		<a class="brand" href="/">
+		<!-- Below 360 px the name shortens to "SKF Cloud" so it stays on two lines beside Sign in and Menu;
+		     the link's accessible name is the full name at every width. -->
+		<a class="brand" href="/" aria-label="Skill Forge Cloud">
 			<img src="/favicon.svg" alt="" width="28" height="28" />
-			<span>Skill Forge Cloud</span>
+			<span class="full">Skill Forge Cloud</span>
+			<span class="short">SKF Cloud</span>
 		</a>
 		<div class="links">
 			{#each NAV as link (link.href)}
@@ -96,6 +99,20 @@
 		font-weight: var(--fw-bold);
 		font-size: var(--fs-lg);
 		text-decoration: none;
+	}
+
+	.brand .short {
+		display: none;
+	}
+
+	@media (max-width: 359px) {
+		.brand .full {
+			display: none;
+		}
+
+		.brand .short {
+			display: inline;
+		}
 	}
 
 	/* The mark's tile is a fixed dark slate; a hairline keeps its edge visible on the dark header. */
