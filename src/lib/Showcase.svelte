@@ -21,7 +21,8 @@
 	// Explainer diagrams (skill-forge docs/SHOWCASE.md), 880 units wide like the stage flow.
 	type Box = { name: string; lines: string[] };
 	const LINE = 15;
-	const maxLines = (boxes: Box[]) => Math.max(...boxes.map((b) => b.lines.length));
+	// A read or output may carry one more line: the example tools that fill its role.
+	const maxLines = (boxes: (Box & { tools?: string[] | null })[]) => Math.max(...boxes.map((b) => b.lines.length + (b.tools ? 1 : 0)));
 
 	const model = $derived(showcase.model);
 	const modelHeight = $derived(model ? 34 + model.layers.length * 56 - 2 : 0);
@@ -65,7 +66,8 @@
 	const outputPath = (b: { y: number; h: number; step: number | null }) => `M570 ${meet(b.step)} H601 V${b.y + b.h / 2} H632`;
 	const stepText = (b: Step, i: number) =>
 		`${b.gate ? `${b.gate}, then ` : ''}${i + 1}. ${b.name}${b.where ? ` (${b.where})` : ''}${b.lines.length ? `, ${b.lines.join(' ')}` : ''}`;
-	const sideText = (b: Box & { step: number | null }) => `${said(b)}${b.step ? ` (step ${b.step})` : ''}`;
+	const sideText = (b: Box & { step: number | null; tools: string[] | null }) =>
+		`${said(b)}${b.tools ? ` (for example ${b.tools.join(', ')})` : ''}${b.step ? ` (step ${b.step})` : ''}`;
 
 	// Fit: the skill in the middle, up to four parts at the corners.
 	const fit = $derived(showcase.fit);
@@ -149,6 +151,7 @@
 					{#if b.icon}<ExplainerIcon id={b.icon} size={15} x={20} y={b.y + 10} />{/if}
 					<text class="d-label d-strong" x={b.icon ? 41 : 20} y={b.y + 22}>{b.name}</text>
 					{#each b.lines as line, j (j)}<text class="d-label d-small" x="20" y={b.y + 40 + LINE * j}>{line}</text>{/each}
+					{#if b.tools}<text class="d-label d-small d-tools" x="20" y={b.y + 40 + LINE * b.lines.length}><tspan class="d-eg">e.g.</tspan> {b.tools.join(', ')}</text>{/if}
 				{/each}
 				<rect class="d-box-accent" x="310" y={TOP} width="260" height={opHeight} rx="8" />
 				<text class="d-label d-strong" x="326" y={TOP + 24}>{name}</text>
@@ -168,13 +171,14 @@
 					{#if b.icon}<ExplainerIcon id={b.icon} size={15} x={644} y={b.y + 10} />{/if}
 					<text class="d-label d-strong" x={b.icon ? 665 : 644} y={b.y + 22}>{b.name}</text>
 					{#each b.lines as line, j (j)}<text class="d-label d-small" x="644" y={b.y + 40 + LINE * j}>{line}</text>{/each}
+					{#if b.tools}<text class="d-label d-small d-tools" x="644" y={b.y + 40 + LINE * b.lines.length}><tspan class="d-eg">e.g.</tspan> {b.tools.join(', ')}</text>{/if}
 				{/each}
 			</svg>
 			<StackedDiagram
 				rows={[
-					{ head: 'Reads', boxes: operation.reads.map((b) => ({ ...b, lines: b.step ? [...b.lines, `Read in step ${b.step}`] : b.lines })) },
+					{ head: 'Reads', boxes: operation.reads.map((b) => ({ ...b, foot: b.step ? `Read in step ${b.step}` : null })) },
 					{ head: 'The skill', boxes: [{ name, accent: true, steps: operation.steps.map((b) => ({ name: b.name, lines: b.lines, place: b.where, gate: b.gate, icon: b.icon })) }] },
-					{ head: 'Hands back', boxes: operation.outputs.map((b) => ({ ...b, lines: b.step ? [...b.lines, `From step ${b.step}`] : b.lines })) }
+					{ head: 'Hands back', boxes: operation.outputs.map((b) => ({ ...b, foot: b.step ? `From step ${b.step}` : null })) }
 				]}
 			/>
 			{#if operation.caption}<figcaption>{operation.caption}</figcaption>{/if}
@@ -206,25 +210,6 @@
 		<StackedDiagram rows={stages.map((stage) => ({ boxes: [stage] }))} />
 	</figure>
 </section>
-{/if}
-
-{#if showcase.adapters}
-	<section class="showcase" aria-labelledby="adapters-title">
-		<header class="section-head">
-			<p class="eyebrow">Adapters</p>
-			<h2 id="adapters-title">{showcase.adapters.title}</h2>
-		</header>
-		<ul class="cases roles">
-			{#each showcase.adapters.roles as role, i (i)}
-				<li>
-					<p class="ask">{#if role.icon}<ExplainerIcon id={role.icon} size={18} />{/if}{role.name}</p>
-					<p class="get">{role.needs}</p>
-					<p class="get tools"><span class="muted">For example:</span> {role.tools.join(', ')}</p>
-				</li>
-			{/each}
-		</ul>
-		{#if showcase.adapters.caption}<p class="note">{showcase.adapters.caption}</p>{/if}
-	</section>
 {/if}
 
 {#if fit}
@@ -396,6 +381,15 @@
 		min-width: 720px;
 	}
 
+	/* Example tools that fill a box's role: told apart from the box's own lines. */
+	.d-tools {
+		font-weight: var(--fw-bold);
+	}
+
+	.d-eg {
+		fill: var(--accent-ink);
+	}
+
 	/* A gate: a person decides before the step below it. */
 	.d-gate {
 		font-size: 11px; /* SVG user units */
@@ -443,30 +437,12 @@
 		font-weight: var(--fw-bold);
 	}
 
-	/* An adapter role's icon sits beside its name. */
-	.roles .ask {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-	}
-
 	.ask .muted {
 		font-weight: var(--fw-regular);
 	}
 
 	.get {
 		margin: 0;
-		color: var(--ink-2);
-		font-size: var(--fs-sm);
-	}
-
-	.tools {
-		margin-top: var(--space-2);
-		color: var(--ink);
-	}
-
-	.note {
-		margin: var(--space-3) 0 0;
 		color: var(--ink-2);
 		font-size: var(--fs-sm);
 	}

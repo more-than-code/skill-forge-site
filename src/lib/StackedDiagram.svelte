@@ -4,7 +4,7 @@
      switches them, and only one is ever displayed, so screen readers meet the content once. -->
 <script module lang="ts">
 	export type StackStep = { name: string; lines: string[]; place?: string | null; gate?: string | null; icon?: string | null };
-	export type StackBox = { name: string; lines?: string[]; accent?: boolean; mono?: boolean; steps?: StackStep[]; icon?: string | null };
+	export type StackBox = { name: string; lines?: string[]; accent?: boolean; mono?: boolean; steps?: StackStep[]; icon?: string | null; tools?: string[] | null; foot?: string | null };
 	export type StackRow = { head?: string; boxes: StackBox[] };
 </script>
 
@@ -26,6 +26,8 @@
 						{#each box.lines ?? [] as line, k (k)}
 							<span class="line" class:mono={box.mono}>{line}</span>
 						{/each}
+						{#if box.tools}<span class="line tools"><span class="eg">e.g.</span> {box.tools.join(', ')}</span>{/if}
+						{#if box.foot}<span class="line">{box.foot}</span>{/if}
 						{#if box.steps}
 							<ol>
 								{#each box.steps as step, k (k)}
@@ -133,6 +135,15 @@
 	.place {
 		color: var(--accent-ink);
 		font-weight: var(--fw-bold);
+	}
+
+	/* Example tools that fill a box's role. */
+	.tools {
+		font-weight: var(--fw-bold);
+	}
+
+	.eg {
+		color: var(--accent-ink);
 	}
 
 	/* An icon beside its label, never in place of it. */

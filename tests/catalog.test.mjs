@@ -382,25 +382,28 @@ test('checkShowcase refuses bad heads, steps and relations', () => {
 	assert.throws(bad((d) => (d.fit.parts[0].relation = 'toString')), /must be one of/);
 });
 
-test('checkShowcase keeps adapters roles and refuses bad ones', () => {
+test('checkShowcase keeps example tools on reads and outputs on one line, and drops adapters', () => {
 	const data = explained();
-	data.adapters = { title: 'Tools', caption: 'Examples only.', roles: [{ name: 'Tracker', needs: 'where work items go', tools: ['Defect Drainer', 'Jira'] }] };
-	assert.deepEqual(checkShowcase(data, 'x').adapters.roles[0].tools, ['Defect Drainer', 'Jira']);
-	assert.equal(checkShowcase(explained(), 'x').adapters, null);
-	data.adapters.roles[0].tools = [];
-	assert.throws(() => checkShowcase(data, 'x'), /1 to 4/);
+	data.operation.reads[0].tools = ['GitHub', 'GitLab'];
+	data.adapters = { title: 'gone', roles: [] };
+	const out = checkShowcase(data, 'x');
+	assert.deepEqual(out.operation.reads[0].tools, ['GitHub', 'GitLab']);
+	assert.equal(out.operation.outputs[0].tools, null);
+	assert.equal('adapters' in out, false);
+	data.operation.reads[0].tools = [];
+	assert.throws(() => checkShowcase(data, 'x'), /1 to 3/);
+	data.operation.reads[0].tools = ['Defect Drainer', 'GitHub Issues', 'Jira'];
+	assert.throws(() => checkShowcase(data, 'x'), /one line/);
 });
 
-test('checkShowcase keeps known icons on steps, side boxes and adapter roles, and refuses others', () => {
+test('checkShowcase keeps known icons on steps and side boxes, and refuses others', () => {
 	const data = explained();
 	data.operation.steps[0].icon = 'machine';
 	data.operation.reads[0].icon = 'repo';
-	data.adapters = { title: 'Tools', roles: [{ name: 'Tracker', needs: 'where work items go', tools: ['Jira'], icon: 'tracker' }] };
 	const out = checkShowcase(data, 'x');
 	assert.equal(out.operation.steps[0].icon, 'machine');
 	assert.equal(out.operation.reads[0].icon, 'repo');
 	assert.equal(out.operation.outputs[0].icon, null);
-	assert.equal(out.adapters.roles[0].icon, 'tracker');
 	data.operation.outputs[0].icon = 'rocket';
 	assert.throws(() => checkShowcase(data, 'x'), /outputs\[0\]\.icon must be one of/);
 });
