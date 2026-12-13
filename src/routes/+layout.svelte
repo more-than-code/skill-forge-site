@@ -162,7 +162,9 @@
 	}
 
 	.links > a.github {
+		justify-content: center;
 		gap: var(--space-2);
+		min-width: 44px; /* the tap target when the word hides and the mark stands alone */
 	}
 
 	/* Just above the phone boundary the row has no room for the word: from 641 to 739 px the link is the

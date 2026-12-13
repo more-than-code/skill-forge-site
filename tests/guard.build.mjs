@@ -244,8 +244,9 @@ test("every page's header links to GitHub with the GitHub mark and the word GitH
 		);
 	for (const f of pages) {
 		const header = read(f).match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
-		assert.match(header, link('github wide-only'), `${f}: row link`);
-		assert.match(header, link('github'), `${f}: menu link`);
+		const menu = header.match(/<details class="menu[\s\S]*?<\/details>/)?.[0] ?? '';
+		assert.match(header.replace(menu, ''), link('github wide-only'), `${f}: row link`);
+		assert.match(menu, link('github'), `${f}: menu link`);
 		assert.doesNotMatch(header, />GitHub<\/a>/, `${f}: no GitHub link without its mark`);
 	}
 });
