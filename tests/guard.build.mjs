@@ -214,3 +214,18 @@ test('home page sections follow the ranking table in README.md', () => {
 	const actual = [...read('index.html').split('</main>')[0].matchAll(/<section\b[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
 	assert.deepEqual(actual, expected);
 });
+
+test('every page with a canonical URL names the brand link-preview image for Open Graph and X', () => {
+	const png = readFileSync(join(build, 'og.png'));
+	assert.equal(png.toString('ascii', 1, 4), 'PNG', 'og.png is a PNG');
+	assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], 'og.png is 1200x630');
+	const pages = files.filter((f) => f.endsWith('.html') && f !== '404.html');
+	assert.ok(pages.length > 10, 'pages found');
+	for (const f of pages) {
+		const html = read(f);
+		assert.match(html, /<meta property="og:image" content="https:\/\/skillforgecloud\.com\/og\.png"/, f);
+		assert.match(html, /<meta name="twitter:card" content="summary_large_image"/, f);
+		assert.match(html, /<meta name="twitter:image" content="https:\/\/skillforgecloud\.com\/og\.png"/, f);
+		assert.match(html, /<meta property="og:image:alt" content="[^"]+"/, f);
+	}
+});

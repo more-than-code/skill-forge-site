@@ -30,6 +30,11 @@ Pull requests go into `dev`.
   `node scripts/tokens.mjs check` (0 WCAG failures required; APCA lines are advisory). `src/app.css` and
   the components use tokens only. Dark mode follows the system through `light-dark()`; there is no theme
   switch (pages other than `/search` run no JavaScript).
+- Link previews: every page's `Head.svelte` names one image, `https://skillforgecloud.com/og.png`
+  (`static/og.png`, 1200x630 PNG), in `og:image` and `twitter:image`, with a `summary_large_image` card,
+  so X, Slack and others show the brand instead of a placeholder. Its source is `design/og-image.svg`
+  (the brand mark and Inter text). After editing it, render it at exactly 1200x630 to `static/og.png`
+  (for example a Playwright screenshot of the SVG at deviceScaleFactor 1) and commit both.
 - Addresses are in `src/lib/links.ts`: the site at `https://skillforgecloud.com`, sign-in at
   the console's home page, `https://console.skillforgecloud.com/`.
 
