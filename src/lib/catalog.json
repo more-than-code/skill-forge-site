@@ -1,8 +1,8 @@
 {
 	"source": {
 		"repo": "more-than-code/skill-forge",
-		"commit": "8f317826d5f37dbb2f1abcd833ce56998f5bdfba",
-		"committedAt": "2026-12-13T08:17:30+00:00"
+		"commit": "8b9f33d03b62f2bbc2abf5e4b80901ebe5614a98",
+		"committedAt": "2026-12-13T19:18:11+00:00"
 	},
 	"registryVersion": "1.4.0",
 	"skills": [
@@ -51,28 +51,6 @@
 			"showcase": null
 		},
 		{
-			"name": "api-contracts",
-			"version": "0.1.1",
-			"tags": [
-				"contracts",
-				"tier-3",
-				"retired"
-			],
-			"description": "Retired: use contract-change for API contract versioning and backward compatibility.",
-			"path": "inventory/skills/api-contracts",
-			"files": [
-				"SKILL.md"
-			],
-			"added": "2026-06-11T19:36:07+12:00",
-			"updated": "2026-11-30T19:59:41+00:00",
-			"origin": {
-				"official": true,
-				"author": "Skill Forge",
-				"license": "Apache-2.0"
-			},
-			"showcase": null
-		},
-		{
 			"name": "audio-webkit-cleanup",
 			"version": "0.1.1",
 			"tags": [
@@ -109,30 +87,6 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-06-16T15:43:00+12:00",
-			"origin": {
-				"official": true,
-				"author": "Skill Forge",
-				"license": "Apache-2.0"
-			},
-			"showcase": null
-		},
-		{
-			"name": "aws-toolkit-skills",
-			"version": "0.1.1",
-			"tags": [
-				"aws",
-				"skills",
-				"skill-forge",
-				"workstation-only",
-				"retired"
-			],
-			"description": "Retired: to add an AWS Agent Toolkit skill to a project, use skill-forge-import.",
-			"path": "inventory/skills/aws-toolkit-skills",
-			"files": [
-				"SKILL.md"
-			],
-			"added": "2026-09-27T10:29:38+13:00",
-			"updated": "2026-11-30T19:45:20+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -1544,19 +1498,20 @@
 		},
 		{
 			"name": "landing-page",
-			"version": "0.4.0",
+			"version": "0.7.0",
 			"tags": [
 				"frontend",
 				"marketing",
 				"site"
 			],
-			"description": "Create or refresh a product's public landing page (the Site) so it sells the product's business value, demonstrates rather than describes, stays true to the code that ships today, and belongs to the owner's family of sibling sites without copying them. Covers inputs, ordering and weighting sections by the visitor's priorities, the claims ledger, actions and icons, colour and contrast, gated wording, guides for people and their AI agents (llms.txt, connect over MCP), Updated and Added dates from source history, a separate site repo with previews, plain section headings, a section ranking table kept in the site repo and checked by an order test, and visual checks before hand-off. Activate when building, redesigning or reviewing a landing or marketing page, or its comparison table.",
+			"description": "Create or refresh a product's public landing page (the Site) so it sells the product's business value, demonstrates rather than describes, stays true to the code that ships today, and belongs to the owner's family of sibling sites without copying them. Covers inputs, ordering and weighting sections by the visitor's priorities, the claims ledger, actions and icons, colour and contrast, gated wording, guides for people and their AI agents (llms.txt, connect over MCP), Updated and Added dates from source history, a separate site repo with previews, plain section headings, a section ranking table kept in the site repo and checked by an order test, link previews (og:image and the X large card on every page, with a guard test), the product name in the header, one exact header shared by every family Site (HEADER.md: entries and order, GitHub icon with its label, phone menu, no wrap, guard test), and visual checks before hand-off. Activate when building, redesigning or reviewing a landing or marketing page or its comparison table, and for any change to a product Site's header, footer, navigation or pages, even a phone, layout or copy fix that does not mention the landing page.",
 			"path": "inventory/skills/landing-page",
 			"files": [
+				"HEADER.md",
 				"SKILL.md"
 			],
 			"added": "2026-11-28T20:19:26+13:00",
-			"updated": "2026-12-08T10:34:47+00:00",
+			"updated": "2026-12-13T19:18:11+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -1977,28 +1932,6 @@
 					}
 				]
 			}
-		},
-		{
-			"name": "migration-deprecation",
-			"version": "0.1.1",
-			"tags": [
-				"contracts",
-				"tier-3",
-				"retired"
-			],
-			"description": "Retired: use contract-change for contract migrations and deprecation.",
-			"path": "inventory/skills/migration-deprecation",
-			"files": [
-				"SKILL.md"
-			],
-			"added": "2026-06-11T19:36:07+12:00",
-			"updated": "2026-11-30T19:59:41+00:00",
-			"origin": {
-				"official": true,
-				"author": "Skill Forge",
-				"license": "Apache-2.0"
-			},
-			"showcase": null
 		},
 		{
 			"name": "performance-analysis",
@@ -3257,7 +3190,7 @@
 		}
 	],
 	"counts": {
-		"skills": 86,
+		"skills": 83,
 		"subagentSets": 4,
 		"hookSets": 2,
 		"instructionVariants": 2

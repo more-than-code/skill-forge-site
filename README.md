@@ -47,7 +47,8 @@ Pull requests go into `dev`.
 ## The catalog snapshot
 
 The build never fetches anything. It reads `src/lib/catalog.json`, a committed snapshot of the
-public registry (`more-than-code/skill-forge`): installable skills with version, tags, the
+public registry (`more-than-code/skill-forge`): installable skills (not those tagged `retired`,
+which are stubs that name their replacement) with version, tags, the
 `description` from each `SKILL.md`, and file list, plus counts and the source commit and date.
 Every number on the site is computed from it; there are no live usage or evaluation figures yet.
 

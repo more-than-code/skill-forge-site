@@ -28,8 +28,6 @@ export const SKILL_GROUPS = {
 	'performance-analysis': { group: 'review', line: 'Find performance bottlenecks and plan the fixes.' },
 
 	'security-baseline': { group: 'security', line: 'Security checks for every code change, at every risk tier.' },
-	'api-contracts': { group: 'security', line: 'Version public APIs and keep them backward compatible.' },
-	'migration-deprecation': { group: 'security', line: 'Migrate versions and retire contracts without breaking consumers.' },
 	'contract-change': { group: 'security', line: 'Change a public contract without breaking the people who use it.' },
 	'data-migration': { group: 'security', line: 'Plan schema changes, data format changes and backfills.' },
 	'audit-trail': { group: 'security', line: 'Integrity checks, correction logs and change provenance.' },
@@ -63,7 +61,6 @@ export const SKILL_GROUPS = {
 	'local-to-cloud-migration': { group: 'setup', line: 'Move local Claude Code work into cloud sessions, then retire it.' },
 	'skill-forge-project': { group: 'setup', line: 'Pick the right registry skills for a repository and apply them.' },
 	'skill-forge-authoring': { group: 'setup', line: 'Write and version skills in the Skill Forge registry.' },
-	'aws-toolkit-skills': { group: 'setup', line: 'Fetch an AWS Agent Toolkit skill into a project when a task needs it.' },
 	'skill-explainer': { group: 'setup', line: 'Draw how a registry skill works on its Site page: model, steps, neighbours, use cases.' },
 	'skill-forge-import': { group: 'setup', line: 'Bring other people\'s skills into the registry with their source and licence.' },
 	'codex-config-toml': { group: 'setup', line: 'Edit the Codex CLI configuration file safely.' },
@@ -92,7 +89,6 @@ export const SKILL_GROUPS = {
 	'design-system': { group: 'design', line: 'Audit, document or extend a design system.' },
 	'frontend-design': { group: 'design', line: 'Choose a distinctive visual direction, type and layout for new UI.' },
 	'research-synthesis': { group: 'design', line: 'Turn interviews, surveys and test notes into themes and insights.' },
-	'user-research': { group: 'design', line: 'Plan and run interviews, usability tests and surveys.' },
 	'ux-copy': { group: 'design', line: 'Write or review microcopy, error messages, empty states and buttons.' },
 
 	'analyze': { group: 'data', line: 'Answer data questions, from a quick lookup to a full analysis.' },
