@@ -188,7 +188,8 @@ export const EXPLAINER_LIMITS = {
 	boxName: 22, boxLine: 32, stepName: 24, partName: 26, partLine: 30,
 	caption: 200, ask: 100, get: 200,
 	headName: 36, headOwner: 24, stepWhere: 16, stepGate: 30,
-	tools: 28
+	tools: 28,
+	highlightTitle: 40, highlightLine: 100
 };
 // What a fit part is to the skill (skill-forge FIT_RELATIONS), and the label drawn on its connector.
 export const FIT_RELATIONS = { calls: 'calls', 'called-by': 'called by', 'hands-to': 'hands to', instead: 'use instead', follows: 'can follow' };
@@ -347,7 +348,16 @@ function explainer(data, name) {
 					if (!use || typeof use !== 'object') throw new Error(`showcase: ${where} is not an object`);
 					return { ask: str(use.ask, `${where}.ask`, L.ask), get: str(use.get, `${where}.get`, L.get) };
 				});
-	return { model, operation, fit, useCases };
+	// highlights: the two or three points a visitor takes from the page at a glance.
+	const highlights =
+		data.highlights === undefined
+			? null
+			: arr(data.highlights, at('highlights'), 2, 3).map((item, i) => {
+					const where = at(`highlights[${i}]`);
+					if (!item || typeof item !== 'object') throw new Error(`showcase: ${where} is not an object`);
+					return { title: str(item.title, `${where}.title`, L.highlightTitle), line: str(item.line, `${where}.line`, L.highlightLine) };
+				});
+	return { highlights, model, operation, fit, useCases };
 }
 
 /**

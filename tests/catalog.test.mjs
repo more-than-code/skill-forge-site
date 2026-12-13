@@ -325,6 +325,16 @@ test('checkShowcase keeps explainer sections and allows no howItWorks or inActio
 	assert.equal(out.useCases.length, 2);
 });
 
+test('checkShowcase keeps two or three highlights and refuses others', () => {
+	const two = [{ title: 'Nothing lost', line: 'Work reaches the repos first.' }, { title: 'Asks first', line: 'Deletes only what you approve.' }];
+	assert.equal(checkShowcase(explainer(), 'x').highlights, null);
+	assert.deepEqual(checkShowcase({ ...explainer(), highlights: two }, 'x').highlights, two);
+	assert.throws(() => checkShowcase({ ...explainer(), highlights: [two[0]] }, 'x'), /2 to 3/);
+	assert.throws(() => checkShowcase({ ...explainer(), highlights: [...two, ...two] }, 'x'), /2 to 3/);
+	assert.throws(() => checkShowcase({ ...explainer(), highlights: [{ title: 't'.repeat(41), line: 'l' }, two[1]] }, 'x'), /printable/);
+	assert.throws(() => checkShowcase({ ...explainer(), highlights: [{ title: 't', line: 'l'.repeat(101) }, two[1]] }, 'x'), /printable/);
+});
+
 test('checkShowcase enforces explainer limits', () => {
 	const bad = (edit) => {
 		const data = explainer();

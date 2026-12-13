@@ -46,6 +46,7 @@ export type ShowcaseItem = { caption: string; source: string } & (
 export type ShowcaseBox = { name: string; lines: string[] };
 export type Showcase = {
 	value: string;
+	highlights: { title: string; line: string }[] | null;
 	howItWorks: { title: string; stages: { name: string; lines: string[]; accent: boolean }[] } | null;
 	model: {
 		title: string;
