@@ -275,3 +275,55 @@ test("every page's header links to GitHub with the GitHub mark and the word GitH
 		assert.doesNotMatch(header, />GitHub<\/a>/, `${f}: no GitHub link without its mark`);
 	}
 });
+
+test("every page's header matches the header record in README.md (landing-page HEADER.md)", () => {
+	const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+	const table = readme.split('## Header record')[1].split('\n## ')[0];
+	const field = (name) => table.match(new RegExp(`^\\| ${name} \\| (.+) \\|$`, 'm'))?.[1];
+	const brand = field('Product name \\(brand\\)');
+	const part = field('Open-source part \\(GitHub label\\)');
+	const repo = field('Main product repo')?.replace(/`/g, '');
+	const pageLinks = field('Page links, in order')?.split(', ');
+	const signIn = field('Sign in')?.match(/`([^`]+)`/)?.[1];
+	assert.ok(brand && part && repo && pageLinks?.length && signIn, 'README.md has a complete Header record');
+	const live = process.env.CONSOLE_LIVE === '1';
+	const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+	const pages = files.filter((f) => f.endsWith('.html'));
+	assert.ok(pages.includes('404.html'), '404 page checked too');
+	for (const f of pages) {
+		const header = read(f).match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
+		const menu = header.match(/<details class="menu[\s\S]*?<\/details>/)?.[0] ?? '';
+		const row = header.replace(menu, '');
+		assert.ok(menu, `${f}: Menu`);
+
+		const brandLink = row.match(/<a class="brand[^"]*"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+		assert.match(brandLink, new RegExp(`href="/" aria-label="${esc(brand)}"`), `${f}: brand link to / named ${brand}`);
+		assert.match(brandLink, new RegExp(`>${esc(brand)}<`), `${f}: brand text`);
+
+		// Entries in order: brand, page links, GitHub, Sign in (when gated on), Menu.
+		const entries = (html) =>
+			[...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>|<details class="menu/g)].map(([m, attrs, body]) => {
+				if (m.startsWith('<details')) return 'Menu';
+				const cls = attrs.match(/class="([^"]*)"/)?.[1] ?? '';
+				const href = attrs.match(/href="([^"]*)"/)?.[1];
+				if (cls.startsWith('brand')) return 'brand';
+				if (cls.startsWith('github')) return `GitHub ${href}`;
+				if (/\bbutton\b/.test(cls)) return `button ${body.trim()} ${href}`;
+				return body.replace(/<[^>]+>/g, '').trim();
+			});
+		const github = `GitHub ${repo}`;
+		assert.deepEqual(
+			entries(header.replace(menu, '<details class="menu')),
+			['brand', ...pageLinks, github, ...(live ? [`button Sign in ${signIn}`] : []), 'Menu'],
+			`${f}: header entries in order`
+		);
+		assert.deepEqual(entries(menu), ['Menu', ...pageLinks, github], `${f}: Menu lists the page links, then GitHub`);
+		assert.equal((header.match(/class="[^"]*\bbutton\b/g) ?? []).length, live ? 1 : 0, `${f}: Sign in is the only button`);
+		for (const a of header.match(/<a class="github[^"]*"[^>]*>[\s\S]*?<\/a>/g) ?? []) {
+			assert.match(a, new RegExp(`aria-label="${esc(part)} on GitHub"`), `${f}: GitHub accessible name`);
+			assert.match(a, /<svg[^>]*aria-hidden="true"/, `${f}: GitHub mark`);
+			assert.match(a, /GitHub(<\/span>)?<\/a>$/, `${f}: the word GitHub`);
+		}
+	}
+});
