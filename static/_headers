@@ -8,6 +8,9 @@
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 
+/skills/:name/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
 /404
   X-Robots-Tag: noindex
 

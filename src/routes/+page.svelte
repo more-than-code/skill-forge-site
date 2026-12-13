@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import { catalog, findSkill, snapshotDate, tagCounts } from '$lib/catalog';
-	import { AGENT_PROMPT, MCP_URL, REPO_URL, SIGN_IN_URL, sourceUrl } from '$lib/links';
+	import { AGENT_PROMPT, INSTALL_COMMAND, MCP_URL, REPO_URL, SIGN_IN_URL, keepCommands, sourceUrl } from '$lib/links';
 	import LoopDiagram, { type Stage } from '$lib/home/LoopDiagram.svelte';
 	import ReviewDiagram from '$lib/home/ReviewDiagram.svelte';
 	import LockDiagram from '$lib/home/LockDiagram.svelte';
@@ -62,7 +62,8 @@
 			text: 'Propose what works to the public registry through a pull request. Once merged, others install it as it is, or fork it for their own workflow, and the loop starts again for them.'
 		}
 	]);
-	const installCommand = `npm install -g git+${REPO_URL}.git`;
+	// The closing band's example skill: its commands are the ones its own page shows under "Keep it in your repo".
+	const firstSkill = baseline?.name ?? 'security-baseline';
 </script>
 
 <Head
@@ -237,6 +238,10 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			<p>Paste this into your agent's chat. The guide lists the setup steps and every skill in the catalog.</p>
 			<p class="paste" aria-label="Prompt to paste">{AGENT_PROMPT}</p>
 			<p class="guide-actions"><a class="button" href="/llms.txt">Read the guide (llms.txt)</a></p>
+			<p class="guide-note">
+				Need one skill for one task? Every skill page has a <strong>Try it once</strong> prompt: your agent reads
+				that skill and uses it, with nothing added to your repo. See <a href="/skills/{firstSkill}">{firstSkill}</a>.
+			</p>
 		</article>
 		{#if data.consoleLive}
 			<article class="guide panel">
@@ -436,9 +441,14 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 	<h2 id="install">Install skf and pin your first skill</h2>
 	<ol class="install-steps">
 		<li>Install the CLI (Node 18 or later):<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-				<pre tabindex="0" aria-label="Code example"><code>{installCommand}</code></pre></li>
-		<li>Add a skill to <code>skill-forge.json</code> as in step 1 above, then run <code>skf sync</code>.</li>
+				<pre tabindex="0" aria-label="Code example"><code>{INSTALL_COMMAND}</code></pre></li>
+		<li><strong>Keep it in your repo:</strong> create <code>skill-forge.json</code>, pin a skill and copy it in:<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+				<pre tabindex="0" aria-label="Code example"><code>{keepCommands(firstSkill).slice(1).join('\n')}</code></pre></li>
 	</ol>
+	<p>
+		Every skill page shows the same commands for that skill, and a <strong>Try it once</strong> prompt for using it
+		in one task without installing it.
+	</p>
 	<p class="band-actions">
 		<a class="button primary" href="/skills">Browse all {catalog.counts.skills} skills</a>
 		<a class="button" href={REPO_URL}>Read the docs on GitHub</a>

@@ -1,6 +1,6 @@
 import { catalog, findSkill } from '$lib/catalog';
 import { CONSOLE_LIVE } from '$lib/flags.js';
-import { AGENT_PROMPT, MCP_URL, REPO_URL, SIGN_IN_URL, SITE_URL } from '$lib/links';
+import { AGENT_PROMPT, INSTALL_COMMAND, MCP_URL, REPO_URL, SIGN_IN_URL, SITE_URL, skillGuideUrl } from '$lib/links';
 
 export const prerender = true;
 
@@ -69,9 +69,10 @@ If a person pasted "${AGENT_PROMPT}", help them with the steps below.
 
 Works with Claude Code, Codex, Copilot CLI and Grok.
 
-1. Install the CLI (Node 18 or later): \`npm install -g git+${REPO_URL}.git\`
-2. Choose skills from the catalog (list below) and declare them with version ranges in the repo's
-   \`skill-forge.json\`:
+1. Install the CLI (Node 18 or later): \`${INSTALL_COMMAND}\`
+2. Choose skills from the catalog (list below). In the repo, \`skf project init\` writes
+   \`skill-forge.json\` and \`skf project add <name>...\` declares each skill at a caret range of its
+   current version. The result looks like this:
 
 \`\`\`json
 {
@@ -87,6 +88,12 @@ ${pinned}
 3. Run \`skf sync\`. It resolves each range, copies the skill files into the repo and writes
    \`skill-forge.lock.json\` with each skill's version and SHA-256 hash. Commit both.
 4. In CI, run \`skf sync --check\`: it exits 1 when a vendored copy was edited by hand or falls behind.
+
+## Use one skill once
+
+If the person wants a skill for one task only, without adding it to the repo, read that skill's own
+guide and follow it: ${skillGuideUrl('<name>')} (for example ${skillGuideUrl('security-baseline')}).
+It links the skill's files at the catalog's commit and says how to keep the skill later.
 
 ## What skf does and does not do
 
