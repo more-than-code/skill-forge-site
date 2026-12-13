@@ -346,7 +346,7 @@
 		margin: var(--space-7) 0;
 	}
 
-.highlights {
+	.highlights {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 		gap: var(--space-4);
@@ -370,7 +370,7 @@
 		color: var(--ink-2);
 	}
 
-		.lead {
+	.lead {
 		max-width: 48rem;
 		font-size: var(--fs-lg);
 		margin: 0;
