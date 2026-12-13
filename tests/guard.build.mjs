@@ -34,25 +34,29 @@ const ALLOWED_URL = [
 	// Sister products in the footer.
 	/^https:\/\/defectdrainer\.com\/$/,
 	/^https:\/\/deploybot\.dev\/$/,
-	// The GoatCounter visit pixel (site code skillforge), one page path each.
-	/^https:\/\/skillforge\.goatcounter\.com\/count\?p=%2F[A-Za-z0-9%\-._~]*$/,
+	// GoatCounter visit counting (site code skillforge): its script and its count endpoint.
+	/^https:\/\/gc\.zgo\.at\/count\.js$/,
+	/^https:\/\/skillforge\.goatcounter\.com\/count$/,
 	/^http:\/\/www\.w3\.org\/2000\/svg$/,
 	/^http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9$/
 ];
 
-// The one script: search.js, loaded only by /search with a single external tag.
+// The Site's one script: search.js, loaded only by /search with a single external tag. Every page also
+// loads GoatCounter's count.js for visit counting, the one third-party script.
 const SEARCH_TAG = '<script src="/search.js" defer=""></script>';
+const COUNT_TAG = '<script data-goatcounter="https://skillforge.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>';
 
-test('the only JavaScript is search.js, loaded only by /search; no SvelteKit client data ships', () => {
+test('the only JavaScript is search.js on /search and GoatCounter on every page; no SvelteKit client data ships', () => {
 	assert.deepEqual(files.filter((f) => f.endsWith('.js') || f.endsWith('__data.json') || f.endsWith('version.json')), ['search.js']);
 	// No markup file (svg, xml, css, txt, headers) may carry a script at all.
 	for (const f of text.filter((f) => !/\.(html|js|json)$/.test(f))) assert.doesNotMatch(read(f), /<script/i, f);
 	for (const f of text.filter((f) => f.endsWith('.html'))) {
 		const tags = read(f).match(/<script\b[^>]*>[\s\S]*?<\/script>|<script\b[^>]*>/gi) ?? [];
-		assert.deepEqual(tags, f === 'search.html' ? [SEARCH_TAG] : [], f);
+		assert.deepEqual(tags, f === 'search.html' ? [COUNT_TAG, SEARCH_TAG] : [COUNT_TAG], f);
 	}
 	assert.doesNotMatch(read('search.js'), /innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function|document\.write/, 'search.js builds results with textContent only');
-	assert.match(read('_headers'), /script-src 'self'; connect-src 'self';/);
+	// Beyond the Site itself, the CSP allows only GoatCounter: its script host and its count endpoint.
+	assert.match(read('_headers'), /img-src 'self' https:\/\/skillforge\.goatcounter\.com; style-src 'self'; script-src 'self' https:\/\/gc\.zgo\.at; connect-src 'self' https:\/\/skillforge\.goatcounter\.com;/);
 	assert.doesNotMatch(read('_headers'), /unsafe-/);
 });
 
@@ -229,17 +233,5 @@ test('every page with a canonical URL names the brand link-preview image for Ope
 		assert.match(html, /<meta name="twitter:card" content="summary_large_image"/, f);
 		assert.match(html, /<meta name="twitter:image" content="https:\/\/skillforgecloud\.com\/og\.png"/, f);
 		assert.match(html, /<meta property="og:image:alt" content="[^"]+"/, f);
-	}
-});
-
-test('every page counts its visit with the GoatCounter pixel, never a script', () => {
-	assert.match(read('_headers'), /img-src 'self' https:\/\/skillforge\.goatcounter\.com;/);
-	for (const f of text.filter((f) => f.endsWith('.html'))) {
-		const pixels = [...read(f).matchAll(/<img class="counter[^"]*" src="https:\/\/skillforge\.goatcounter\.com\/count\?p=([^"]*)"/g)];
-		assert.equal(pixels.length, 1, f);
-		const path = decodeURIComponent(pixels[0][1]);
-		const expected = f === 'index.html' ? '/' : `/${f.replace(/\.html$/, '')}`;
-		assert.equal(path, expected, f);
-		assert.doesNotMatch(read(f), /gc\.zgo\.at|count\.js/, f);
 	}
 });

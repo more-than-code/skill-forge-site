@@ -39,6 +39,7 @@ export const AGENT_PROMPT = `Read ${LLMS_URL} and help me set up Skill Forge.`;
  * CONSOLE_LIVE=1, like the console. The guard checks the home page and llms.txt both carry this URL. */
 export const MCP_URL = 'https://mcp.skillforgecloud.com/mcp';
 
-/** GoatCounter's count endpoint for the site code "skillforge". Every page counts its visit with a no-JavaScript
- * pixel to it (in the layout), so the Site still ships no script; the CSP allows it in img-src only. */
+/** GoatCounter visit counting, site code "skillforge": every page loads GoatCounter's count.js (in the layout),
+ * which sends each visit to COUNT_URL. The one third-party script; the CSP allows only these two hosts for it. */
 export const COUNT_URL = 'https://skillforge.goatcounter.com/count';
+export const COUNT_SCRIPT = 'https://gc.zgo.at/count.js';

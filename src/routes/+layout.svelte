@@ -1,8 +1,7 @@
 <script lang="ts">
 	import '$lib/tokens/tokens.css';
 	import '../app.css';
-	import { page } from '$app/state';
-	import { COUNT_URL, FAMILY, REPO_URL, SIGN_IN_URL, SITE_REPO_URL } from '$lib/links';
+	import { COUNT_SCRIPT, COUNT_URL, FAMILY, REPO_URL, SIGN_IN_URL, SITE_REPO_URL } from '$lib/links';
 	import { formatDate, snapshotDate } from '$lib/catalog';
 
 	let { data, children } = $props();
@@ -16,8 +15,13 @@
 	];
 </script>
 
+<!-- Visit counting: GoatCounter's count.js, the one third-party script (README, "How it is built"). -->
+<svelte:head>
+	<script data-goatcounter={COUNT_URL} async src={COUNT_SCRIPT}></script>
+</svelte:head>
+
 <!-- One header row at every width. Below 640 px the four page links move behind "Menu", a <details>
-     disclosure (no script on the Site), and the row stays at the top of the screen as you scroll. -->
+     disclosure (the Site runs no script of its own here), and the row stays at the top of the screen as you scroll. -->
 <header>
 	<nav class="wrap" aria-label="Main">
 		<a class="brand" href="/">
@@ -66,9 +70,6 @@
 			</ul>
 		</section>
 	</div>
-	<!-- Visit counter: GoatCounter's tracking pixel, no script. The path is fixed at build time; no
-	     cookie, and Referrer-Policy: no-referrer means it sends no referrer. -->
-	<img class="counter" src="{COUNT_URL}?p={encodeURIComponent(page.url.pathname)}" alt="" width="1" height="1" />
 </footer>
 
 <style>
@@ -248,13 +249,6 @@
 
 	.dates {
 		margin: 0;
-	}
-
-	/* The 1x1 counter pixel takes no space in the footer. */
-	.counter {
-		position: absolute;
-		width: 1px;
-		height: 1px;
 	}
 
 	.family h2 {
