@@ -56,11 +56,11 @@ export type Showcase = {
 	operation: {
 		title: string;
 		caption: string | null;
-		reads: (ShowcaseBox & { step: number | null })[];
-		steps: (ShowcaseBox & { where: string | null; gate: string | null })[];
-		outputs: (ShowcaseBox & { step: number | null })[];
+		reads: (ShowcaseBox & { step: number | null; icon: string | null })[];
+		steps: (ShowcaseBox & { where: string | null; gate: string | null; icon: string | null })[];
+		outputs: (ShowcaseBox & { step: number | null; icon: string | null })[];
 	} | null;
-	adapters: { title: string; caption: string | null; roles: { name: string; needs: string; tools: string[] }[] } | null;
+	adapters: { title: string; caption: string | null; roles: { name: string; needs: string; tools: string[]; icon: string | null }[] } | null;
 	fit: { title: string; caption: string | null; parts: (ShowcaseBox & { skill: boolean; relation: string | null })[] } | null;
 	useCases: { ask: string; get: string }[] | null;
 	workflow: string[];

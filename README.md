@@ -177,3 +177,7 @@ The site is the root domain, `skillforgecloud.com`; the console is `console.skil
 
 `_headers` adds `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a strict Content-Security-Policy and a Permissions-Policy everywhere,
 and `X-Robots-Tag: noindex` on `pages.dev` hosts and a direct `/404`, so previews are never indexed.
+
+## Third-party code
+
+- Explainer icons come from [Lucide](https://lucide.dev) (`@lucide/svelte`, pinned in `package.json`), under the ISC licence, Copyright (c) Lucide Icons and Contributors. They are drawn into the static pages at build time; no Lucide script reaches the browser.

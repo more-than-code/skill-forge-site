@@ -189,6 +189,14 @@ svg.mini {
 	display: none;
 }
 
+/* An explainer icon in a stacked drawing keeps the size of the text beside it. */
+.figure .diagram-phone svg.explainer-icon {
+	display: inline-block;
+	width: 1.15em;
+	height: 1.15em;
+	min-width: 0;
+}
+
 .figure.wide {
 	overflow-x: auto;
 }

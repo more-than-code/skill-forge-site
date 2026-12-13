@@ -3,12 +3,14 @@
      SVG (class diagram-wide) above the 640 px boundary and this (class diagram-phone) below it; app.css
      switches them, and only one is ever displayed, so screen readers meet the content once. -->
 <script module lang="ts">
-	export type StackStep = { name: string; lines: string[]; place?: string | null; gate?: string | null };
-	export type StackBox = { name: string; lines?: string[]; accent?: boolean; mono?: boolean; steps?: StackStep[] };
+	export type StackStep = { name: string; lines: string[]; place?: string | null; gate?: string | null; icon?: string | null };
+	export type StackBox = { name: string; lines?: string[]; accent?: boolean; mono?: boolean; steps?: StackStep[]; icon?: string | null };
 	export type StackRow = { head?: string; boxes: StackBox[] };
 </script>
 
 <script lang="ts">
+	import ExplainerIcon from './ExplainerIcon.svelte';
+
 	// flow: rows follow one another, so a dashed connector joins each row to the next.
 	let { rows, flow = true }: { rows: StackRow[]; flow?: boolean } = $props();
 </script>
@@ -20,7 +22,7 @@
 			<ul role="list">
 				{#each row.boxes as box, j (j)}
 					<li class="box" class:accent={box.accent}>
-						<strong>{box.name}</strong>
+						<strong class:iconed={box.icon}>{#if box.icon}<ExplainerIcon id={box.icon} />{/if}{box.name}</strong>
 						{#each box.lines ?? [] as line, k (k)}
 							<span class="line" class:mono={box.mono}>{line}</span>
 						{/each}
@@ -28,9 +30,9 @@
 							<ol>
 								{#each box.steps as step, k (k)}
 									<li>
-										{#if step.gate}<span class="gate">{step.gate}</span>{/if}
+										{#if step.gate}<span class="gate iconed"><ExplainerIcon id="person" tone="alert" size={14} />{step.gate}</span>{/if}
 										<strong>{step.name}</strong>
-										{#if step.place}<span class="place">{step.place}</span>{/if}
+										{#if step.place}<span class="place" class:iconed={step.icon}>{#if step.icon}<ExplainerIcon id={step.icon} size={14} />{/if}{step.place}</span>{/if}
 										{#each step.lines as line, m (m)}<span class="line">{line}</span>{/each}
 									</li>
 								{/each}
@@ -131,5 +133,12 @@
 	.place {
 		color: var(--accent-ink);
 		font-weight: var(--fw-bold);
+	}
+
+	/* An icon beside its label, never in place of it. */
+	.iconed {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
 	}
 </style>

@@ -4,6 +4,7 @@
 <script lang="ts">
 	import type { Showcase } from '$lib/catalog';
 	import StackedDiagram from '$lib/StackedDiagram.svelte';
+	import ExplainerIcon from '$lib/ExplainerIcon.svelte';
 
 	let { name, showcase }: { name: string; showcase: Showcase } = $props();
 
@@ -145,7 +146,8 @@
 				</g>
 				{#each reads as b, i (i)}
 					<rect class="d-box" x="8" y={b.y} width="240" height={b.h} rx="8" />
-					<text class="d-label d-strong" x="20" y={b.y + 22}>{b.name}</text>
+					{#if b.icon}<ExplainerIcon id={b.icon} size={15} x={20} y={b.y + 10} />{/if}
+					<text class="d-label d-strong" x={b.icon ? 41 : 20} y={b.y + 22}>{b.name}</text>
 					{#each b.lines as line, j (j)}<text class="d-label d-small" x="20" y={b.y + 40 + LINE * j}>{line}</text>{/each}
 				{/each}
 				<rect class="d-box-accent" x="310" y={TOP} width="260" height={opHeight} rx="8" />
@@ -153,22 +155,25 @@
 				{#each steps as b (b.n)}
 					{#if b.gate}
 						<rect class="d-box-alert" x="322" y={b.y - 2} width="236" height="22" rx="11" />
-						<text class="d-label d-gate" x="336" y={b.y + 13}>{b.gate}</text>
+						<ExplainerIcon id="person" tone="alert" size={13} x={333} y={b.y + 2.5} />
+						<text class="d-label d-gate" x="351" y={b.y + 13}>{b.gate}</text>
 					{/if}
 					<text class="d-label d-strong" x="326" y={b.top}>{b.n}  {b.name}</text>
-					{#if b.where}<text class="d-label d-small d-place" x="342" y={b.sub}>{b.where}</text>{/if}
+					{#if b.icon}<ExplainerIcon id={b.icon} size={13} x={342} y={b.sub - 10.5} />{/if}
+					{#if b.where}<text class="d-label d-small d-place" x={b.icon ? 360 : 342} y={b.sub}>{b.where}</text>{/if}
 					{#each b.lines as line, j (j)}<text class="d-label d-small" x="342" y={b.sub + LINE * (j + (b.where ? 1 : 0))}>{line}</text>{/each}
 				{/each}
 				{#each outputs as b, i (i)}
 					<rect class="d-box" x="632" y={b.y} width="240" height={b.h} rx="8" />
-					<text class="d-label d-strong" x="644" y={b.y + 22}>{b.name}</text>
+					{#if b.icon}<ExplainerIcon id={b.icon} size={15} x={644} y={b.y + 10} />{/if}
+					<text class="d-label d-strong" x={b.icon ? 665 : 644} y={b.y + 22}>{b.name}</text>
 					{#each b.lines as line, j (j)}<text class="d-label d-small" x="644" y={b.y + 40 + LINE * j}>{line}</text>{/each}
 				{/each}
 			</svg>
 			<StackedDiagram
 				rows={[
 					{ head: 'Reads', boxes: operation.reads.map((b) => ({ ...b, lines: b.step ? [...b.lines, `Read in step ${b.step}`] : b.lines })) },
-					{ head: 'The skill', boxes: [{ name, accent: true, steps: operation.steps.map((b) => ({ name: b.name, lines: b.lines, place: b.where, gate: b.gate })) }] },
+					{ head: 'The skill', boxes: [{ name, accent: true, steps: operation.steps.map((b) => ({ name: b.name, lines: b.lines, place: b.where, gate: b.gate, icon: b.icon })) }] },
 					{ head: 'Hands back', boxes: operation.outputs.map((b) => ({ ...b, lines: b.step ? [...b.lines, `From step ${b.step}`] : b.lines })) }
 				]}
 			/>
@@ -212,7 +217,7 @@
 		<ul class="cases roles">
 			{#each showcase.adapters.roles as role, i (i)}
 				<li>
-					<p class="ask">{role.name}</p>
+					<p class="ask">{#if role.icon}<ExplainerIcon id={role.icon} size={18} />{/if}{role.name}</p>
 					<p class="get">{role.needs}</p>
 					<p class="get tools"><span class="muted">For example:</span> {role.tools.join(', ')}</p>
 				</li>
@@ -436,6 +441,13 @@
 	.ask {
 		margin: 0 0 var(--space-2);
 		font-weight: var(--fw-bold);
+	}
+
+	/* An adapter role's icon sits beside its name. */
+	.roles .ask {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
 	}
 
 	.ask .muted {

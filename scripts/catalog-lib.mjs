@@ -243,6 +243,16 @@ function stepOf(b, steps, where) {
 	return b.step;
 }
 
+// The explainer icons the Site draws from Lucide (src/lib/ExplainerIcon.svelte); skill-forge validate limits how many kinds a page uses.
+const ICONS = ['machine', 'cloud', 'person', 'repo', 'tracker', 'files', 'lock'];
+
+/** A box's icon, or null. @param {any} value @param {string} where */
+function iconOf(value, where) {
+	if (value === undefined) return null;
+	if (!ICONS.includes(value)) throw new Error(`showcase: ${where} must be one of ${ICONS.join(', ')}`);
+	return value;
+}
+
 /** A fit part's relation, as the label the page draws, or null. @param {any} value @param {string} where */
 function relationOf(value, where) {
 	if (value === undefined) return null;
@@ -293,16 +303,19 @@ function explainer(data, name) {
 						return {
 							...box(b, where, L.stepName, 0, 2, L.boxLine),
 							where: b.where === undefined ? null : str(b.where, `${where}.where`, L.stepWhere),
-							gate: b.gate === undefined ? null : str(b.gate, `${where}.gate`, L.stepGate)
+							gate: b.gate === undefined ? null : str(b.gate, `${where}.gate`, L.stepGate),
+							icon: iconOf(b.icon, `${where}.icon`)
 						};
 					}),
 					reads: arr(op.reads, at('operation.reads'), 1, 4).map((b, i) => ({
 						...box(b, at(`operation.reads[${i}]`), L.boxName, 1, 2, L.boxLine),
-						step: stepOf(b, op.steps.length, at(`operation.reads[${i}]`))
+						step: stepOf(b, op.steps.length, at(`operation.reads[${i}]`)),
+						icon: iconOf(b.icon, at(`operation.reads[${i}].icon`))
 					})),
 					outputs: arr(op.outputs, at('operation.outputs'), 1, 4).map((b, i) => ({
 						...box(b, at(`operation.outputs[${i}]`), L.boxName, 1, 3, L.boxLine),
-						step: stepOf(b, op.steps.length, at(`operation.outputs[${i}]`))
+						step: stepOf(b, op.steps.length, at(`operation.outputs[${i}]`)),
+						icon: iconOf(b.icon, at(`operation.outputs[${i}].icon`))
 					}))
 				};
 	const fit =
@@ -328,7 +341,8 @@ function explainer(data, name) {
 						return {
 							name: str(role.name, `${where}.name`, L.roleName),
 							needs: str(role.needs, `${where}.needs`, L.roleLine),
-							tools: arr(role.tools, `${where}.tools`, 1, 4).map((tool, j) => str(tool, `${where}.tools[${j}]`, L.toolName))
+							tools: arr(role.tools, `${where}.tools`, 1, 4).map((tool, j) => str(tool, `${where}.tools[${j}]`, L.toolName)),
+							icon: iconOf(role.icon, `${where}.icon`)
 						};
 					})
 				};

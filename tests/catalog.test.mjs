@@ -319,7 +319,7 @@ test('checkShowcase keeps explainer sections and allows no howItWorks or inActio
 	const out = checkShowcase(explainer(), 'x');
 	assert.equal(out.howItWorks, null);
 	assert.deepEqual(out.inAction, []);
-	assert.deepEqual(out.operation.steps[0], { name: 's', lines: [], where: null, gate: null });
+	assert.deepEqual(out.operation.steps[0], { name: 's', lines: [], where: null, gate: null, icon: null });
 	assert.equal(out.model.layers[0].ownerNote, null);
 	assert.equal(out.fit.parts[0].skill, true);
 	assert.equal(out.useCases.length, 2);
@@ -389,4 +389,18 @@ test('checkShowcase keeps adapters roles and refuses bad ones', () => {
 	assert.equal(checkShowcase(explained(), 'x').adapters, null);
 	data.adapters.roles[0].tools = [];
 	assert.throws(() => checkShowcase(data, 'x'), /1 to 4/);
+});
+
+test('checkShowcase keeps known icons on steps, side boxes and adapter roles, and refuses others', () => {
+	const data = explained();
+	data.operation.steps[0].icon = 'machine';
+	data.operation.reads[0].icon = 'repo';
+	data.adapters = { title: 'Tools', roles: [{ name: 'Tracker', needs: 'where work items go', tools: ['Jira'], icon: 'tracker' }] };
+	const out = checkShowcase(data, 'x');
+	assert.equal(out.operation.steps[0].icon, 'machine');
+	assert.equal(out.operation.reads[0].icon, 'repo');
+	assert.equal(out.operation.outputs[0].icon, null);
+	assert.equal(out.adapters.roles[0].icon, 'tracker');
+	data.operation.outputs[0].icon = 'rocket';
+	assert.throws(() => checkShowcase(data, 'x'), /outputs\[0\]\.icon must be one of/);
 });
