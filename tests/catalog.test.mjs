@@ -44,9 +44,15 @@ const read = () => ({ description: 'd', files: ['SKILL.md'], ...DATES });
 const registry = (skills) => ({ version: '1.0.0', skills, managedSubagents: [{}], managedHooks: [], instructionVariants: [{}, {}] });
 const skill = (over = {}) => ({ type: 'skill', name: 'b-skill', version: '0.1.0', path: 'inventory/skills/b', tags: ['x'], ...over });
 
-test('buildCatalog keeps installable skills, sorted, with counts', () => {
+test('buildCatalog keeps installable, unretired skills, sorted, with counts', () => {
 	const catalog = buildCatalog(
-		registry([skill(), skill({ name: 'a-skill' }), skill({ name: 'hidden', installable: false }), { type: 'hooks', name: 'h' }]),
+		registry([
+			skill(),
+			skill({ name: 'a-skill' }),
+			skill({ name: 'hidden', installable: false }),
+			skill({ name: 'old', tags: ['x', 'retired'] }),
+			{ type: 'hooks', name: 'h' }
+		]),
 		read,
 		LIC
 	);

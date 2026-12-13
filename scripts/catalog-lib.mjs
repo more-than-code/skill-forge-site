@@ -83,7 +83,9 @@ export function englishOnly(text, name) {
 export function buildCatalog(registry, readSkill, license) {
 	if (!LICENSE_ID.test(license ?? '')) throw new Error(`bad registry licence: ${license}`);
 	const skills = registry.skills
-		.filter((skill) => skill.type === 'skill' && skill.installable !== false)
+		// A retired skill is a stub kept only so old pins still resolve; it names its replacement, so the
+		// Site does not offer it.
+		.filter((skill) => skill.type === 'skill' && skill.installable !== false && !(skill.tags ?? []).includes('retired'))
 		.map((skill) => {
 			if (!NAME.test(skill.name)) throw new Error(`bad skill name: ${skill.name}`);
 			if (!VERSION.test(skill.version)) throw new Error(`bad version for ${skill.name}: ${skill.version}`);
