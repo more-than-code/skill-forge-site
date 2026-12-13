@@ -44,9 +44,9 @@
 			{#each NAV as link (link.href)}
 				<a class="wide-only" href={link.href}>{link.label}</a>
 			{/each}
-			<!-- The source link is GitHub's mark, not a text link (landing-page doctrine 8): in the row on wide
+			<!-- The source link is GitHub's mark with the word GitHub (landing-page doctrine 8): in the row on wide
 			     screens, and as the menu's last row on phones, where the row has no room left for it. -->
-			<a class="github wide-only" href={REPO_URL} aria-label="Skill Forge on GitHub">{@render githubMark()}</a>
+			<a class="github wide-only" href={REPO_URL} aria-label="Skill Forge on GitHub">{@render githubMark()} GitHub</a>
 			{#if data.consoleLive}
 				<a class="button primary" href={SIGN_IN_URL}>Sign in</a>
 			{/if}
@@ -162,8 +162,7 @@
 	}
 
 	.links > a.github {
-		justify-content: center;
-		min-width: 44px;
+		gap: var(--space-2);
 	}
 
 	.links > a.github:focus-visible {

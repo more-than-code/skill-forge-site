@@ -236,15 +236,16 @@ test('every page with a canonical URL names the brand link-preview image for Ope
 	}
 });
 
-test("every page's header links to GitHub with the GitHub mark and an accessible label, not a text link", () => {
+test("every page's header links to GitHub with the GitHub mark and the word GitHub, in the row and in the phone menu", () => {
 	const pages = files.filter((f) => f.endsWith('.html'));
+	const link = (cls) =>
+		new RegExp(
+			`<a class="${cls}[^"]*" href="https://github\\.com/more-than-code/skill-forge" aria-label="Skill Forge on GitHub"><svg[^>]*aria-hidden="true"[\\s\\S]*?</svg>(<!---->)? GitHub</a>`
+		);
 	for (const f of pages) {
 		const header = read(f).match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
-		assert.match(
-			header,
-			/<a class="github[^"]*" href="https:\/\/github\.com\/more-than-code\/skill-forge" aria-label="Skill Forge on GitHub"><svg[^>]*aria-hidden="true"/,
-			f
-		);
-		assert.doesNotMatch(header, />GitHub<\/a>/, `${f}: no GitHub text link`);
+		assert.match(header, link('github wide-only'), `${f}: row link`);
+		assert.match(header, link('github'), `${f}: menu link`);
+		assert.doesNotMatch(header, />GitHub<\/a>/, `${f}: no GitHub link without its mark`);
 	}
 });
