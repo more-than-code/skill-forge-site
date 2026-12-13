@@ -1,8 +1,8 @@
 {
 	"source": {
 		"repo": "more-than-code/skill-forge",
-		"commit": "8859fcbf18779067d3d8777aa4bb96e43d6914b7",
-		"committedAt": "2026-11-30T11:40:18+00:00"
+		"commit": "7b344ded1732f64c65d898333ca500080209536b",
+		"committedAt": "2026-12-13T06:46:36+00:00"
 	},
 	"registryVersion": "1.4.0",
 	"skills": [
@@ -52,18 +52,19 @@
 		},
 		{
 			"name": "api-contracts",
-			"version": "0.1.0",
+			"version": "0.1.1",
 			"tags": [
 				"contracts",
-				"tier-3"
+				"tier-3",
+				"retired"
 			],
-			"description": "Enforce API contract versioning, backward compatibility, and consumer-driven contract testing. Activate for Tier 3 changes modifying public APIs, output schemas, or shared interfaces where consumers cannot all update simultaneously.",
+			"description": "Retired: use contract-change for API contract versioning and backward compatibility.",
 			"path": "inventory/skills/api-contracts",
 			"files": [
 				"SKILL.md"
 			],
 			"added": "2026-06-11T19:36:07+12:00",
-			"updated": "2026-06-16T15:43:00+12:00",
+			"updated": "2026-11-30T19:59:41+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -117,20 +118,21 @@
 		},
 		{
 			"name": "aws-toolkit-skills",
-			"version": "0.1.0",
+			"version": "0.1.1",
 			"tags": [
 				"aws",
 				"skills",
 				"skill-forge",
-				"workstation-only"
+				"workstation-only",
+				"retired"
 			],
-			"description": "Fetch an AWS Agent Toolkit skill into the current project's `.agents/skills` when a task needs it. Activate when the user asks to add, install, fetch, or update an AWS skill for a project, or when an AWS task has no matching skill in that project yet. Covers catalog search, per-file download, and declaring the result as a Skill Forge local skill. The home-directory installers `aws configure agent-toolkit` and `aws agent-toolkit add-skill` are the wrong tool for this.",
+			"description": "Retired: to add an AWS Agent Toolkit skill to a project, use skill-forge-import.",
 			"path": "inventory/skills/aws-toolkit-skills",
 			"files": [
 				"SKILL.md"
 			],
 			"added": "2026-09-27T10:29:38+13:00",
-			"updated": "2026-09-27T10:29:38+13:00",
+			"updated": "2026-11-30T19:45:20+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -375,21 +377,23 @@
 		},
 		{
 			"name": "claude-project-steward",
-			"version": "0.5.1",
+			"version": "0.22.0",
 			"tags": [
 				"cloud",
 				"claude-projects",
 				"setup",
 				"diagnosis"
 			],
-			"description": "Set up, check and repair how a Claude Project's threads get their instructions, skills and subagents from Skill Forge — the cloud environment's setup script, the topic line, the Project instructions and each repository's CLAUDE.md/AGENTS.md. Activate when the owner asks to set up Skill Forge for a Project, to check a Project's setup or context, why threads miss rules or skills, or why rules load twice; also when a thread notices its workflow rules, skills or subagents missing or duplicated, when the owner asks which skills a Project's repos are missing or no longer use, or when a local session finds a repo's declared skills missing.",
+			"description": "Set up, check and repair how a Claude Project's threads get their instructions, skills and subagents from Skill Forge — the cloud environment's setup script, the topic line, the Project instructions and each repository's CLAUDE.md/AGENTS.md. Activate when the owner asks to set up Skill Forge for a Project, to check a Project's setup or context, why threads miss rules or skills, or why rules load twice; also when a thread notices its workflow rules, skills or subagents missing or duplicated, when the owner asks which skills a Project's repos are missing or no longer use, or when a local session finds a repo's declared skills missing; also when the owner asks which skills fit a task, or asks for a skill check before work starts; also when the owner wants to start a new Claude Project (a bootstrap prompt to paste into it); also when the owner asks to opt the Project into a skill or out of one, or which skills the Project itself has (Project skills, such as study notes).",
 			"path": "inventory/skills/claude-project-steward",
 			"files": [
 				"SKILL.md",
-				"diagnose.md"
+				"bootstrap.md",
+				"diagnose.md",
+				"memory.md"
 			],
 			"added": "2026-11-25T10:52:00+13:00",
-			"updated": "2026-11-30T11:03:24+00:00",
+			"updated": "2026-12-08T10:26:13+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -399,29 +403,30 @@
 				"value": "Every thread in a Project starts with the same rules, skills and subagents, each loaded once. When one is missing or doubled, the steward names the layer at fault and drafts the exact fix for whoever can make it.",
 				"howItWorks": null,
 				"model": {
-					"title": "A thread loads five layers at start, and every line belongs in exactly one",
-					"caption": "From the skill's layer table, tested in Project threads 2026-11-24 to 11-28. The steward checks all five; repo hooks never run in a thread.",
+					"title": "A thread loads its setup in layers at start, and every line belongs in exactly one",
+					"caption": "From the skill's layer table, tested in Project threads. Repo hooks never run in a thread, so they are not a layer.",
+					"heads": null,
 					"layers": [
 						{
-							"name": "Topic line",
-							"holds": "what the Project is, in 1 or 2 sentences",
-							"owner": "Owner pastes",
-							"ownerNote": null,
-							"accent": false
-						},
-						{
-							"name": "Project instructions",
-							"holds": "how it works across repos: base branch, who merges",
-							"owner": "Owner pastes",
+							"name": "Topic line and Project instructions",
+							"holds": "what the Project is and how it works across repos",
+							"owner": "Owner pastes the steward's draft",
 							"ownerNote": null,
 							"accent": false
 						},
 						{
 							"name": "~/.claude from the setup script",
 							"holds": "workflow rules, subagents, each declared skill once",
-							"owner": "Owner pastes the declaration",
+							"owner": "Owner approves the steward's card",
 							"ownerNote": "repos declare skills by PR",
 							"accent": true
+						},
+						{
+							"name": "Project skills",
+							"holds": "skills about the Project, whatever repo the task is in",
+							"owner": "Owner in the Console, or on ask",
+							"ownerNote": null,
+							"accent": false
 						},
 						{
 							"name": "Each repo's CLAUDE.md = @AGENTS.md",
@@ -436,94 +441,136 @@
 							"owner": "Owner, in claude.ai",
 							"ownerNote": null,
 							"accent": false
+						},
+						{
+							"name": "Project memory",
+							"holds": "preferences, tested facts, terms; an index of pointers",
+							"owner": "Sessions write",
+							"ownerNote": "trimmed on the owner's yes",
+							"accent": false
 						}
 					]
 				},
 				"operation": {
-					"title": "It reads the whole setup, then hands each fix to whoever can make it",
-					"caption": "doctor is read-only. Pasted settings and merged PRs reach new threads; a top-up or refresh also reaches the current one.",
+					"title": "It finds the layer at fault, then hands each fix to whoever can make it",
+					"caption": "Operating model: diagnose, draft and fix run in this thread; the check runs in a new one, because pasted settings and merged PRs reach only new threads.",
+					"steps": [
+						{
+							"name": "Diagnose",
+							"lines": [
+								"doctor, then the checklist;",
+								"a skill gap report per repo"
+							],
+							"where": "in this thread",
+							"gate": null,
+							"icon": null
+						},
+						{
+							"name": "Draft",
+							"lines": [
+								"exact text and setup script",
+								"for the owner"
+							],
+							"where": "in this thread",
+							"gate": null,
+							"icon": null
+						},
+						{
+							"name": "Fix repos by PR",
+							"lines": [
+								"one per repo, into the base;",
+								"it never merges"
+							],
+							"where": "in this thread",
+							"gate": null,
+							"icon": null
+						},
+						{
+							"name": "Verify",
+							"lines": [
+								"doctor shows no issues,",
+								"each skill once"
+							],
+							"where": "in a new thread",
+							"gate": "Owner pastes and merges",
+							"icon": null
+						}
+					],
 					"reads": [
 						{
 							"name": "Doctor report",
 							"lines": [
-								"skf-cloud.mjs doctor: setup,",
-								"repos, skills, SKF_REF"
-							]
+								"the installer's check of setup,",
+								"repos, skills and version"
+							],
+							"step": 1,
+							"icon": null,
+							"tools": null
 						},
 						{
 							"name": "Start-up context",
 							"lines": [
 								"Project instructions and the",
 								"setup-script block received"
-							]
+							],
+							"step": 1,
+							"icon": null,
+							"tools": null
 						},
 						{
 							"name": "Each repo",
 							"lines": [
 								"CLAUDE.md, AGENTS.md,",
 								"skill-forge.json, branches"
-							]
+							],
+							"step": 1,
+							"icon": null,
+							"tools": null
 						},
 						{
 							"name": "Its own tool list",
 							"lines": [
 								"connectors and skills the",
 								"Project never uses"
-							]
-						}
-					],
-					"steps": [
-						{
-							"name": "Diagnose",
-							"lines": [
-								"doctor, then the diagnose.md",
-								"checklist; skill gap report"
-							]
-						},
-						{
-							"name": "Draft",
-							"lines": [
-								"exact text the owner pastes"
-							]
-						},
-						{
-							"name": "Fix repos by PR",
-							"lines": [
-								"one per repo, into the base"
-							]
-						},
-						{
-							"name": "Verify",
-							"lines": [
-								"a new thread runs doctor:",
-								"no issues, each skill once"
-							]
+							],
+							"step": 1,
+							"icon": null,
+							"tools": null
 						}
 					],
 					"outputs": [
 						{
-							"name": "Thread fixes now",
+							"name": "Fixed in this thread",
 							"lines": [
 								"install --top-up adds missing",
 								"skills; --refresh updates",
 								"this thread to main"
-							]
+							],
+							"step": 1,
+							"icon": null,
+							"tools": null
 						},
 						{
-							"name": "Owner pastes",
+							"name": "For the owner",
 							"lines": [
-								"setup-script block, topic",
-								"line, Project instructions",
-								"(it cannot edit settings)"
-							]
+								"the setup script on an",
+								"approval card; topic line",
+								"and instructions to paste"
+							],
+							"step": 2,
+							"icon": null,
+							"tools": null
 						},
 						{
-							"name": "Thread opens PRs",
+							"name": "PRs, one per repo",
 							"lines": [
-								"CLAUDE.md = @AGENTS.md, drop",
-								"vendored copies, add or drop",
-								"declared skills; never merges"
-							]
+								"CLAUDE.md = @AGENTS.md, no",
+								"committed skill copies,",
+								"declared skills added or dropped"
+							],
+							"step": 3,
+							"icon": null,
+							"tools": null
 						}
 					]
 				},
@@ -537,7 +584,8 @@
 								"runs its doctor, install",
 								"--top-up and --refresh"
 							],
-							"skill": false
+							"skill": false,
+							"relation": "calls"
 						},
 						{
 							"name": "skill-forge-import",
@@ -545,7 +593,8 @@
 								"finds skills the registry",
 								"lacks, trusted sources only"
 							],
-							"skill": true
+							"skill": true,
+							"relation": "calls"
 						},
 						{
 							"name": "Thread-start refresh hook",
@@ -553,7 +602,8 @@
 								"brings each new thread to",
 								"main; setup installs it"
 							],
-							"skill": false
+							"skill": false,
+							"relation": null
 						},
 						{
 							"name": "skill-forge-project",
@@ -561,7 +611,8 @@
 								"proposes skills in local",
 								"sessions without the report"
 							],
-							"skill": true
+							"skill": true,
+							"relation": "use instead"
 						}
 					]
 				},
@@ -625,7 +676,8 @@
 				"codex",
 				"config",
 				"toml",
-				"gotchas"
+				"gotchas",
+				"legacy"
 			],
 			"description": "Gotchas and safe patterns for editing ~/.codex/config.toml (approval_policy, sandbox_mode, model_context_window, model catalog). Activate when changing Codex config, debugging approval prompts despite \"full-auto\"/\"never\", context window overrides not applying, or verifying config with doctor vs exec.",
 			"path": "inventory/skills/codex-config-toml",
@@ -643,7 +695,7 @@
 		},
 		{
 			"name": "coding-discipline",
-			"version": "0.3.2",
+			"version": "0.3.3",
 			"tags": [
 				"implementation",
 				"behavior"
@@ -655,7 +707,7 @@
 				"SKILL.md"
 			],
 			"added": "2026-06-11T19:36:07+12:00",
-			"updated": "2026-11-30T11:03:28+00:00",
+			"updated": "2026-11-30T20:04:24+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -727,6 +779,27 @@
 			"origin": {
 				"official": false,
 				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "contract-change",
+			"version": "0.1.0",
+			"tags": [
+				"contracts",
+				"tier-3"
+			],
+			"description": "Change a public contract (API, output schema, CLI output, shared event or interface) without breaking its consumers: classify the change, keep backward compatibility, migrate consumers with expand-contract, deprecate with a sunset date, and remove the old path. Activate for Tier 3 changes to a contract with active consumers, version migrations (v1 to v2), or feature deprecation.",
+			"path": "inventory/skills/contract-change",
+			"files": [
+				"SKILL.md"
+			],
+			"added": "2026-11-30T19:59:41+00:00",
+			"updated": "2026-11-30T19:59:41+00:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
 			"showcase": null
@@ -878,89 +951,122 @@
 				"howItWorks": null,
 				"model": null,
 				"operation": {
-					"title": "A session files, claims and fixes an item, and DD verifies before it resolves",
-					"caption": "DD's tool schemas are the contract and win over the skill; call whats_new when a tool is missing.",
+					"title": "The session does the work, DD checks it, and only the owner's merge resolves the item",
+					"caption": "Operating model: the session files, claims and fixes; a DD worker verifies; the merge on the code host resolves. DD's tool schemas win over the skill.",
+					"steps": [
+						{
+							"name": "File first",
+							"lines": [
+								"find the item or file one;",
+								"a feature waits for direction"
+							],
+							"where": "in the session",
+							"gate": null,
+							"icon": null
+						},
+						{
+							"name": "Claim",
+							"lines": [
+								"keep the claim token private;",
+								"call DD at least every 4 hours"
+							],
+							"where": "in the session",
+							"gate": "Owner's direction for features",
+							"icon": null
+						},
+						{
+							"name": "Fix and show",
+							"lines": [
+								"the repo's own gates, then",
+								"after screenshots or a reason"
+							],
+							"where": "in the session",
+							"gate": null,
+							"icon": null
+						},
+						{
+							"name": "Submit, DD verifies",
+							"lines": [
+								"DD runs the project's checks",
+								"and its reviewer, opens the PR"
+							],
+							"where": "on a DD worker",
+							"gate": null,
+							"icon": null
+						},
+						{
+							"name": "Resolve",
+							"lines": [
+								"the merged PR resolves it;",
+								"the session never merges"
+							],
+							"where": "on the code host",
+							"gate": "Owner merges the PR",
+							"icon": null
+						}
+					],
 					"reads": [
 						{
 							"name": "The owner's request",
 							"lines": [
-								"work asked for in a thread",
+								"work asked for in a thread,",
 								"or a DD item id"
-							]
+							],
+							"step": 1,
+							"icon": null,
+							"tools": null
 						},
 						{
 							"name": "DD project",
 							"lines": [
 								"get_project: repos, base",
-								"branches, verify commands"
-							]
+								"branches, checks to run"
+							],
+							"step": 3,
+							"icon": null,
+							"tools": null
 						},
 						{
 							"name": "Job brief",
 							"lines": [
 								"get_job_brief: the brief",
 								"DD gives its own agents"
-							]
-						}
-					],
-					"steps": [
-						{
-							"name": "File first",
-							"lines": [
-								"find it or report_defect;",
-								"features need direction"
-							]
-						},
-						{
-							"name": "Claim",
-							"lines": [
-								"keep the claim_token; a",
-								"call every 4 hours or less"
-							]
-						},
-						{
-							"name": "Fix and show",
-							"lines": [
-								"repo's own gates; after",
-								"screenshots or no-visual"
-							]
-						},
-						{
-							"name": "Submit",
-							"lines": [
-								"submit_fix with branch or PR,",
-								"summary and skills used"
-							]
-						},
-						{
-							"name": "Resolve after merge",
-							"lines": [
-								"the merged PR resolves it;",
-								"the owner merges"
-							]
+							],
+							"step": 3,
+							"icon": null,
+							"tools": null
 						}
 					],
 					"outputs": [
 						{
 							"name": "DD item",
 							"lines": [
-								"progress, evidence and a",
-								"skills-used timeline"
-							]
+								"filed or found, with similar",
+								"open items named"
+							],
+							"step": 1,
+							"icon": null,
+							"tools": null
 						},
 						{
-							"name": "Pushed branch or PR",
+							"name": "A checked PR",
 							"lines": [
 								"DD pins the commit and",
 								"opens the PR on a pass"
-							]
+							],
+							"step": 4,
+							"icon": null,
+							"tools": null
 						},
 						{
-							"name": "Owner decides",
+							"name": "Resolved item",
 							"lines": [
-								"direction for requirements,",
-								"settings, workers, merges"
-							]
+								"progress, evidence and",
+								"which skills did the work"
+							],
+							"step": 5,
+							"icon": null,
+							"tools": null
 						}
 					]
 				},
@@ -974,7 +1080,8 @@
 								"report, claim, progress,",
 								"evidence, submit, resolve"
 							],
-							"skill": false
+							"skill": false,
+							"relation": "calls"
 						},
 						{
 							"name": "Repo workflow and gates",
@@ -982,7 +1089,8 @@
 								"branch, tier, gates and PR",
 								"base; DD verifies on top"
 							],
-							"skill": false
+							"skill": false,
+							"relation": null
 						},
 						{
 							"name": "DD verifier and reviewer",
@@ -990,7 +1098,8 @@
 								"run the project's checks",
 								"on a worker, then review"
 							],
-							"skill": false
+							"skill": false,
+							"relation": "hands to"
 						},
 						{
 							"name": "Project instructions",
@@ -998,7 +1107,8 @@
 								"name the DD project id and",
 								"the PR base, not the skill"
 							],
-							"skill": false
+							"skill": false,
+							"relation": null
 						}
 					]
 				},
@@ -1173,7 +1283,8 @@
 				"android",
 				"ios",
 				"containers",
-				"workstation-only"
+				"workstation-only",
+				"legacy"
 			],
 			"description": "Free disk space on a developer Mac: regenerable caches, unused container images, old simulator runtimes, extra simulator devices, and unused or older Android SDK packages. Keeps running containers, named volumes, pinned toolchains, and the booted simulator. Use when the user says clean up disk, free disk space, disk full, prune simulators, remove an old NDK or SDK package, or runs /disk-cleanup.",
 			"path": "inventory/skills/disk-cleanup",
@@ -1268,7 +1379,8 @@
 				"delegation",
 				"process",
 				"cost",
-				"workstation-only"
+				"workstation-only",
+				"legacy"
 			],
 			"description": "Run an external agent CLI as the worker for most of a task — planning, implementation, validation, review — while the primary agent shrinks to orchestrator and reviewer of record. Covers the cost asymmetry that motivates it, the mode switch off in-harness subagents, worktree isolation and the dirty-tree fallback for when a checkout would omit uncommitted code, per-phase brief structure, the acceptance ladder, independent review in a fresh worker session, and dual-budget accounting. Activate when delegating bulk work to a cheaper or faster external agent, when the primary's token budget is the binding constraint, when deciding what an orchestrator must keep versus hand off, or when reviewing work the primary did not watch get written.",
 			"path": "inventory/skills/external-worker-delegation",
@@ -1331,7 +1443,7 @@
 		},
 		{
 			"name": "frontend-engineering",
-			"version": "0.3.1",
+			"version": "0.3.2",
 			"tags": [
 				"frontend",
 				"architecture"
@@ -1345,7 +1457,7 @@
 				"sveltekit.md"
 			],
 			"added": "2026-06-11T19:36:07+12:00",
-			"updated": "2026-11-14T10:01:36+13:00",
+			"updated": "2026-11-30T19:59:41+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -1384,7 +1496,8 @@
 				"delegation",
 				"cli",
 				"harness",
-				"workstation-only"
+				"workstation-only",
+				"legacy"
 			],
 			"description": "Harness for delegating a build to the Grok Build CLI (`grok`), installed locally or on a remote Linux host reached over SSH: capturing its output with the four headless formats, reading the `end` event to tell completion from turn exhaustion, sandbox write boundaries and custom sandbox profiles, the model-judged `--permission-mode auto` gate, per-session cost via `grok usage`, the default context window, fast mode, Imagine image/video tool usage, and self-contained brief structure. Activate when handing work to Grok, spawning `grok` headlessly, streaming or parsing grok output, tracking its cost or reading its context window, debugging a grok run that exits 0 having done nothing, generating images/video with image_gen / image_edit / image_to_video, driving grok over ACP (`grok agent stdio` / `serve`), running grok on a remote Linux host over SSH, or signing a headless host in with `grok login --device-auth`.",
 			"path": "inventory/skills/grok-build-harness",
@@ -1408,7 +1521,8 @@
 				"llm",
 				"gateway",
 				"ica",
-				"workstation-only"
+				"workstation-only",
+				"legacy"
 			],
 			"description": "Point a project, agent CLI, or app at LLMs hosted on the IBM Consulting Advantage (ICA) gateway on Service Essentials. Maps the machine's ICA_API_KEY and ICA_BASE_API_URL onto a project's own LLM_API_URL / LLM_API_KEY style variables, and covers the API host, the /v1 prefix each client appends, the User-Agent the edge requires, model ids, and the Claude Code and Codex model pickers. Ships scripts/probe.py, which records this key's catalog and per-model behaviour under ~/.ica-llm. Use when the target is ICA, Service Essentials, or servicesessentials.ibm.com — including a Codex model provider or Claude Code's ANTHROPIC_BASE_URL aimed at that gateway — or when choosing a model id or parameter for it. Not for other gateways or proxies.",
 			"path": "inventory/skills/ica-llm-gateway",
@@ -1427,19 +1541,19 @@
 		},
 		{
 			"name": "landing-page",
-			"version": "0.2.1",
+			"version": "0.4.0",
 			"tags": [
 				"frontend",
 				"marketing",
 				"site"
 			],
-			"description": "Create or refresh a product's public landing page (the Site) so it sells the product's business value, demonstrates rather than describes, stays true to the code that ships today, and belongs to the owner's family of sibling sites without copying them. Covers inputs, the section order, the claims ledger, colour and contrast, gated wording, Updated and Added dates from source history, a separate site repo with previews, and visual checks before hand-off. Activate when building, redesigning or reviewing a landing or marketing page, or its comparison table.",
+			"description": "Create or refresh a product's public landing page (the Site) so it sells the product's business value, demonstrates rather than describes, stays true to the code that ships today, and belongs to the owner's family of sibling sites without copying them. Covers inputs, ordering and weighting sections by the visitor's priorities, the claims ledger, actions and icons, colour and contrast, gated wording, guides for people and their AI agents (llms.txt, connect over MCP), Updated and Added dates from source history, a separate site repo with previews, plain section headings, a section ranking table kept in the site repo and checked by an order test, and visual checks before hand-off. Activate when building, redesigning or reviewing a landing or marketing page, or its comparison table.",
 			"path": "inventory/skills/landing-page",
 			"files": [
 				"SKILL.md"
 			],
 			"added": "2026-11-28T20:19:26+13:00",
-			"updated": "2026-11-30T11:03:50+00:00",
+			"updated": "2026-12-08T10:34:47+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -1470,9 +1584,9 @@
 						{
 							"name": "Spec, then build",
 							"lines": [
-								"value, see it in action,",
-								"use cases, components,",
-								"comparison, call to action"
+								"rank the visitor's paths,",
+								"order and weight sections",
+								"by that rank, then build"
 							],
 							"accent": false
 						},
@@ -1494,7 +1608,7 @@
 				"workflow": [
 					"Gather assets, the owner's strategy and the facts from the product's current branch.",
 					"Start a claims ledger: every claim with the file, test or doc that proves it.",
-					"Post a short spec with a visual per section, then build in rounds with a preview each.",
+					"Rank the visitor's paths with the owner and keep that rank as a section table in the site repo, which an order test checks; post a short spec from it, then build in rounds with a preview each.",
 					"Gate unreleased wording behind a build flag and let guard tests fail the build."
 				],
 				"inAction": [
@@ -1552,7 +1666,7 @@
 		},
 		{
 			"name": "local-to-cloud-migration",
-			"version": "0.3.0",
+			"version": "0.4.0",
 			"tags": [
 				"migration",
 				"cloud",
@@ -1560,162 +1674,216 @@
 				"workstation",
 				"cleanup"
 			],
-			"description": "Move a project's local Claude Code work into cloud sessions (Claude Project threads, cloud sessions) and then retire it from the machine: a read-only audit of each clone and of the Claude session data, a harvest plan whose defaults apply and whose moves off the machine the owner confirms in one yes, a rescue that scans for secrets before every push or copy, a check from the cloud that everything arrived, and a delete only after the owner's yes on an exact list. Any OS. Activate when the owner asks to move a project off a machine to cloud sessions, harvest or migrate local Claude Code sessions, or retire a project's clones and session data from a machine. For freeing disk space on a machine that stays in use, use disk-cleanup.",
+			"description": "Move a project's local AI-agent work into cloud sessions and then retire it from the machine: a read-only audit of each clone and of the agent's local session data, a harvest plan whose defaults apply and whose moves off the machine the owner confirms in one yes, a rescue that scans for secrets before every push or copy, a check from the cloud that everything arrived, and a delete only after the owner's yes on an exact list. Any OS; the core names no agent, code host or tracker, and adapters cover Claude Code with Claude Projects, GitHub and Defect Drainer. Activate when the owner asks to move a project off a machine to cloud sessions, harvest or migrate local agent sessions (such as Claude Code), or retire a project's clones and session data from a machine. For freeing disk space on a machine that stays in use, use disk-cleanup.",
 			"path": "inventory/skills/local-to-cloud-migration",
 			"files": [
 				"SKILL.md",
+				"adapters/claude-code.md",
+				"adapters/defect-drainer.md",
+				"adapters/github.md",
 				"scripts/secret-scan.mjs"
 			],
 			"added": "2026-11-28T20:23:20+13:00",
-			"updated": "2026-11-30T19:22:24+13:00",
+			"updated": "2026-12-13T06:46:36+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
 			"showcase": {
-				"value": "A project leaves an old machine with nothing lost: unpushed work, docs and decisions reach the repos and the Project first, secrets never move, and nothing is deleted until a cloud session has seen it all arrive and the owner says yes to the exact list.",
+				"value": "Retire a laptop without losing work. Everything worth keeping reaches your repos, your tracker and your cloud workspace first, secrets never move, and nothing is deleted until a cloud session has seen it all arrive and you approve the exact list.",
 				"howItWorks": null,
 				"model": {
 					"title": "Every item on the machine gets one destination, and secrets get none",
-					"caption": "From the harvest plan's destination table. Lines the table answers take its default without a question.",
+					"caption": "From the plan's destination table. A line the table answers takes its default without a question.",
+					"heads": {
+						"name": "On the machine, and where it goes",
+						"owner": "How it moves"
+					},
 					"layers": [
 						{
 							"name": "Unpushed commits, stashes, edits",
-							"holds": "a rescue/ branch on the repo's own remote",
+							"holds": "to a rescue/ branch on the repo's own remote",
 							"owner": "Pushed after the owner's yes",
 							"ownerNote": null,
 							"accent": false
 						},
 						{
 							"name": "Docs, specs, plans, assets",
-							"holds": "the repo's docs/ or assets/, by PR",
-							"owner": "Thread, by PR",
+							"holds": "to the repo's docs/ or assets/, or workspace files",
+							"owner": "A pull request, after the yes",
 							"ownerNote": null,
 							"accent": false
 						},
 						{
-							"name": "Decisions and preferences",
-							"holds": "Project memory or the repo's decision log",
+							"name": "Decisions, rules, preferences",
+							"holds": "to the workspace's memory or its instructions",
 							"owner": "Proposed with their source",
 							"ownerNote": null,
 							"accent": false
 						},
 						{
-							"name": "Local rules, skills and hooks",
-							"holds": "Project setup, drafted by claude-project-steward",
-							"owner": "Owner pastes",
+							"name": "Open work items in local notes",
+							"holds": "to the product's tracker, if still real",
+							"owner": "Logged after the owner's yes",
 							"ownerNote": null,
 							"accent": false
 						},
 						{
 							"name": "Secrets and database dumps",
 							"holds": "nowhere: never to a repo, file or memory",
-							"owner": "Owner confirms stored elsewhere",
+							"owner": "Owner confirms a copy elsewhere",
 							"ownerNote": null,
 							"accent": true
 						},
 						{
-							"name": "Caches, build output, archives",
-							"holds": "nothing: regenerable, deleted at the end",
-							"owner": "Deleted from the exact list",
+							"name": "Caches, build output, dependencies",
+							"holds": "nowhere: tools make them again",
+							"owner": "Deleted in the last step",
 							"ownerNote": null,
 							"accent": false
 						}
 					]
 				},
 				"operation": {
-					"title": "It audits read-only, moves only confirmed lines, and deletes last",
-					"caption": "Steps 1, 3 and 5 run on the machine; step 4 always runs from a cloud session of the Project.",
-					"reads": [
-						{
-							"name": "Each clone",
-							"lines": [
-								"unpushed commits, stashes,",
-								"edits, checked with ls-remote"
-							]
-						},
-						{
-							"name": "Claude session data",
-							"lines": [
-								"~/.claude/projects, app",
-								"sessions, scheduled tasks"
-							]
-						},
-						{
-							"name": "Files outside repos",
-							"lines": [
-								"umbrella docs, copies,",
-								"links, running servers"
-							]
-						}
-					],
+					"title": "Nothing leaves the machine without the owner's yes, and nothing is deleted before the cloud sees it arrive",
+					"caption": "Operating model: audit, rescue and delete run on the machine, the check from the cloud, the plan wherever the work is driven. Tools under a box are examples; the steps name none.",
 					"steps": [
 						{
 							"name": "Audit, read-only",
 							"lines": [
-								"changes no file, ref or",
-								"process"
-							]
+								"changes no file, branch",
+								"or process; ends in a report"
+							],
+							"where": "on the machine",
+							"gate": "Owner agrees the scope",
+							"icon": "machine"
 						},
 						{
 							"name": "Harvest plan",
 							"lines": [
-								"defaults apply; one yes for",
-								"lines leaving the machine"
-							]
+								"a destination for every",
+								"item; defaults need no answer"
+							],
+							"where": "machine or cloud",
+							"gate": null,
+							"icon": null
 						},
 						{
 							"name": "Rescue",
 							"lines": [
 								"secrets scan before every",
 								"push and every copy"
-							]
+							],
+							"where": "on the machine",
+							"gate": "Owner's yes to the plan lines",
+							"icon": "machine"
 						},
 						{
-							"name": "Check from the cloud",
+							"name": "Check it arrived",
 							"lines": [
-								"each branch, PR and file",
-								"arrived"
-							]
+								"each branch, pull request,",
+								"file and item, read back"
+							],
+							"where": "from the cloud",
+							"gate": null,
+							"icon": "cloud"
 						},
 						{
 							"name": "Delete",
 							"lines": [
-								"only the exact list the",
-								"owner said yes to"
+								"re-audit first, then only",
+								"the listed paths"
+							],
+							"where": "on the machine",
+							"gate": "Owner's yes to the exact list",
+							"icon": "machine"
+						}
+					],
+					"reads": [
+						{
+							"name": "Each clone",
+							"lines": [
+								"unpushed commits, stashes,",
+								"edits, checked on the remote"
+							],
+							"step": 1,
+							"icon": "repo",
+							"tools": [
+								"GitHub",
+								"GitLab",
+								"Bitbucket"
 							]
+						},
+						{
+							"name": "Agent session data",
+							"lines": [
+								"transcripts, memory notes,",
+								"sessions, scheduled tasks"
+							],
+							"step": 1,
+							"icon": null,
+							"tools": [
+								"Claude Code"
+							]
+						},
+						{
+							"name": "Files outside repos",
+							"lines": [
+								"docs, copies and backups,",
+								"links, running servers"
+							],
+							"step": 1,
+							"icon": null,
+							"tools": null
 						}
 					],
 					"outputs": [
 						{
-							"name": "Repos",
+							"name": "Audit report",
 							"lines": [
-								"rescue/ branches and doc",
-								"PRs, never the default branch"
+								"per clone: unpushed work,",
+								"local-only files and sizes"
+							],
+							"step": 1,
+							"icon": null,
+							"tools": null
+						},
+						{
+							"name": "Repos and tracker",
+							"lines": [
+								"code host: rescue/ branches,",
+								"doc pull requests",
+								"tracker: open work items"
+							],
+							"step": 3,
+							"icon": null,
+							"tools": [
+								"GitHub",
+								"Defect Drainer"
 							]
 						},
 						{
-							"name": "Project",
+							"name": "Cloud workspace",
 							"lines": [
-								"memory entries and files;",
-								"the steward drafts setup"
+								"files and memory entries;",
+								"setup drafted for the owner"
+							],
+							"step": 3,
+							"icon": "cloud",
+							"tools": [
+								"Claude Projects"
 							]
 						},
 						{
-							"name": "Owner decides",
+							"name": "A cleared machine",
 							"lines": [
-								"secrets the store lacks,",
-								"items with no destination,",
-								"the exact delete list"
-							]
-						},
-						{
-							"name": "The machine",
-							"lines": [
-								"the project removed and",
+								"the project's folders gone,",
 								"the space freed, reported"
-							]
+							],
+							"step": 5,
+							"icon": "machine",
+							"tools": null
 						}
 					]
 				},
@@ -1726,38 +1894,46 @@
 						{
 							"name": "claude-project-steward",
 							"lines": [
-								"drafts the Project setup",
-								"from what the plan hands it"
+								"with Claude Projects: drafts",
+								"the setup from the plan"
 							],
-							"skill": true
+							"skill": true,
+							"relation": "hands to"
 						},
 						{
 							"name": "disk-cleanup",
 							"lines": [
-								"frees space on a machine",
-								"that stays in use"
+								"for a machine that stays:",
+								"frees caches and images"
 							],
-							"skill": true
+							"skill": true,
+							"relation": "use instead"
 						},
 						{
 							"name": "umbrella-workspace",
 							"lines": [
-								"retires one worktree on a",
-								"machine that stays"
+								"for a machine that stays:",
+								"retires one worktree"
 							],
-							"skill": true
+							"skill": true,
+							"relation": "use instead"
 						},
 						{
 							"name": "computerless-ops",
 							"lines": [
-								"can follow a migration:",
-								"phone-approved releases"
+								"after a migration: releases",
+								"and deploys approved by phone"
 							],
-							"skill": true
+							"skill": true,
+							"relation": "can follow"
 						}
 					]
 				},
 				"useCases": [
+					{
+						"ask": "I'm handing this laptop back. Get my project off it safely.",
+						"get": "Unpushed work on rescue/ branches, docs by PR, decisions in your workspace's memory, then a delete list you approve and the space freed."
+					},
 					{
 						"ask": "Move this project off my laptop to cloud threads.",
 						"get": "A read-only audit report, then a numbered harvest plan with a destination for every item."
@@ -1783,23 +1959,37 @@
 					"Check from a cloud session that everything arrived.",
 					"Delete exactly the list the owner confirmed, and report the space freed."
 				],
-				"inAction": []
+				"inAction": [
+					{
+						"caption": "First real run: moving Defect Drainer, one of our products, off the owner's Mac. A summary of what the run taught the skill, taken from the revision it led to; no paths or folder names.",
+						"source": "Run on 2026-11-29; its 14 lessons became local-to-cloud-migration 0.2.0 (skill-forge PR #34, commit 286d091)",
+						"kind": "excerpt",
+						"excerpt": "What the run changed in the skill (summary):\n- Pushed or not is checked against the remote itself, never against cached refs\n- It never enters a folder it will delete: Claude Code refuses to delete a former working folder\n- Copies and backups anywhere in the home folder are found in the first pass\n- Active app sessions come from the app's session list, with any Remote Control client named\n- Archived transcripts go on the delete list as one line\n- Without a secrets scanner, a hit is told from a test value by its length only, never printed"
+					},
+					{
+						"caption": "Second real run: moving Briefed, another of our products, off the same Mac. A summary of the ten work items filed from the run, taken from the revision that fixed them.",
+						"source": "Run on 2026-11-30; its 10 work items became local-to-cloud-migration 0.3.0 (skill-forge PR #44, commit f0f09e0)",
+						"kind": "excerpt",
+						"excerpt": "What the run changed in the skill (summary):\n- Defaults apply; the owner answers three kinds of question, each batched into one message\n- The owner's yes typed in the thread reaches the Remote Control session on the machine; a relayed yes does not\n- Database dumps and backups never move; they are deleted once production keeps its own backups\n- Scheduled tasks are found and paused before the delete\n- Large sets of docs get one plan line per folder or kind, not one per file\n- A built-in secrets scan for machines with no scanner: it prints the kind and length of a hit, never the value"
+					}
+				]
 			}
 		},
 		{
 			"name": "migration-deprecation",
-			"version": "0.1.0",
+			"version": "0.1.1",
 			"tags": [
 				"contracts",
-				"tier-3"
+				"tier-3",
+				"retired"
 			],
-			"description": "Plan and execute version migrations and contract deprecation across runtime, tests, docs, and consumers. Activate for Tier 3 changes that modify contracts with active consumers, version migrations (v1 to v2), or feature deprecation.",
+			"description": "Retired: use contract-change for contract migrations and deprecation.",
 			"path": "inventory/skills/migration-deprecation",
 			"files": [
 				"SKILL.md"
 			],
 			"added": "2026-06-11T19:36:07+12:00",
-			"updated": "2026-06-16T15:43:00+12:00",
+			"updated": "2026-11-30T19:59:41+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -1882,12 +2072,38 @@
 			"showcase": null
 		},
 		{
+			"name": "phone-usability",
+			"version": "0.2.1",
+			"tags": [
+				"frontend",
+				"ux",
+				"review",
+				"mobile"
+			],
+			"description": "Make web pages work on a phone screen, in two modes that share one rulebook. Design mode, while specifying or building a page or component: choose each overlay from the boundary table, name each table's title column, keep one width boundary, and accept with the measuring script before the PR. Review mode, for pages that already exist: run the real app with long realistic data at 390x844, measure sideways scroll, tap targets under 44 px, form text under 16 px, clipped content and overlays leaving the screen, rank the findings by pattern, and propose fixes in shared components. Activate when the owner asks whether a console, dashboard, work tool, site or docs page \"works on a phone\" or on mobile, reports a phone annoyance (a menu off the screen, tabs that scroll or are cut off, a table that scrolls sideways, tiny buttons, iOS zooming into a field), works mostly from a phone, or when building or reviewing web UI that adds menus, dialogs, tables, forms or a header, even if nobody says \"phone usability\". Not for native or Flutter apps, a full accessibility audit (accessibility-review), visual style (quiet-ui-style-guide), what a landing page says and in which order (landing-page), or load speed on mobile networks (performance-analysis).",
+			"path": "inventory/skills/phone-usability",
+			"files": [
+				"RULES.md",
+				"SKILL.md",
+				"scripts/phone-measure.mjs"
+			],
+			"added": "2026-12-06T02:20:55+00:00",
+			"updated": "2026-12-06T09:49:10+00:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
 			"name": "podman-utilization",
 			"version": "0.1.0",
 			"tags": [
 				"containers",
 				"operations",
-				"workstation-only"
+				"workstation-only",
+				"legacy"
 			],
 			"description": "Guidance for container workflows, local services, compose files, image builds, logs, port checks, and Docker-like commands when the environment may provide Podman instead of Docker.",
 			"path": "inventory/skills/podman-utilization",
@@ -1930,6 +2146,79 @@
 				"official": false,
 				"author": "Sergey Skripko",
 				"license": "MIT"
+			},
+			"showcase": null
+		},
+		{
+			"name": "product-competitive-brief",
+			"version": "0.1.0",
+			"tags": [
+				"third-party",
+				"product",
+				"research"
+			],
+			"description": "Create a competitive analysis brief for one or more competitors or a feature area, with a source and date for every claim. Use when informing product strategy or feature prioritization, building sales battle cards, prepping board or investor materials, or deciding where to differentiate vs. achieve parity. For marketing messaging and content comparison, use competitive-brief.",
+			"path": "inventory/skills/product-competitive-brief",
+			"files": [
+				"LICENSE",
+				"SKILL.md"
+			],
+			"added": "2026-12-01T10:09:54+00:00",
+			"updated": "2026-12-01T10:09:54+00:00",
+			"origin": {
+				"official": false,
+				"author": "Anthropic",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "product-completeness",
+			"version": "0.1.0",
+			"tags": [
+				"review",
+				"ux",
+				"product",
+				"design"
+			],
+			"description": "Make sure a product has the everyday capabilities users of its category expect from products they already know, in two modes that share one checklist - Design mode while specifying or building a feature or product (inventory what users manage, let them set, see, change in place and change many at once, keep the UI level with the API, MCP and CLI, meet the category's basics), and Review mode for finding what an existing product is missing (confirm each gap in code and on a running copy, rank, file must-haves, build nothing). Activate when designing a new object, page or feature, when a basic feature turns out to be missing, before a launch, after API- or MCP-first work while the UI lagged, or when the owner asks what is missing or what users would expect, even without naming this skill. Not for reviewing a code change (review-checklist), visual style (quiet-ui-style-guide), competitor positioning (product-competitive-brief) or matching two clients (product-parity).",
+			"path": "inventory/skills/product-completeness",
+			"files": [
+				"CHECKLIST.md",
+				"SKILL.md"
+			],
+			"added": "2026-12-06T01:48:16+00:00",
+			"updated": "2026-12-06T01:48:16+00:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "product-family-stack",
+			"version": "0.2.0",
+			"tags": [
+				"architecture",
+				"frontend",
+				"svelte",
+				"api",
+				"security",
+				"sessions",
+				"roles"
+			],
+			"description": "The conventions that must match across the owner's family of SaaS products (SKF Cloud, Deploybot, Defect Drainer; Go back ends with SvelteKit consoles), so people, code and agents move between them without relearning anything, and the kit-first rule - shared shell, UI and auth code is built in the shared product-kit and adopted by tag, never written inside a product. Pinned stack versions, the organization → project → repo model and roles, sign-in and sessions, machine and MCP tokens, API shape, the console's build, the per-brand theme contract, and how to file, reuse and adopt kit code. Activate when building or reviewing auth, members and roles, a new API route or error, a token type, the console shell or theme, a dialog, sheet, confirm, nav, table, filter or search bar or other reusable component, a dependency upgrade, or a new product in that family, even if the task does not mention the kit or the other products. Not for public landing pages (landing-page), token values and contrast (ui-design-tokens), or general Svelte and SvelteKit practice (frontend-engineering).",
+			"path": "inventory/skills/product-family-stack",
+			"files": [
+				"SKILL.md"
+			],
+			"added": "2026-12-01T10:05:15+00:00",
+			"updated": "2026-12-06T09:49:10+00:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
 			},
 			"showcase": null
 		},
@@ -1979,7 +2268,7 @@
 		},
 		{
 			"name": "production-readiness",
-			"version": "0.1.0",
+			"version": "0.1.1",
 			"tags": [
 				"operations",
 				"tier-3"
@@ -1990,7 +2279,7 @@
 				"SKILL.md"
 			],
 			"added": "2026-06-11T19:36:07+12:00",
-			"updated": "2026-06-16T15:43:00+12:00",
+			"updated": "2026-11-30T19:59:41+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -2000,7 +2289,7 @@
 		},
 		{
 			"name": "quiet-ui-style-guide",
-			"version": "0.1.1",
+			"version": "0.1.3",
 			"tags": [
 				"frontend",
 				"design",
@@ -2012,7 +2301,7 @@
 				"SKILL.md"
 			],
 			"added": "2026-11-28T21:41:07+13:00",
-			"updated": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-12-06T09:49:10+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -2081,7 +2370,7 @@
 		},
 		{
 			"name": "research-synthesis",
-			"version": "0.1.0",
+			"version": "0.1.1",
 			"tags": [
 				"third-party",
 				"design"
@@ -2093,7 +2382,7 @@
 				"SKILL.md"
 			],
 			"added": "2026-11-30T19:27:53+13:00",
-			"updated": "2026-11-30T19:27:53+13:00",
+			"updated": "2026-11-30T19:59:35+00:00",
 			"origin": {
 				"official": false,
 				"author": "Anthropic",
@@ -2130,7 +2419,8 @@
 				"acceptance",
 				"testing",
 				"user",
-				"workstation-only"
+				"workstation-only",
+				"legacy"
 			],
 			"description": "Doctrine for an End User session — the role that makes no code changes and operates the product the way a real user would, doing the owner's real tasks in it, running acceptance and release rechecks, and reporting what is broken. Covers account and sign-in rules, test versus real accounts, per-write approval, using the product's own features instead of doing their work by hand, verifying every write by diff and hash, a written source of truth for user data, bug-report format, mobile and theme rechecks, routing findings, and pausing for restarts. Activate in a session titled or acting as end user, user, tester, acceptance or a user-persona session; load session-roles with it.",
 			"path": "inventory/skills/role-end-user",
@@ -2153,7 +2443,8 @@
 				"roles",
 				"development",
 				"implementation",
-				"workstation-only"
+				"workstation-only",
+				"legacy"
 			],
 			"description": "Doctrine for a Main Dev session — the role that owns specs, code, tests, commits and merges for a product, and hands releases to Ops, user-data work to End User, and design questions to Product Design. Covers per-step approvals, Product Design briefs feeding the Tier 3 spec, spec side sessions, handing an approved spec to Slice Devs instead of building in the spec session, commit and push rules, worktree isolation from shared dev servers, what counts as done (seen working in the running app, not gates alone), proving contracts and LLM features with real round trips, scope discipline, and reporting what is not built. Activate in a session titled or acting as Main Dev, Dev, or the implementation hub; load session-roles with it.",
 			"path": "inventory/skills/role-main-dev",
@@ -2176,7 +2467,8 @@
 				"roles",
 				"operations",
 				"deployment",
-				"workstation-only"
+				"workstation-only",
+				"legacy"
 			],
 			"description": "Doctrine for an Ops session — the role that releases, operates hosts and environments, changes production data, and runs shared dev infrastructure, usually as a child of Main Dev. Covers step-by-step approval of host changes with exact commands, secrets handling, the production data-change sequence, cutovers with rollback triggers, release proof, destructive-command rules, checking evidence before reporting it, and staying out of product code. Activate in a session titled or acting as ops, deploy worker, release or operations; load session-roles with it.",
 			"path": "inventory/skills/role-ops",
@@ -2200,7 +2492,8 @@
 				"marketing",
 				"ux",
 				"research",
-				"workstation-only"
+				"workstation-only",
+				"legacy"
 			],
 			"description": "Doctrine for a Product Design session — one role covering marketing, business analysis and UI/UX design: market and competitor research, positioning and copy, pricing and vendor research, analytics reports, legal and compliance audits, briefs and mocks for Main Dev. Covers the brief-and-hand-off boundary (no code edits), previewing before proposing, checking claims and checklists against the real product, keeping real customer data out of visuals, analytics honesty, and the owner's account and terms boundary. Activate in a session titled or acting as marketing, BA, UX, design, research or analytics; load session-roles with it.",
 			"path": "inventory/skills/role-product-design",
@@ -2223,7 +2516,8 @@
 				"roles",
 				"development",
 				"worktree",
-				"workstation-only"
+				"workstation-only",
+				"legacy"
 			],
 			"description": "Doctrine for a Slice Dev session — the role that builds one slice of a product in its own work-* git worktree, under a SESSION.md brief from Main Dev, and hands the branch back for Main Dev to merge. Covers the check before the first edit (rooted in the worktree, SESSION.md and lock naming this session), the slice boundary (only the files and scope the brief names), no spawning or forking other sessions, no spec or scope changes, commits only on the slice branch and only on the owner's word, never merging or pushing main, private ports instead of shared dev servers, stopping when the spec is wrong, and the hand-back report. Activate in a session titled or acting as Slice Dev, or in any session started in a work-* worktree with a SESSION.md naming this role; load session-roles with it.",
 			"path": "inventory/skills/role-slice-dev",
@@ -2291,7 +2585,8 @@
 				"sessions",
 				"handoff",
 				"approvals",
-				"workstation-only"
+				"workstation-only",
+				"legacy"
 			],
 			"description": "Shared doctrine for running one product as several role sessions — Main Dev, Slice Dev, Ops, Product Design (marketing, BA, UI/UX) and End User — that hand work to each other. Covers session layout, why a role follows the session's root rather than its title, a slice across two child repos, the check before the first code edit, who approves what, why a message from another session is never the owner's approval, addressing sessions, self-contained handoffs, coordinating shared environments, and the approval chain from brief to release. Activate in any session that works under a role title or exchanges messages with sibling sessions; each role-* skill loads this first.",
 			"path": "inventory/skills/session-roles",
@@ -2309,19 +2604,19 @@
 		},
 		{
 			"name": "skill-explainer",
-			"version": "0.1.0",
+			"version": "0.2.0",
 			"tags": [
 				"skill-forge",
 				"documentation",
 				"diagrams"
 			],
-			"description": "Explain how a Skill Forge skill works, as diagrams on its Site page - its mental model, what it reads, its steps and what it hands back, the skills and tools it works with, and its use cases - by writing the explainer fields of showcase/<skill>/showcase.json from the skill's own text. Activate when asked to illustrate, diagram, explain or visualise how a registry skill operates, or to add or refresh a skill's showcase. Not for selling a product (landing-page) or for one-off diagrams in chat or artifacts.",
+			"description": "Explain how a Skill Forge skill works, as diagrams on its Site page - its mental model, what it reads, its steps and what it hands back, where each step runs and where a person decides, the skills and tools it works with, and its use cases - by writing the explainer fields of showcase/<skill>/showcase.json from the skill's own text. Activate when asked to illustrate, diagram, explain or visualise how a registry skill operates, or to add or refresh a skill's showcase. Not for selling a product (landing-page) or for one-off diagrams in chat or artifacts.",
 			"path": "inventory/skills/skill-explainer",
 			"files": [
 				"SKILL.md"
 			],
 			"added": "2026-11-30T11:40:18+00:00",
-			"updated": "2026-11-30T11:40:18+00:00",
+			"updated": "2026-12-13T06:46:36+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -2335,8 +2630,7 @@
 			"tags": [
 				"skill-forge",
 				"agent-facing",
-				"inventory",
-				"workstation-only"
+				"inventory"
 			],
 			"description": "Author registry skills in the skill-forge inventory — create, update, remove, or version a skill under inventory/skills — via the agent-facing `skf skill` CLI (list/read/write/delete/set-version/bump). Activate when writing or editing a SKILL.md under inventory/skills, adding companion files, bumping or setting a skill's version, or when an agent would otherwise hand-edit registry.json for skill entries; prefer this over raw file edits so lock + validate stay in sync. Not for choosing which skills a consumer repo declares (that is skill-forge-project), nor for managed agents, subagents, or hooks.",
 			"path": "inventory/skills/skill-forge-authoring",
@@ -2356,19 +2650,19 @@
 		},
 		{
 			"name": "skill-forge-import",
-			"version": "0.1.1",
+			"version": "0.1.7",
 			"tags": [
 				"skill-forge",
 				"registry"
 			],
-			"description": "Bring third-party skills (from a Claude plugin, a public skills repo, or an installed copy) into the Skill Forge inventory with their source, commit, licence and NOTICE, so projects declare them per project instead of loading a plugin account-wide. Also finds skills a project needs in the inventory and the registry's trusted sources (discovery, called by claude-project-steward), checks imported skills for upstream updates, and says when a plugin is safe to remove. Activate when the owner wants a plugin's skills, or any skill written by someone else, added to the registry or updated, or asks whether a plugin can go. Not for writing your own skill (skill-forge-authoring) or choosing a repo's skills from the inventory alone (skill-forge-project).",
+			"description": "Bring third-party skills (from a Claude plugin, a public skills repo, or an installed copy) into the Skill Forge inventory with their source, commit, licence and NOTICE, so projects declare them per project instead of loading a plugin account-wide. Also finds skills a project needs in the inventory and the registry's trusted sources (discovery, called by claude-project-steward), checks imported skills for upstream updates, and says when a plugin is safe to remove. Also does a session install: a skill from the SKF catalog (the registry's own and imported skills) for one cloud session or thread only, not declared, for a one-off task. Activate when the owner wants a plugin's skills, or any skill written by someone else, added to the registry or updated, asks whether a plugin can go, or wants a session install (a skill for this session or thread only, such as for competitor research). Not for writing your own skill (skill-forge-authoring) or choosing a repo's skills from the inventory alone (skill-forge-project).",
 			"path": "inventory/skills/skill-forge-import",
 			"files": [
 				"SKILL.md",
 				"scripts/upstream-check.mjs"
 			],
 			"added": "2026-11-30T19:42:16+13:00",
-			"updated": "2026-11-30T09:56:27+00:00",
+			"updated": "2026-12-06T13:42:47+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -2379,82 +2673,122 @@
 				"howItWorks": null,
 				"model": null,
 				"operation": {
-					"title": "It checks for overlap first, copies only what a licence allows, and records the source",
-					"caption": "Connectors, commands, hooks and agents never move; only skills/<name>/ folders are copied.",
+					"title": "Nothing is copied until the owner settles every overlap, and only skills whose licence allows sharing",
+					"caption": "Operating model: every step runs in the session. Connectors, commands, hooks and agents never move; only skills/<name>/ folders are copied.",
+					"steps": [
+						{
+							"name": "Check overlap",
+							"lines": [
+								"against every inventory skill;",
+								"one list with a recommendation"
+							],
+							"where": "in the session",
+							"gate": null,
+							"icon": null
+						},
+						{
+							"name": "Pin the source",
+							"lines": [
+								"the exact commit; licences",
+								"that allow copying only"
+							],
+							"where": "in the session",
+							"gate": "Owner settles each overlap",
+							"icon": null
+						},
+						{
+							"name": "Read, then copy",
+							"lines": [
+								"stop on hidden or risky code;",
+								"mark every change made"
+							],
+							"where": "in the session",
+							"gate": null,
+							"icon": null
+						},
+						{
+							"name": "Register",
+							"lines": [
+								"source, commit and licence",
+								"in the registry and NOTICE"
+							],
+							"where": "in the session",
+							"gate": null,
+							"icon": null
+						},
+						{
+							"name": "Declare per project",
+							"lines": [
+								"each repo that uses it lists",
+								"it in skill-forge.json"
+							],
+							"where": "in the session",
+							"gate": null,
+							"icon": null
+						}
+					],
 					"reads": [
 						{
 							"name": "The inventory",
 							"lines": [
 								"skf skill list: same name",
 								"or overlapping purpose"
-							]
+							],
+							"step": 1,
+							"icon": null,
+							"tools": null
 						},
 						{
 							"name": "Trusted sources",
 							"lines": [
-								"trustedSources repos, or an",
-								"installed plugin copy"
-							]
+								"the registry's list, or an",
+								"installed copy; their licences"
+							],
+							"step": 2,
+							"icon": null,
+							"tools": null
 						},
 						{
-							"name": "Licence and files",
+							"name": "Every file",
 							"lines": [
-								"root and skill licences;",
-								"every file before copying"
-							]
-						}
-					],
-					"steps": [
-						{
-							"name": "Check overlap",
-							"lines": [
-								"owner decides on clashes",
-								"before any copy"
-							]
-						},
-						{
-							"name": "Pin the source",
-							"lines": [
-								"40-character commit;",
-								"permissive licences only"
-							]
-						},
-						{
-							"name": "Read, then copy",
-							"lines": [
-								"skills folders only; mark",
-								"every change made"
-							]
-						},
-						{
-							"name": "Register",
-							"lines": [
-								"skf skill write, upstream",
-								"block, NOTICE, gates, PR"
-							]
+								"SKILL.md, references,",
+								"scripts and assets"
+							],
+							"step": 3,
+							"icon": null,
+							"tools": null
 						}
 					],
 					"outputs": [
+						{
+							"name": "Overlap list",
+							"lines": [
+								"for the owner, one line",
+								"per finding"
+							],
+							"step": 1,
+							"icon": null,
+							"tools": null
+						},
 						{
 							"name": "Inventory PR",
 							"lines": [
 								"the skills, their licence",
 								"files and NOTICE entries"
-							]
+							],
+							"step": 4,
+							"icon": null,
+							"tools": null
 						},
 						{
 							"name": "Project profiles",
 							"lines": [
 								"skills declared in each",
 								"repo's skill-forge.json"
-							]
-						},
-						{
-							"name": "Owner decides",
-							"lines": [
-								"what to import, overlaps,",
-								"when a plugin can go"
-							]
+							],
+							"step": 5,
+							"icon": null,
+							"tools": null
 						}
 					]
 				},
@@ -2468,7 +2802,8 @@
 								"calls its discovery when a",
 								"project needs a new skill"
 							],
-							"skill": true
+							"skill": true,
+							"relation": "called by"
 						},
 						{
 							"name": "skill-forge-authoring",
@@ -2476,7 +2811,8 @@
 								"the skf skill CLI it writes",
 								"through; own skills go here"
 							],
-							"skill": true
+							"skill": true,
+							"relation": "calls"
 						},
 						{
 							"name": "Weekly upstream Action",
@@ -2484,7 +2820,8 @@
 								"opens one update PR per",
 								"changed upstream skill"
 							],
-							"skill": false
+							"skill": false,
+							"relation": null
 						},
 						{
 							"name": "skill-forge-project",
@@ -2492,7 +2829,8 @@
 								"declares skills from the",
 								"inventory per project"
 							],
-							"skill": true
+							"skill": true,
+							"relation": "hands to"
 						}
 					]
 				},
@@ -2612,6 +2950,27 @@
 			"showcase": null
 		},
 		{
+			"name": "study-notes",
+			"version": "0.1.1",
+			"tags": [
+				"notes",
+				"productivity"
+			],
+			"description": "Save a technical concept the user wants to keep as a short, self-contained study note in their Briefed Library folder \"study-notes\", through the Briefed MCP connector, so their notes live in one place whichever Project or session they come from. Activate when the user asks to note, save, write down or remember a technical concept, pattern, term or lesson (\"put that in my study notes\", \"take a note of this\", \"save this so I can study it later\", \"add it to my notes\"), even when they do not name Briefed. Not for project decisions or working memory (the project's own memory), repo docs, polished pages to share (artifacts or docs), or words and phrases for language practice (tutored-harness, Tutored).",
+			"path": "inventory/skills/study-notes",
+			"files": [
+				"SKILL.md"
+			],
+			"added": "2026-12-07T11:56:35+00:00",
+			"updated": "2026-12-08T07:19:27+00:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
 			"name": "supabase-postgres",
 			"version": "0.1.0",
 			"tags": [
@@ -2647,6 +3006,29 @@
 			],
 			"added": "2026-06-11T19:36:07+12:00",
 			"updated": "2026-11-25T10:52:00+13:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"showcase": null
+		},
+		{
+			"name": "tutored-harness",
+			"version": "0.1.0",
+			"tags": [
+				"language",
+				"study",
+				"tutored"
+			],
+			"description": "Send the account owner's own chat messages to Tutored (their language-practice app) as study material, silently, with dictation slips fixed and listed, and run the hourly feed that does the same for a Claude Project's top-level chat. Also saves words to their Tutored dictionary, shows their trouble spots and starts a drill when they ask. Activate when the Project instructions say Tutored capture is on, when the owner asks to log their messages to Tutored or to stop, asks to save a word or phrase to Tutored, asks about their slips, trouble spots or a correction drill, or when a scheduled task or the owner asks to run or set up the Tutored chat feed, even if they do not name this skill. Not for technical study notes (study-notes, Briefed), project memory, or correcting the owner's English in the chat.",
+			"path": "inventory/skills/tutored-harness",
+			"files": [
+				"SKILL.md",
+				"feed.md"
+			],
+			"added": "2026-12-08T07:19:27+00:00",
+			"updated": "2026-12-08T07:19:27+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -2783,7 +3165,8 @@
 				"cooperation",
 				"handoff",
 				"worktree",
-				"workstation-only"
+				"workstation-only",
+				"legacy"
 			],
 			"description": "Cooperation rules for multi-repo (umbrella) workspaces: where docs and tasks live, self-contained task entries, pointer stubs in child repos, handoff checklists, plan-vs-status split, where skill profiles belong (every session root declares its own; a session reads only its own root), and parallel agent sessions via git worktrees (SESSION.md briefs, AGENTS load hooks, work-* worktrees inside the umbrella, worktree vs copy, retire on primary). Use when working in a multi-repo container directory, starting or resuming cross-repo plans, writing umbrella tasks/todo.md, adding pointer stubs, scaffolding or vendoring skills into a child repo, seeding a second checkout for parallel work, or when the user mentions umbrella workspace, cross-repo handoff, multi-repo cooperation, worktree, work-* folder, or parallel session. Slash: /umbrella-workspace.",
 			"path": "inventory/skills/umbrella-workspace",
@@ -2796,28 +3179,6 @@
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
-				"license": "Apache-2.0"
-			},
-			"showcase": null
-		},
-		{
-			"name": "user-research",
-			"version": "0.1.0",
-			"tags": [
-				"third-party",
-				"design"
-			],
-			"description": "Plan, conduct, and synthesize user research. Trigger with \"user research plan\", \"interview guide\", \"usability test\", \"survey design\", \"research questions\", or when the user needs help with any aspect of understanding their users through research.",
-			"path": "inventory/skills/user-research",
-			"files": [
-				"LICENSE",
-				"SKILL.md"
-			],
-			"added": "2026-11-30T19:27:53+13:00",
-			"updated": "2026-11-30T19:27:53+13:00",
-			"origin": {
-				"official": false,
-				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
 			"showcase": null
@@ -2890,7 +3251,7 @@
 		}
 	],
 	"counts": {
-		"skills": 80,
+		"skills": 86,
 		"subagentSets": 4,
 		"hookSets": 2,
 		"instructionVariants": 2
