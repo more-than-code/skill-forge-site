@@ -187,8 +187,11 @@ export const EXPLAINER_LIMITS = {
 	layerName: 36, layerHolds: 56, layerOwner: 40, layerOwnerNote: 44,
 	boxName: 22, boxLine: 32, stepName: 24, partName: 26, partLine: 30,
 	caption: 200, ask: 100, get: 200,
-	highlightTitle: 40, highlightLine: 100
+	headName: 36, headOwner: 24, stepWhere: 16, stepGate: 30,
+	tools: 28
 };
+// What a fit part is to the skill (skill-forge FIT_RELATIONS), and the label drawn on its connector.
+export const FIT_RELATIONS = { calls: 'calls', 'called-by': 'called by', 'hands-to': 'hands to', instead: 'use instead', follows: 'can follow' };
 
 export const SHOWCASE_PATTERNS = { IMAGE_FILE, HEX };
 
@@ -233,6 +236,38 @@ function figure(object, where) {
 	};
 }
 
+/** The step (1-based) a read's or output's connector meets, or null for the skill's name row. @param {any} b @param {number} steps @param {string} where */
+function stepOf(b, steps, where) {
+	if (b?.step === undefined) return null;
+	if (!Number.isInteger(b.step) || b.step < 1 || b.step > steps) throw new Error(`showcase: ${where}.step must be a step number from 1 to ${steps}`);
+	return b.step;
+}
+
+// The explainer icons the Site draws from Lucide (src/lib/ExplainerIcon.svelte); skill-forge validate limits how many kinds a page uses.
+const ICONS = ['machine', 'cloud', 'person', 'repo', 'tracker', 'files', 'lock'];
+
+/** A box's icon, or null. @param {any} value @param {string} where */
+function iconOf(value, where) {
+	if (value === undefined) return null;
+	if (!ICONS.includes(value)) throw new Error(`showcase: ${where} must be one of ${ICONS.join(', ')}`);
+	return value;
+}
+
+/** Example tools that fill a read's or output's role, on one line, or null. @param {any} value @param {string} where */
+function toolsOf(value, where) {
+	if (value === undefined) return null;
+	const tools = arr(value, where, 1, 3).map((tool, j) => str(tool, `${where}[${j}]`, EXPLAINER_LIMITS.tools));
+	if (tools.join(', ').length > EXPLAINER_LIMITS.tools) throw new Error(`showcase: ${where} must fit one line of ${EXPLAINER_LIMITS.tools} characters`);
+	return tools;
+}
+
+/** A fit part's relation, as the label the page draws, or null. @param {any} value @param {string} where */
+function relationOf(value, where) {
+	if (value === undefined) return null;
+	if (!Object.hasOwn(FIT_RELATIONS, value)) throw new Error(`showcase: ${where} must be one of ${Object.keys(FIT_RELATIONS).join(', ')}`);
+	return FIT_RELATIONS[/** @type {keyof typeof FIT_RELATIONS} */ (value)];
+}
+
 /**
  * The optional explainer sections (skill-forge docs/SHOWCASE.md): model, operation, fit, useCases.
  * Each is null when absent. Fit parts marked as skills are checked against the catalog in buildCatalog.
@@ -246,6 +281,13 @@ function explainer(data, name) {
 			? null
 			: {
 					...figure(data.model, at('model')),
+					heads:
+						data.model.heads === undefined
+							? null
+							: {
+									name: str(data.model.heads?.name, at('model.heads.name'), L.headName),
+									owner: str(data.model.heads?.owner, at('model.heads.owner'), L.headOwner)
+								},
 					layers: oneAccent(arr(data.model.layers, at('model.layers'), 2, 6), name).map((layer, i) => {
 						const where = at(`model.layers[${i}]`);
 						if (!layer || typeof layer !== 'object') throw new Error(`showcase: ${where} is not an object`);
@@ -264,9 +306,27 @@ function explainer(data, name) {
 			? null
 			: {
 					...figure(op, at('operation')),
-					reads: arr(op.reads, at('operation.reads'), 1, 4).map((b, i) => box(b, at(`operation.reads[${i}]`), L.boxName, 1, 2, L.boxLine)),
-					steps: arr(op.steps, at('operation.steps'), 2, 5).map((b, i) => box(b, at(`operation.steps[${i}]`), L.stepName, 0, 2, L.boxLine)),
-					outputs: arr(op.outputs, at('operation.outputs'), 1, 4).map((b, i) => box(b, at(`operation.outputs[${i}]`), L.boxName, 1, 3, L.boxLine))
+					steps: arr(op.steps, at('operation.steps'), 2, 5).map((b, i) => {
+						const where = at(`operation.steps[${i}]`);
+						return {
+							...box(b, where, L.stepName, 0, 2, L.boxLine),
+							where: b.where === undefined ? null : str(b.where, `${where}.where`, L.stepWhere),
+							gate: b.gate === undefined ? null : str(b.gate, `${where}.gate`, L.stepGate),
+							icon: iconOf(b.icon, `${where}.icon`)
+						};
+					}),
+					reads: arr(op.reads, at('operation.reads'), 1, 4).map((b, i) => ({
+						...box(b, at(`operation.reads[${i}]`), L.boxName, 1, 2, L.boxLine),
+						step: stepOf(b, op.steps.length, at(`operation.reads[${i}]`)),
+						icon: iconOf(b.icon, at(`operation.reads[${i}].icon`)),
+						tools: toolsOf(b.tools, at(`operation.reads[${i}].tools`))
+					})),
+					outputs: arr(op.outputs, at('operation.outputs'), 1, 4).map((b, i) => ({
+						...box(b, at(`operation.outputs[${i}]`), L.boxName, 1, 3, L.boxLine),
+						step: stepOf(b, op.steps.length, at(`operation.outputs[${i}]`)),
+						icon: iconOf(b.icon, at(`operation.outputs[${i}].icon`)),
+						tools: toolsOf(b.tools, at(`operation.outputs[${i}].tools`))
+					}))
 				};
 	const fit =
 		data.fit === undefined
@@ -275,7 +335,8 @@ function explainer(data, name) {
 					...figure(data.fit, at('fit')),
 					parts: arr(data.fit.parts, at('fit.parts'), 1, 4).map((part, i) => ({
 						...box(part, at(`fit.parts[${i}]`), L.partName, 1, 2, L.partLine),
-						skill: part.skill === true
+						skill: part.skill === true,
+						relation: relationOf(part.relation, at(`fit.parts[${i}].relation`))
 					}))
 				};
 	const useCases =
@@ -286,16 +347,7 @@ function explainer(data, name) {
 					if (!use || typeof use !== 'object') throw new Error(`showcase: ${where} is not an object`);
 					return { ask: str(use.ask, `${where}.ask`, L.ask), get: str(use.get, `${where}.get`, L.get) };
 				});
-	// highlights: the two or three points a visitor takes from the page at a glance.
-	const highlights =
-		data.highlights === undefined
-			? null
-			: arr(data.highlights, at('highlights'), 2, 3).map((item, i) => {
-					const where = at(`highlights[${i}]`);
-					if (!item || typeof item !== 'object') throw new Error(`showcase: ${where} is not an object`);
-					return { title: str(item.title, `${where}.title`, L.highlightTitle), line: str(item.line, `${where}.line`, L.highlightLine) };
-				});
-	return { highlights, model, operation, fit, useCases };
+	return { model, operation, fit, useCases };
 }
 
 /**

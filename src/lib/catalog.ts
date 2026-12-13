@@ -46,15 +46,21 @@ export type ShowcaseItem = { caption: string; source: string } & (
 export type ShowcaseBox = { name: string; lines: string[] };
 export type Showcase = {
 	value: string;
-	highlights: { title: string; line: string }[] | null;
 	howItWorks: { title: string; stages: { name: string; lines: string[]; accent: boolean }[] } | null;
 	model: {
 		title: string;
 		caption: string | null;
+		heads: { name: string; owner: string } | null;
 		layers: { name: string; holds: string; owner: string; ownerNote: string | null; accent: boolean }[];
 	} | null;
-	operation: { title: string; caption: string | null; reads: ShowcaseBox[]; steps: ShowcaseBox[]; outputs: ShowcaseBox[] } | null;
-	fit: { title: string; caption: string | null; parts: (ShowcaseBox & { skill: boolean })[] } | null;
+	operation: {
+		title: string;
+		caption: string | null;
+		reads: (ShowcaseBox & { step: number | null; icon: string | null; tools: string[] | null })[];
+		steps: (ShowcaseBox & { where: string | null; gate: string | null; icon: string | null })[];
+		outputs: (ShowcaseBox & { step: number | null; icon: string | null; tools: string[] | null })[];
+	} | null;
+	fit: { title: string; caption: string | null; parts: (ShowcaseBox & { skill: boolean; relation: string | null })[] } | null;
 	useCases: { ask: string; get: string }[] | null;
 	workflow: string[];
 	inAction: ShowcaseItem[];

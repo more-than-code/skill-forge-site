@@ -319,20 +319,10 @@ test('checkShowcase keeps explainer sections and allows no howItWorks or inActio
 	const out = checkShowcase(explainer(), 'x');
 	assert.equal(out.howItWorks, null);
 	assert.deepEqual(out.inAction, []);
-	assert.deepEqual(out.operation.steps[0], { name: 's', lines: [] });
+	assert.deepEqual(out.operation.steps[0], { name: 's', lines: [], where: null, gate: null, icon: null });
 	assert.equal(out.model.layers[0].ownerNote, null);
 	assert.equal(out.fit.parts[0].skill, true);
 	assert.equal(out.useCases.length, 2);
-	assert.equal(out.highlights, null);
-});
-
-test('checkShowcase keeps two or three highlights and refuses others', () => {
-	const two = [{ title: 'Nothing lost', line: 'Work reaches the repos first.' }, { title: 'Asks first', line: 'Deletes only what you approve.' }];
-	assert.deepEqual(checkShowcase({ ...explainer(), highlights: two }, 'x').highlights, two);
-	assert.throws(() => checkShowcase({ ...explainer(), highlights: [two[0]] }, 'x'), /2 to 3/);
-	assert.throws(() => checkShowcase({ ...explainer(), highlights: [...two, ...two] }, 'x'), /2 to 3/);
-	assert.throws(() => checkShowcase({ ...explainer(), highlights: [{ title: 't'.repeat(41), line: 'l' }, two[1]] }, 'x'), /printable/);
-	assert.throws(() => checkShowcase({ ...explainer(), highlights: [{ title: 't', line: 'l'.repeat(101) }, two[1]] }, 'x'), /printable/);
 });
 
 test('checkShowcase enforces explainer limits', () => {
@@ -352,4 +342,68 @@ test('buildCatalog refuses a fit part marked as a skill that is not in the catal
 	const withShowcase = () => ({ ...read(), showcase: explainer() });
 	assert.doesNotThrow(() => buildCatalog(registry([skill(), skill({ name: 'a-skill' })]), withShowcase, LIC));
 	assert.throws(() => buildCatalog(registry([skill()]), withShowcase, LIC), /fit part a-skill is not a catalog skill/);
+});
+
+const explained = () => ({
+	value: 'Saves time.',
+	model: { title: 'Map', heads: { name: 'Item', owner: 'How it moves' }, layers: [{ name: 'A', holds: 'to x', owner: 'PR' }, { name: 'B', holds: 'to y', owner: 'Owner' }] },
+	operation: {
+		title: 'Steps',
+		reads: [{ name: 'Repo', lines: ['files'], step: 1 }],
+		steps: [{ name: 'Audit', where: 'on the machine' }, { name: 'Move', gate: "Owner's yes", lines: ['by PR'] }],
+		outputs: [{ name: 'PRs', lines: ['one per repo'], step: 2 }, { name: 'Report', lines: ['sizes'] }]
+	},
+	fit: { title: 'Around it', parts: [{ name: 'Tool', lines: ['runs it'], relation: 'hands-to' }, { name: 'Other', lines: ['x'] }] },
+	workflow: ['One', 'Two']
+});
+
+test('checkShowcase keeps heads, step places and gates, connector steps and fit relation labels', () => {
+	const out = checkShowcase(explained(), 'x');
+	assert.deepEqual(out.model.heads, { name: 'Item', owner: 'How it moves' });
+	assert.deepEqual(out.operation.steps.map((s) => [s.where, s.gate]), [['on the machine', null], [null, "Owner's yes"]]);
+	assert.deepEqual(out.operation.reads.map((b) => b.step), [1]);
+	assert.deepEqual(out.operation.outputs.map((b) => b.step), [2, null]);
+	assert.deepEqual(out.fit.parts.map((p) => p.relation), ['hands to', null]);
+	const plain = explained();
+	delete plain.model.heads;
+	assert.equal(checkShowcase(plain, 'x').model.heads, null);
+});
+
+test('checkShowcase refuses bad heads, steps and relations', () => {
+	const bad = (edit) => {
+		const data = explained();
+		edit(data);
+		return () => checkShowcase(data, 'x');
+	};
+	assert.throws(bad((d) => (d.model.heads.owner = 'x'.repeat(25))), /heads.owner/);
+	assert.throws(bad((d) => (d.operation.reads[0].step = 3)), /step number from 1 to 2/);
+	assert.throws(bad((d) => (d.operation.outputs[0].step = 1.5)), /step number/);
+	assert.throws(bad((d) => (d.operation.steps[0].gate = 'x'.repeat(31))), /gate/);
+	assert.throws(bad((d) => (d.fit.parts[0].relation = 'toString')), /must be one of/);
+});
+
+test('checkShowcase keeps example tools on reads and outputs on one line, and drops adapters', () => {
+	const data = explained();
+	data.operation.reads[0].tools = ['GitHub', 'GitLab'];
+	data.adapters = { title: 'gone', roles: [] };
+	const out = checkShowcase(data, 'x');
+	assert.deepEqual(out.operation.reads[0].tools, ['GitHub', 'GitLab']);
+	assert.equal(out.operation.outputs[0].tools, null);
+	assert.equal('adapters' in out, false);
+	data.operation.reads[0].tools = [];
+	assert.throws(() => checkShowcase(data, 'x'), /1 to 3/);
+	data.operation.reads[0].tools = ['Defect Drainer', 'GitHub Issues', 'Jira'];
+	assert.throws(() => checkShowcase(data, 'x'), /one line/);
+});
+
+test('checkShowcase keeps known icons on steps and side boxes, and refuses others', () => {
+	const data = explained();
+	data.operation.steps[0].icon = 'machine';
+	data.operation.reads[0].icon = 'repo';
+	const out = checkShowcase(data, 'x');
+	assert.equal(out.operation.steps[0].icon, 'machine');
+	assert.equal(out.operation.reads[0].icon, 'repo');
+	assert.equal(out.operation.outputs[0].icon, null);
+	data.operation.outputs[0].icon = 'rocket';
+	assert.throws(() => checkShowcase(data, 'x'), /outputs\[0\]\.icon must be one of/);
 });
