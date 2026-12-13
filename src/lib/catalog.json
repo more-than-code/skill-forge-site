@@ -1,8 +1,8 @@
 {
 	"source": {
 		"repo": "more-than-code/skill-forge",
-		"commit": "7b344ded1732f64c65d898333ca500080209536b",
-		"committedAt": "2026-12-13T06:46:36+00:00"
+		"commit": "8f317826d5f37dbb2f1abcd833ce56998f5bdfba",
+		"committedAt": "2026-12-13T08:17:30+00:00"
 	},
 	"registryVersion": "1.4.0",
 	"skills": [
@@ -238,6 +238,7 @@
 						}
 					]
 				},
+				"highlights": null,
 				"model": null,
 				"operation": null,
 				"fit": null,
@@ -402,6 +403,7 @@
 			"showcase": {
 				"value": "Every thread in a Project starts with the same rules, skills and subagents, each loaded once. When one is missing or doubled, the steward names the layer at fault and drafts the exact fix for whoever can make it.",
 				"howItWorks": null,
+				"highlights": null,
 				"model": {
 					"title": "A thread loads its setup in layers at start, and every line belongs in exactly one",
 					"caption": "From the skill's layer table, tested in Project threads. Repo hooks never run in a thread, so they are not a layer.",
@@ -949,6 +951,7 @@
 			"showcase": {
 				"value": "Every piece of work a session does shows up in Defect Drainer, from filing to resolution, and is verified by DD's own checks and reviewer before it counts as fixed, with a record of which skills did the work.",
 				"howItWorks": null,
+				"highlights": null,
 				"model": null,
 				"operation": {
 					"title": "The session does the work, DD checks it, and only the owner's merge resolves the item",
@@ -1601,6 +1604,7 @@
 						}
 					]
 				},
+				"highlights": null,
 				"model": null,
 				"operation": null,
 				"fit": null,
@@ -1666,7 +1670,7 @@
 		},
 		{
 			"name": "local-to-cloud-migration",
-			"version": "0.4.0",
+			"version": "0.5.0",
 			"tags": [
 				"migration",
 				"cloud",
@@ -1691,8 +1695,22 @@
 				"license": "Apache-2.0"
 			},
 			"showcase": {
-				"value": "Retire a laptop without losing work. Everything worth keeping reaches your repos, your tracker and your cloud workspace first, secrets never move, and nothing is deleted until a cloud session has seen it all arrive and you approve the exact list.",
+				"value": "Retire a laptop without losing work: everything worth keeping reaches your repos, your tracker and your cloud workspace first.",
 				"howItWorks": null,
+				"highlights": [
+					{
+						"title": "Nothing worth keeping is lost",
+						"line": "Unpushed work, docs and decisions reach your repos and workspace before anything is deleted."
+					},
+					{
+						"title": "Secrets never leave the machine",
+						"line": "A secrets scan runs before every push and copy. Keys and .env files are never copied anywhere."
+					},
+					{
+						"title": "Nothing is deleted without your yes",
+						"line": "It looks first without changing anything, then deletes only the exact list you approve."
+					}
+				],
 				"model": {
 					"title": "Every item on the machine gets one destination, and secrets get none",
 					"caption": "From the plan's destination table. A line the table answers takes its default without a question.",
@@ -1751,50 +1769,35 @@
 					"steps": [
 						{
 							"name": "Audit, read-only",
-							"lines": [
-								"changes no file, branch",
-								"or process; ends in a report"
-							],
+							"lines": [],
 							"where": "on the machine",
 							"gate": "Owner agrees the scope",
 							"icon": "machine"
 						},
 						{
 							"name": "Harvest plan",
-							"lines": [
-								"a destination for every",
-								"item; defaults need no answer"
-							],
+							"lines": [],
 							"where": "machine or cloud",
 							"gate": null,
 							"icon": null
 						},
 						{
 							"name": "Rescue",
-							"lines": [
-								"secrets scan before every",
-								"push and every copy"
-							],
+							"lines": [],
 							"where": "on the machine",
 							"gate": "Owner's yes to the plan lines",
 							"icon": "machine"
 						},
 						{
 							"name": "Check it arrived",
-							"lines": [
-								"each branch, pull request,",
-								"file and item, read back"
-							],
+							"lines": [],
 							"where": "from the cloud",
 							"gate": null,
 							"icon": "cloud"
 						},
 						{
 							"name": "Delete",
-							"lines": [
-								"re-audit first, then only",
-								"the listed paths"
-							],
+							"lines": [],
 							"where": "on the machine",
 							"gate": "Owner's yes to the exact list",
 							"icon": "machine"
@@ -1961,16 +1964,16 @@
 				],
 				"inAction": [
 					{
-						"caption": "First real run: moving Defect Drainer, one of our products, off the owner's Mac. A summary of what the run taught the skill, taken from the revision it led to; no paths or folder names.",
+						"caption": "First run: retiring Defect Drainer, one of our products, from the owner's Mac. Nothing was lost, including an old clone with 17 commits that had never been pushed. A summary of the owner's run report.",
 						"source": "Run on 2026-11-29; its 14 lessons became local-to-cloud-migration 0.2.0 (skill-forge PR #34, commit 286d091)",
 						"kind": "excerpt",
-						"excerpt": "What the run changed in the skill (summary):\n- Pushed or not is checked against the remote itself, never against cached refs\n- It never enters a folder it will delete: Claude Code refuses to delete a former working folder\n- Copies and backups anywhere in the home folder are found in the first pass\n- Active app sessions come from the app's session list, with any Remote Control client named\n- Archived transcripts go on the delete list as one line\n- Without a secrets scanner, a hit is told from a test value by its length only, never printed"
+						"excerpt": "What the run came to:\nRemoved:     about 6.2 GB from the Mac\nLost:        nothing\nFound:       an old clone with 17 never-pushed commits\nOpen to-dos: 18 checked, the 2 still real filed as work items\nFed back:    14 lessons, all in version 0.2.0"
 					},
 					{
-						"caption": "Second real run: moving Briefed, another of our products, off the same Mac. A summary of the ten work items filed from the run, taken from the revision that fixed them.",
+						"caption": "Second run: retiring Briefed, another of our products, from the same Mac. A live check caught work that cached data called pushed, and what the audit missed became rules. A summary of the run's work items.",
 						"source": "Run on 2026-11-30; its 10 work items became local-to-cloud-migration 0.3.0 (skill-forge PR #44, commit f0f09e0)",
 						"kind": "excerpt",
-						"excerpt": "What the run changed in the skill (summary):\n- Defaults apply; the owner answers three kinds of question, each batched into one message\n- The owner's yes typed in the thread reaches the Remote Control session on the machine; a relayed yes does not\n- Database dumps and backups never move; they are deleted once production keeps its own backups\n- Scheduled tasks are found and paused before the delete\n- Large sets of docs get one plan line per folder or kind, not one per file\n- A built-in secrets scan for machines with no scanner: it prints the kind and length of a hit, never the value"
+						"excerpt": "What the run came to:\nCaught:   one unpushed commit and uncommitted work that cached\n          data called pushed, by checking the remote itself\nMissed:   a scheduled task still running from the folder to delete\nMissed:   25 app sessions left listed after their history was gone\nMissed:   a backup copy outside the workspace, found by the owner\nFed back: 10 work items, all fixed in version 0.3.0, which now\n          pauses scheduled tasks and searches the whole home folder"
 					}
 				]
 			}
@@ -2347,6 +2350,7 @@
 						}
 					]
 				},
+				"highlights": null,
 				"model": null,
 				"operation": null,
 				"fit": null,
@@ -2604,19 +2608,19 @@
 		},
 		{
 			"name": "skill-explainer",
-			"version": "0.2.0",
+			"version": "0.3.0",
 			"tags": [
 				"skill-forge",
 				"documentation",
 				"diagrams"
 			],
-			"description": "Explain how a Skill Forge skill works, as diagrams on its Site page - its mental model, what it reads, its steps and what it hands back, where each step runs and where a person decides, the skills and tools it works with, and its use cases - by writing the explainer fields of showcase/<skill>/showcase.json from the skill's own text. Activate when asked to illustrate, diagram, explain or visualise how a registry skill operates, or to add or refresh a skill's showcase. Not for selling a product (landing-page) or for one-off diagrams in chat or artifacts.",
+			"description": "Explain how a Skill Forge skill works, as diagrams on its Site page - its mental model, what it reads, its steps and what it hands back, where each step runs and where a person decides, the skills and tools it works with, and its use cases - by writing the explainer fields of showcase/<skill>/showcase.json from the skill's own text. Activate when asked to illustrate, diagram, explain or visualise how a registry skill operates, or to add or refresh a skill's showcase or polish a skill's page. Not for selling a product (landing-page) or for one-off diagrams in chat or artifacts.",
 			"path": "inventory/skills/skill-explainer",
 			"files": [
 				"SKILL.md"
 			],
 			"added": "2026-11-30T11:40:18+00:00",
-			"updated": "2026-12-13T06:46:36+00:00",
+			"updated": "2026-12-13T08:17:30+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
@@ -2671,6 +2675,7 @@
 			"showcase": {
 				"value": "Projects get the skills they need from plugins and public repos without loading whole plugins account-wide, and every imported skill keeps its source, commit and licence so updates and credit stay traceable.",
 				"howItWorks": null,
+				"highlights": null,
 				"model": null,
 				"operation": {
 					"title": "Nothing is copied until the owner settles every overlap, and only skills whose licence allows sharing",
@@ -3102,6 +3107,7 @@
 						}
 					]
 				},
+				"highlights": null,
 				"model": null,
 				"operation": null,
 				"fit": null,
