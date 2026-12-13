@@ -10,17 +10,26 @@
 		{ href: '/skills', label: 'Skills' },
 		{ href: '/harness', label: 'Harness' },
 		{ href: '/#agents', label: 'Agent setup' },
-		{ href: '/search', label: 'Search' },
-		{ href: REPO_URL, label: 'GitHub' }
+		{ href: '/search', label: 'Search' }
 	];
 </script>
+
+<!-- GitHub's mark: Octicons mark-github, MIT licence, Copyright (c) GitHub Inc. -->
+{#snippet githubMark()}
+	<svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" focusable="false">
+		<path
+			fill="currentColor"
+			d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+		/>
+	</svg>
+{/snippet}
 
 <!-- Visit counting: GoatCounter's count.js, the one third-party script (README, "How it is built"). -->
 <svelte:head>
 	<script data-goatcounter={COUNT_URL} async src={COUNT_SCRIPT}></script>
 </svelte:head>
 
-<!-- One header row at every width. Below 640 px the four page links move behind "Menu", a <details>
+<!-- One header row at every width. Below 640 px the four page links and GitHub move behind "Menu", a <details>
      disclosure (the Site runs no script of its own here), and the row stays at the top of the screen as you scroll. -->
 <header>
 	<nav class="wrap" aria-label="Main">
@@ -32,6 +41,9 @@
 			{#each NAV as link (link.href)}
 				<a class="wide-only" href={link.href}>{link.label}</a>
 			{/each}
+			<!-- The source link is GitHub's mark, not a text link (landing-page doctrine 8): in the row on wide
+			     screens, and as the menu's last row on phones, where the row has no room left for it. -->
+			<a class="github wide-only" href={REPO_URL} aria-label="Skill Forge on GitHub">{@render githubMark()}</a>
 			{#if data.consoleLive}
 				<a class="button primary" href={SIGN_IN_URL}>Sign in</a>
 			{/if}
@@ -41,6 +53,7 @@
 					{#each NAV as link (link.href)}
 						<li><a href={link.href}>{link.label}</a></li>
 					{/each}
+					<li><a class="github" href={REPO_URL} aria-label="Skill Forge on GitHub">{@render githubMark()} GitHub</a></li>
 				</ul>
 			</details>
 		</div>
@@ -127,6 +140,16 @@
 
 	.links > a:not(.button):hover {
 		color: var(--accent-ink);
+	}
+
+	.links > a.github {
+		justify-content: center;
+		min-width: 44px;
+	}
+
+	.links > a.github:focus-visible {
+		outline: var(--focus-width) solid var(--focus);
+		outline-offset: var(--focus-offset);
 	}
 
 	.menu {
@@ -234,6 +257,10 @@
 
 		.menu li + li a {
 			border-top: 1px solid var(--line);
+		}
+
+		.menu li a.github {
+			gap: var(--space-2);
 		}
 	}
 
