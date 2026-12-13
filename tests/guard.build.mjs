@@ -34,6 +34,8 @@ const ALLOWED_URL = [
 	// Sister products in the footer.
 	/^https:\/\/defectdrainer\.com\/$/,
 	/^https:\/\/deploybot\.dev\/$/,
+	// The GoatCounter visit pixel (site code skillforge), one page path each.
+	/^https:\/\/skillforge\.goatcounter\.com\/count\?p=%2F[A-Za-z0-9%\-._~]*$/,
 	/^http:\/\/www\.w3\.org\/2000\/svg$/,
 	/^http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9$/
 ];
@@ -227,5 +229,17 @@ test('every page with a canonical URL names the brand link-preview image for Ope
 		assert.match(html, /<meta name="twitter:card" content="summary_large_image"/, f);
 		assert.match(html, /<meta name="twitter:image" content="https:\/\/skillforgecloud\.com\/og\.png"/, f);
 		assert.match(html, /<meta property="og:image:alt" content="[^"]+"/, f);
+	}
+});
+
+test('every page counts its visit with the GoatCounter pixel, never a script', () => {
+	assert.match(read('_headers'), /img-src 'self' https:\/\/skillforge\.goatcounter\.com;/);
+	for (const f of text.filter((f) => f.endsWith('.html'))) {
+		const pixels = [...read(f).matchAll(/<img class="counter[^"]*" src="https:\/\/skillforge\.goatcounter\.com\/count\?p=([^"]*)"/g)];
+		assert.equal(pixels.length, 1, f);
+		const path = decodeURIComponent(pixels[0][1]);
+		const expected = f === 'index.html' ? '/' : `/${f.replace(/\.html$/, '')}`;
+		assert.equal(path, expected, f);
+		assert.doesNotMatch(read(f), /gc\.zgo\.at|count\.js/, f);
 	}
 });

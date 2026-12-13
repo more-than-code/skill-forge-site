@@ -1,7 +1,8 @@
 <script lang="ts">
 	import '$lib/tokens/tokens.css';
 	import '../app.css';
-	import { FAMILY, REPO_URL, SIGN_IN_URL, SITE_REPO_URL } from '$lib/links';
+	import { page } from '$app/state';
+	import { COUNT_URL, FAMILY, REPO_URL, SIGN_IN_URL, SITE_REPO_URL } from '$lib/links';
 	import { formatDate, snapshotDate } from '$lib/catalog';
 
 	let { data, children } = $props();
@@ -65,6 +66,9 @@
 			</ul>
 		</section>
 	</div>
+	<!-- Visit counter: GoatCounter's tracking pixel, no script. The path is fixed at build time; no
+	     cookie, and Referrer-Policy: no-referrer means it sends no referrer. -->
+	<img class="counter" src="{COUNT_URL}?p={encodeURIComponent(page.url.pathname)}" alt="" width="1" height="1" />
 </footer>
 
 <style>
@@ -244,6 +248,13 @@
 
 	.dates {
 		margin: 0;
+	}
+
+	/* The 1x1 counter pixel takes no space in the footer. */
+	.counter {
+		position: absolute;
+		width: 1px;
+		height: 1px;
 	}
 
 	.family h2 {

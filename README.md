@@ -20,6 +20,12 @@ Pull requests go into `dev`.
   other page loads a script, and `/search` shows links to the catalog when the script cannot run. The
   CSP allows `script-src 'self'` and `connect-src 'self'` for it, and `form-action 'self'` for the
   search forms.
+- Visits are counted with [GoatCounter](https://www.goatcounter.com)'s no-JavaScript tracking pixel
+  (site code `skillforge`, `COUNT_URL` in `src/lib/links.ts`): the layout's footer has a 1x1
+  `<img>` to `/count?p=<page path>`, with the path written at build time. It sets no cookie and,
+  with `Referrer-Policy: no-referrer`, sends no referrer, so GoatCounter sees page paths but no
+  referrers or screen sizes. The CSP allows the count host in `img-src` only. Preview hosts count
+  too; the `404` page counts as `/404`.
 - `kit.paths.relative = false`, so `404.html` loads its CSS at any depth. Pages serves `404.html`
   with status 404 for every unknown path.
 - Design tokens: `src/lib/tokens/tokens.json` is the source of truth (the `ui-design-tokens` skill's
@@ -135,7 +141,7 @@ pnpm guard   # tests/guard.build.mjs over build/
 `guard` checks: no `.js` file but `search.js`, and no `<script>` except its one tag on `search.html`; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
 `github.com/more-than-code/skill-forge` (and the Site's own repo), the MCP server URL, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
 with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present and no `_redirects`; no
-robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Partly live only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the agent prompt is the same on the home page and in `llms.txt`, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on both only with `CONSOLE_LIVE=1`. The harness page is linked from the header and the home page, and its usage push part shows Coming until `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
+robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Partly live only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); every page has exactly one GoatCounter pixel naming its own path, and no GoatCounter script; the agent prompt is the same on the home page and in `llms.txt`, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on both only with `CONSOLE_LIVE=1`. The harness page is linked from the header and the home page, and its usage push part shows Coming until `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
 
 ## Deploy
 
