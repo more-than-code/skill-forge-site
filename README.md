@@ -191,5 +191,5 @@ and `X-Robots-Tag: noindex` on `pages.dev` hosts and a direct `/404`, so preview
 
 ## Third-party code
 
-- The header's source link is GitHub's mark (Octicons `mark-github`, MIT licence, Copyright (c) GitHub Inc.), inlined in `src/routes/+layout.svelte` with the label "Skill Forge on GitHub" (landing-page doctrine 8): in the row on wide screens, the last row of Menu on phones. `tests/guard.build.mjs` checks it on every page.
+- The header's source link is GitHub's mark (Octicons `mark-github`, MIT licence, Copyright (c) GitHub Inc.), inlined in `src/routes/+layout.svelte` beside the word "GitHub", with the accessible name "Skill Forge on GitHub" (landing-page doctrine 8): in the row on wide screens, the last row of Menu on phones. `tests/guard.build.mjs` checks it on every page.
 - Explainer icons come from [Lucide](https://lucide.dev) (`@lucide/svelte`, pinned in `package.json`), under the ISC licence, Copyright (c) Lucide Icons and Contributors. They are drawn into the static pages at build time; no Lucide script reaches the browser.
