@@ -3,8 +3,8 @@
   "registry": {
     "name": "skill-forge",
     "version": "1.4.0",
-    "commit": "3e32c852a3c7a885681443d89d76bcf6cd0d11cc",
-    "lockIntegrity": "sha256-iGkdIo2GN4hQQB1hOzXq/VXCd2W2DYaiaTcKrmF5420="
+    "commit": "8b9f33d03b62f2bbc2abf5e4b80901ebe5614a98",
+    "lockIntegrity": "sha256-ltAuZz4GOuDbfeaR4WDNFsSprOp8TBSxbXkiz1lIhNw="
   },
   "skills": {
     "accessibility-review": {
@@ -33,8 +33,8 @@
       "source": "registry"
     },
     "landing-page": {
-      "version": "0.6.0",
-      "integrity": "sha256-OMF6ciidpdv/aMaeMXAX0lGLeAvOrYQABgCdRRlt4io=",
+      "version": "0.7.0",
+      "integrity": "sha256-qp3wBm074kJ/AsNW5U0CfaVzkTFF3bYuE5LppJxzRbA=",
       "source": "registry"
     },
     "review-checklist": {

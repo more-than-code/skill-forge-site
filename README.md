@@ -117,6 +117,27 @@ Change this table in the same PR as the page, with the owner's OK for a new rank
 | `console` | Where do I see my own agents' usage? | 5 | plain, `CONSOLE_LIVE` only |
 | `install` | How do I install it and pin my first skill? | 1 | closing band, repeats the primary action |
 
+## Header record
+
+Every page's header is the family Site header in the `landing-page` skill's `HEADER.md` (doctrine 12),
+built in `src/routes/+layout.svelte`. These are the Site's values. `pnpm guard` reads this table and
+checks the built header on every page (404 included): the brand link, the page links in this order in the
+row and in Menu, the GitHub link (mark, the word, its accessible name and repo), Sign in as the only
+button. A change to the header changes this record in the same PR, with the owner's OK for a new or
+removed page link.
+
+| Field | Value |
+|---|---|
+| Product name (brand) | Skill Forge Cloud |
+| Short name, and its width ranges | SKF Cloud, below 360 px and 641-699 px |
+| `GitHub` word hidden in the row | 641-739 px (the mark alone, a 44x44 px target) |
+| Open-source part (GitHub label) | Skill Forge |
+| Main product repo | `https://github.com/more-than-code/skill-forge` |
+| Page links, in order | Skills, Harness, Agent setup, Search |
+| Sign in | `https://console.skillforgecloud.com/`, behind `CONSOLE_LIVE` |
+| Row | 64 px plus a 1 px bottom line (65 px measured); one row above 640 px, sticky at or below |
+| Exceptions to HEADER.md | none |
+
 ## Gate flags
 
 Build-time environment variables, `0` (default) or `1`; anything else fails the build. A gated
@@ -191,5 +212,5 @@ and `X-Robots-Tag: noindex` on `pages.dev` hosts and a direct `/404`, so preview
 
 ## Third-party code
 
-- The header's source link is GitHub's mark (Octicons `mark-github`, MIT licence, Copyright (c) GitHub Inc.), inlined in `src/routes/+layout.svelte` beside the word "GitHub", with the accessible name "Skill Forge on GitHub" (landing-page doctrine 8): in the row on wide screens, the last row of Menu on phones. `tests/guard.build.mjs` checks it on every page.
+- The header's source link is GitHub's mark (Octicons `mark-github`, MIT licence, Copyright (c) GitHub Inc.), inlined in `src/routes/+layout.svelte` beside the word "GitHub", with the accessible name "Skill Forge on GitHub" (landing-page `HEADER.md`, see Header record): in the row on wide screens, the last row of Menu on phones. `tests/guard.build.mjs` checks it on every page.
 - Explainer icons come from [Lucide](https://lucide.dev) (`@lucide/svelte`, pinned in `package.json`), under the ISC licence, Copyright (c) Lucide Icons and Contributors. They are drawn into the static pages at build time; no Lucide script reaches the browser.
