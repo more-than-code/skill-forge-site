@@ -4,7 +4,7 @@
 </script>
 
 <svelte:head>
-	<title>Page not found · Skill Forge</title>
+	<title>Page not found · Skill Forge Cloud</title>
 </svelte:head>
 
 <h1>Page not found</h1>

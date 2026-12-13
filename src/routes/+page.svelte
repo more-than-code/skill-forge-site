@@ -66,7 +66,7 @@
 </script>
 
 <Head
-	title="Skill Forge: engineering skills for AI coding agents"
+	title="Skill Forge Cloud: engineering skills for AI coding agents"
 	description="Bring your own skills. Skill Forge is a registry for agent engineering: use your skills in Claude Code, Codex, Copilot CLI and Grok, versioned and locked, then evolve and share them."
 	path="/"
 />

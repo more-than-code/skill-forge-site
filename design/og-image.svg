@@ -6,7 +6,7 @@
     <path d="M15 3.2L15.75 5.25L17.8 6L15.75 6.75L15 8.8L14.25 6.75L12.2 6L14.25 5.25Z" fill="#F97316"/>
   </g>
   <g font-family="Inter, sans-serif" fill="#F8FAFC">
-    <text x="360" y="285" font-size="104" font-weight="700" letter-spacing="-2">Skill Forge</text>
+    <text x="360" y="285" font-size="88" font-weight="700" letter-spacing="-2">Skill Forge Cloud</text>
     <text x="364" y="360" font-size="38" font-weight="500" fill="#CBD5E1">Engineering skills for AI coding agents</text>
   </g>
   <rect x="96" y="470" width="1008" height="2" fill="#334155"/>

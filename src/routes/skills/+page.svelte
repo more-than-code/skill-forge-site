@@ -9,7 +9,7 @@
 </script>
 
 <Head
-	title="Skills · Skill Forge"
+	title="Skills · Skill Forge Cloud"
 	description="Every skill in the Skill Forge public catalog, grouped by what it is for, with its version and a one-line summary."
 	path="/skills"
 />

@@ -26,7 +26,7 @@
 	<nav class="wrap" aria-label="Main">
 		<a class="brand" href="/">
 			<img src="/favicon.svg" alt="" width="28" height="28" />
-			<span>Skill Forge</span>
+			<span>Skill Forge Cloud</span>
 		</a>
 		<div class="links">
 			{#each NAV as link (link.href)}
