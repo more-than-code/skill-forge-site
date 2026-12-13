@@ -24,18 +24,24 @@
 
 	const model = $derived(showcase.model);
 	const modelHeight = $derived(model ? 34 + model.layers.length * 56 - 2 : 0);
+	// Column heads: the showcase names them when its model is not a stack of layers (a mapping, say).
+	const heads = $derived(model?.heads ?? { name: 'Layer, top to bottom', owner: 'Who changes it' });
+	const ownerPrefix = $derived(model?.heads ? model.heads.owner : 'Changed by');
 
 	// Operation: reads | the skill and its steps | outputs. Side boxes spread over the centre's height.
 	const operation = $derived(showcase.operation);
 	const TOP = 30;
-	const stepHeight = (b: Box) => 18 + LINE * b.lines.length + 10;
+	// A step: an optional gate (a person decides before it), its name, an optional place, its lines.
+	type Step = Box & { where: string | null; gate: string | null };
+	const GATE = 28;
+	const stepHeight = (b: Step) => (b.gate ? GATE : 0) + 18 + LINE * (b.lines.length + (b.where ? 1 : 0)) + 10;
 	const opHeight = $derived.by(() => {
 		if (!operation) return 0;
 		const side = (boxes: Box[]) => boxes.length * (40 + LINE * maxLines(boxes)) + (boxes.length - 1) * 12;
 		const centre = 46 + operation.steps.reduce((sum, b) => sum + stepHeight(b), 0);
 		return Math.max(side(operation.reads), side(operation.outputs), centre);
 	});
-	function column(boxes: Box[], height: number) {
+	function column<T extends Box>(boxes: T[], height: number) {
 		const h = 40 + LINE * maxLines(boxes);
 		const gap = boxes.length > 1 ? (height - boxes.length * h) / (boxes.length - 1) : 0;
 		return boxes.map((b, i) => ({ ...b, h, y: boxes.length > 1 ? TOP + i * (h + gap) : TOP + (height - h) / 2 }));
@@ -48,9 +54,17 @@
 		return operation.steps.map((b, i) => {
 			const at = y;
 			y += stepHeight(b);
-			return { ...b, n: i + 1, y: at };
+			const top = at + (b.gate ? GATE : 0) + 14;
+			return { ...b, n: i + 1, y: at, top, sub: top + 16 };
 		});
 	});
+	// Connectors meet the step a box names, or the skill's name row when it names none.
+	const meet = (step: number | null) => (step ? steps[step - 1].top - 5 : TOP + 19);
+	const readPath = (b: { y: number; h: number; step: number | null }) => `M248 ${b.y + b.h / 2} H279 V${meet(b.step)} H310`;
+	const outputPath = (b: { y: number; h: number; step: number | null }) => `M570 ${meet(b.step)} H601 V${b.y + b.h / 2} H632`;
+	const stepText = (b: Step, i: number) =>
+		`${b.gate ? `${b.gate}, then ` : ''}${i + 1}. ${b.name}${b.where ? ` (${b.where})` : ''}${b.lines.length ? `, ${b.lines.join(' ')}` : ''}`;
+	const sideText = (b: Box & { step: number | null }) => `${said(b)}${b.step ? ` (step ${b.step})` : ''}`;
 
 	// Fit: the skill in the middle, up to four parts at the corners.
 	const fit = $derived(showcase.fit);
@@ -63,9 +77,13 @@
 	];
 	const LINKS_TWO_ROWS = ['M258 48 H340 V80', 'M622 48 H540 V80', 'M258 160 H340 V128', 'M622 160 H540 V128'];
 	const LINKS_ONE_ROW = ['M258 48 H330', 'M622 48 H550'];
+	// Where each connector's relation label sits, above its horizontal run.
+	const LABELS_TWO_ROWS = [{ x: 299, y: 42 }, { x: 581, y: 42 }, { x: 299, y: 154 }, { x: 581, y: 154 }];
+	const LABELS_ONE_ROW = [{ x: 294, y: 42 }, { x: 586, y: 42 }];
+	const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 	const fitSkills = $derived(fit ? fit.parts.filter((p) => p.skill) : []);
 	const said = (b: Box) => `${b.name}: ${b.lines.join(' ')}`;
-	const owner = (l: { owner: string; ownerNote: string | null }) => `Changed by: ${l.owner}${l.ownerNote ? `, ${l.ownerNote}` : ''}`;
+	const owner = (l: { owner: string; ownerNote: string | null }) => `${ownerPrefix}: ${l.owner}${l.ownerNote ? `, ${l.ownerNote}` : ''}`;
 
 </script>
 
@@ -86,9 +104,9 @@
 		<figure class="figure wide">
 			<svg class="explainer diagram-wide" viewBox="0 0 880 {modelHeight}" role="img" aria-labelledby="model-svg-title" aria-describedby="model-svg-desc">
 				<title id="model-svg-title">{model.title}</title>
-				<desc id="model-svg-desc">{model.layers.map((l) => `${l.name}: ${l.holds}. Changed by: ${l.owner}${l.ownerNote ? `, ${l.ownerNote}` : ''}`).join('. ')}.</desc>
-				<text class="d-label d-head" x="8" y="16">Layer, top to bottom</text>
-				<text class="d-label d-head" x="560" y="16">Who changes it</text>
+				<desc id="model-svg-desc">{model.layers.map((l) => `${l.name}: ${l.holds}. ${owner(l)}`).join('. ')}.</desc>
+				<text class="d-label d-head" x="8" y="16">{heads.name}</text>
+				<text class="d-label d-head" x="560" y="16">{heads.owner}</text>
 				{#each model.layers as layer, i (i)}
 					<rect class={layer.accent ? 'd-box-accent' : 'd-box'} x="8" y={34 + i * 56} width="532" height="46" rx="8" />
 					<text class="d-label d-strong" x="20" y={34 + i * 56 + 20}>{layer.name}</text>
@@ -101,7 +119,7 @@
 			</svg>
 			<StackedDiagram
 				flow={false}
-				rows={[{ head: 'Layer, top to bottom', boxes: model.layers.map((l) => ({ name: l.name, lines: [l.holds, owner(l)], accent: l.accent })) }]}
+				rows={[{ head: heads.name, boxes: model.layers.map((l) => ({ name: l.name, lines: [l.holds, owner(l)], accent: l.accent })) }]}
 			/>
 			{#if model.caption}<figcaption>{model.caption}</figcaption>{/if}
 		</figure>
@@ -117,13 +135,13 @@
 		<figure class="figure wide">
 			<svg class="explainer diagram-wide" viewBox="0 0 880 {TOP + opHeight + 8}" role="img" aria-labelledby="how-svg-title" aria-describedby="how-svg-desc">
 				<title id="how-svg-title">{operation.title}</title>
-				<desc id="how-svg-desc">It reads: {operation.reads.map(said).join('; ')}. Its steps: {operation.steps.map((b, i) => `${i + 1}. ${b.name}${b.lines.length ? `, ${b.lines.join(' ')}` : ''}`).join('; ')}. It hands back: {operation.outputs.map(said).join('; ')}.</desc>
+				<desc id="how-svg-desc">It reads: {operation.reads.map(sideText).join('; ')}. Its steps: {operation.steps.map(stepText).join('; ')}. It hands back: {operation.outputs.map(sideText).join('; ')}.</desc>
 				<text class="d-label d-head" x="8" y="16">Reads</text>
 				<text class="d-label d-head" x="310" y="16">The skill</text>
 				<text class="d-label d-head" x="632" y="16">Hands back</text>
 				<g class="d-flow">
-					{#each reads as b, i (i)}<path d="M248 {b.y + b.h / 2} H310" />{/each}
-					{#each outputs as b, i (i)}<path d="M570 {b.y + b.h / 2} H632" />{/each}
+					{#each reads as b, i (i)}<path d={readPath(b)} />{/each}
+					{#each outputs as b, i (i)}<path d={outputPath(b)} />{/each}
 				</g>
 				{#each reads as b, i (i)}
 					<rect class="d-box" x="8" y={b.y} width="240" height={b.h} rx="8" />
@@ -133,8 +151,13 @@
 				<rect class="d-box-accent" x="310" y={TOP} width="260" height={opHeight} rx="8" />
 				<text class="d-label d-strong" x="326" y={TOP + 24}>{name}</text>
 				{#each steps as b (b.n)}
-					<text class="d-label d-strong" x="326" y={b.y + 14}>{b.n}  {b.name}</text>
-					{#each b.lines as line, j (j)}<text class="d-label d-small" x="342" y={b.y + 30 + LINE * j}>{line}</text>{/each}
+					{#if b.gate}
+						<rect class="d-box-alert" x="322" y={b.y - 2} width="236" height="22" rx="11" />
+						<text class="d-label d-gate" x="336" y={b.y + 13}>{b.gate}</text>
+					{/if}
+					<text class="d-label d-strong" x="326" y={b.top}>{b.n}  {b.name}</text>
+					{#if b.where}<text class="d-label d-small d-place" x="342" y={b.sub}>{b.where}</text>{/if}
+					{#each b.lines as line, j (j)}<text class="d-label d-small" x="342" y={b.sub + LINE * (j + (b.where ? 1 : 0))}>{line}</text>{/each}
 				{/each}
 				{#each outputs as b, i (i)}
 					<rect class="d-box" x="632" y={b.y} width="240" height={b.h} rx="8" />
@@ -144,9 +167,9 @@
 			</svg>
 			<StackedDiagram
 				rows={[
-					{ head: 'Reads', boxes: operation.reads },
-					{ head: 'The skill', boxes: [{ name, accent: true, steps: operation.steps }] },
-					{ head: 'Hands back', boxes: operation.outputs }
+					{ head: 'Reads', boxes: operation.reads.map((b) => ({ ...b, lines: b.step ? [...b.lines, `Read in step ${b.step}`] : b.lines })) },
+					{ head: 'The skill', boxes: [{ name, accent: true, steps: operation.steps.map((b) => ({ name: b.name, lines: b.lines, place: b.where, gate: b.gate })) }] },
+					{ head: 'Hands back', boxes: operation.outputs.map((b) => ({ ...b, lines: b.step ? [...b.lines, `From step ${b.step}`] : b.lines })) }
 				]}
 			/>
 			{#if operation.caption}<figcaption>{operation.caption}</figcaption>{/if}
@@ -189,10 +212,16 @@
 		<figure class="figure wide">
 			<svg class="explainer diagram-wide" viewBox="0 0 880 {fitRows === 2 ? 208 : 96}" role="img" aria-labelledby="fit-svg-title" aria-describedby="fit-svg-desc">
 				<title id="fit-svg-title">{fit.title}</title>
-				<desc id="fit-svg-desc">{name} works with: {fit.parts.map(said).join('; ')}.</desc>
+				<desc id="fit-svg-desc">{name} works with: {fit.parts.map((p) => `${p.relation ? `${p.relation} ` : ''}${said(p)}`).join('; ')}.</desc>
 				<g class="d-flow">
 					{#each fit.parts as _, i (i)}<path d={(fitRows === 2 ? LINKS_TWO_ROWS : LINKS_ONE_ROW)[i]} />{/each}
 				</g>
+				{#each fit.parts as part, i (i)}
+					{#if part.relation}
+						{@const at = (fitRows === 2 ? LABELS_TWO_ROWS : LABELS_ONE_ROW)[i]}
+						<text class="d-label d-small d-relation" x={at.x} y={at.y} text-anchor="middle">{part.relation}</text>
+					{/if}
+				{/each}
 				<rect class="d-box-accent" x={fitRows === 2 ? 340 : 330} y={fitRows === 2 ? 80 : 24} width={fitRows === 2 ? 200 : 220} height="48" rx="8" />
 				<text class="d-label d-strong" x="440" y={fitRows === 2 ? 109 : 53} text-anchor="middle">{name}</text>
 				{#each fit.parts as part, i (i)}
@@ -205,7 +234,7 @@
 				flow={false}
 				rows={[
 					{ boxes: [{ name, accent: true }] },
-					{ head: 'Works with', boxes: fit.parts }
+					{ head: 'Works with', boxes: fit.parts.map((p) => ({ ...p, lines: p.relation ? [capital(p.relation), ...p.lines] : p.lines })) }
 				]}
 			/>
 			{#if fit.caption || fitSkills.length > 0}
@@ -237,6 +266,8 @@
 	</section>
 {/if}
 
+<!-- The steps diagram already lists the steps, so the workflow list shows only without one. -->
+{#if !operation}
 <section class="showcase" aria-labelledby="workflow-title">
 	<header class="section-head">
 		<p class="eyebrow">Workflow</p>
@@ -248,6 +279,7 @@
 		{/each}
 	</ol>
 </section>
+{/if}
 
 {#if showcase.inAction.length > 0}
 <section class="showcase" aria-labelledby="action-title">
@@ -338,6 +370,26 @@
 	/* Explainer diagrams are 880 units wide; on phones they scroll inside figure.wide. */
 	.figure.wide .explainer {
 		min-width: 720px;
+	}
+
+	/* A gate: a person decides before the step below it. */
+	.d-gate {
+		font-size: 11px; /* SVG user units */
+		font-weight: var(--fw-bold);
+	}
+
+	/* Where a step runs, and what a fit part is to the skill. */
+	.d-place,
+	.d-relation {
+		fill: var(--accent-ink);
+		font-weight: var(--fw-bold);
+	}
+
+	/* The label masks the dashed line under it. */
+	.d-relation {
+		paint-order: stroke;
+		stroke: var(--surface);
+		stroke-width: 4px;
 	}
 
 	.related {

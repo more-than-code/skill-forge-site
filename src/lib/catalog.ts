@@ -50,10 +50,17 @@ export type Showcase = {
 	model: {
 		title: string;
 		caption: string | null;
+		heads: { name: string; owner: string } | null;
 		layers: { name: string; holds: string; owner: string; ownerNote: string | null; accent: boolean }[];
 	} | null;
-	operation: { title: string; caption: string | null; reads: ShowcaseBox[]; steps: ShowcaseBox[]; outputs: ShowcaseBox[] } | null;
-	fit: { title: string; caption: string | null; parts: (ShowcaseBox & { skill: boolean })[] } | null;
+	operation: {
+		title: string;
+		caption: string | null;
+		reads: (ShowcaseBox & { step: number | null })[];
+		steps: (ShowcaseBox & { where: string | null; gate: string | null })[];
+		outputs: (ShowcaseBox & { step: number | null })[];
+	} | null;
+	fit: { title: string; caption: string | null; parts: (ShowcaseBox & { skill: boolean; relation: string | null })[] } | null;
 	useCases: { ask: string; get: string }[] | null;
 	workflow: string[];
 	inAction: ShowcaseItem[];

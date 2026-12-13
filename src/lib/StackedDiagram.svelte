@@ -3,7 +3,7 @@
      SVG (class diagram-wide) above the 640 px boundary and this (class diagram-phone) below it; app.css
      switches them, and only one is ever displayed, so screen readers meet the content once. -->
 <script module lang="ts">
-	export type StackStep = { name: string; lines: string[] };
+	export type StackStep = { name: string; lines: string[]; place?: string | null; gate?: string | null };
 	export type StackBox = { name: string; lines?: string[]; accent?: boolean; mono?: boolean; steps?: StackStep[] };
 	export type StackRow = { head?: string; boxes: StackBox[] };
 </script>
@@ -28,7 +28,9 @@
 							<ol>
 								{#each box.steps as step, k (k)}
 									<li>
+										{#if step.gate}<span class="gate">{step.gate}</span>{/if}
 										<strong>{step.name}</strong>
+										{#if step.place}<span class="place">{step.place}</span>{/if}
 										{#each step.lines as line, m (m)}<span class="line">{line}</span>{/each}
 									</li>
 								{/each}
@@ -106,8 +108,28 @@
 		padding-left: var(--space-5);
 	}
 
-	ol li {
-		display: grid;
-		gap: var(--space-1);
+	/* Steps keep their numbers: a list item, not a grid, with its parts stacked as blocks. */
+	ol li > * {
+		display: block;
+		margin-top: var(--space-1);
+	}
+
+	ol li > :first-child {
+		margin-top: 0;
+	}
+
+	/* A gate: a person decides before this step. */
+	.gate {
+		width: fit-content;
+		padding: 0 var(--space-2);
+		background: var(--critical-wash);
+		border: 1px solid var(--critical);
+		border-radius: var(--r-md);
+		font-weight: var(--fw-bold);
+	}
+
+	.place {
+		color: var(--accent-ink);
+		font-weight: var(--fw-bold);
 	}
 </style>

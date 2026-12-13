@@ -319,7 +319,7 @@ test('checkShowcase keeps explainer sections and allows no howItWorks or inActio
 	const out = checkShowcase(explainer(), 'x');
 	assert.equal(out.howItWorks, null);
 	assert.deepEqual(out.inAction, []);
-	assert.deepEqual(out.operation.steps[0], { name: 's', lines: [] });
+	assert.deepEqual(out.operation.steps[0], { name: 's', lines: [], where: null, gate: null });
 	assert.equal(out.model.layers[0].ownerNote, null);
 	assert.equal(out.fit.parts[0].skill, true);
 	assert.equal(out.useCases.length, 2);
@@ -342,4 +342,42 @@ test('buildCatalog refuses a fit part marked as a skill that is not in the catal
 	const withShowcase = () => ({ ...read(), showcase: explainer() });
 	assert.doesNotThrow(() => buildCatalog(registry([skill(), skill({ name: 'a-skill' })]), withShowcase, LIC));
 	assert.throws(() => buildCatalog(registry([skill()]), withShowcase, LIC), /fit part a-skill is not a catalog skill/);
+});
+
+const explained = () => ({
+	value: 'Saves time.',
+	model: { title: 'Map', heads: { name: 'Item', owner: 'How it moves' }, layers: [{ name: 'A', holds: 'to x', owner: 'PR' }, { name: 'B', holds: 'to y', owner: 'Owner' }] },
+	operation: {
+		title: 'Steps',
+		reads: [{ name: 'Repo', lines: ['files'], step: 1 }],
+		steps: [{ name: 'Audit', where: 'on the machine' }, { name: 'Move', gate: "Owner's yes", lines: ['by PR'] }],
+		outputs: [{ name: 'PRs', lines: ['one per repo'], step: 2 }, { name: 'Report', lines: ['sizes'] }]
+	},
+	fit: { title: 'Around it', parts: [{ name: 'Tool', lines: ['runs it'], relation: 'hands-to' }, { name: 'Other', lines: ['x'] }] },
+	workflow: ['One', 'Two']
+});
+
+test('checkShowcase keeps heads, step places and gates, connector steps and fit relation labels', () => {
+	const out = checkShowcase(explained(), 'x');
+	assert.deepEqual(out.model.heads, { name: 'Item', owner: 'How it moves' });
+	assert.deepEqual(out.operation.steps.map((s) => [s.where, s.gate]), [['on the machine', null], [null, "Owner's yes"]]);
+	assert.deepEqual(out.operation.reads.map((b) => b.step), [1]);
+	assert.deepEqual(out.operation.outputs.map((b) => b.step), [2, null]);
+	assert.deepEqual(out.fit.parts.map((p) => p.relation), ['hands to', null]);
+	const plain = explained();
+	delete plain.model.heads;
+	assert.equal(checkShowcase(plain, 'x').model.heads, null);
+});
+
+test('checkShowcase refuses bad heads, steps and relations', () => {
+	const bad = (edit) => {
+		const data = explained();
+		edit(data);
+		return () => checkShowcase(data, 'x');
+	};
+	assert.throws(bad((d) => (d.model.heads.owner = 'x'.repeat(25))), /heads.owner/);
+	assert.throws(bad((d) => (d.operation.reads[0].step = 3)), /step number from 1 to 2/);
+	assert.throws(bad((d) => (d.operation.outputs[0].step = 1.5)), /step number/);
+	assert.throws(bad((d) => (d.operation.steps[0].gate = 'x'.repeat(31))), /gate/);
+	assert.throws(bad((d) => (d.fit.parts[0].relation = 'toString')), /must be one of/);
 });
