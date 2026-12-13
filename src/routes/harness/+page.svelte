@@ -166,7 +166,7 @@
 </script>
 
 <Head
-	title="The harness · Skill Forge"
+	title="The harness · Skill Forge Cloud"
 	description="How Skill Forge installs, checks, suggests, enforces and records rules and skills in every Claude cloud thread, and what each part changes on its own."
 	path="/harness"
 />

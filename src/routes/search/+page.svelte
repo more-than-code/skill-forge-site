@@ -5,7 +5,7 @@
 
 <!-- The one page that loads a script: /search.js searches /search-index.json in the browser. -->
 <Head
-	title="Search · Skill Forge"
+	title="Search · Skill Forge Cloud"
 	description="Search the Skill Forge public catalog: skills, tags, groups and pages."
 	path="/search"
 />

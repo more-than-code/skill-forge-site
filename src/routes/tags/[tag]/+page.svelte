@@ -6,7 +6,7 @@
 </script>
 
 <Head
-	title="{data.tag} skills · Skill Forge"
+	title="{data.tag} skills · Skill Forge Cloud"
 	description="Skills tagged {data.tag} in the Skill Forge public catalog."
 	path="/tags/{data.tag}"
 />

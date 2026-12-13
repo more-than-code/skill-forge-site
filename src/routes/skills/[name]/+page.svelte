@@ -11,7 +11,7 @@
 	const manifest = $derived(`"${skill.name}": "^${skill.version}"`);
 </script>
 
-<Head title="{skill.name} · Skill Forge" description={skill.description} path="/skills/{skill.name}" />
+<Head title="{skill.name} · Skill Forge Cloud" description={skill.description} path="/skills/{skill.name}" />
 
 <!-- A page with a showcase reads in layers: what it is and the key points first, then the diagrams and the
      detail, then how to install it, related skills and the full description. Without one, the first screen
