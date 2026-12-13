@@ -33,7 +33,7 @@
      disclosure (the Site runs no script of its own here), and the row stays at the top of the screen as you scroll. -->
 <header>
 	<nav class="wrap" aria-label="Main">
-		<!-- Below 360 px the name shortens to "SKF Cloud" so it stays on two lines beside Sign in and Menu;
+		<!-- Below 360 px and from 641 to 699 px the name shortens to "SKF Cloud" (see .short below);
 		     the link's accessible name is the full name at every width. -->
 		<a class="brand" href="/" aria-label="Skill Forge Cloud">
 			<img src="/favicon.svg" alt="" width="28" height="28" />
@@ -118,7 +118,9 @@
 		display: none;
 	}
 
-	@media (max-width: 359px) {
+	/* Below 360 px, and just above the phone boundary where the brand shares the row with every link
+	   (641-699 px), the name shortens to "SKF Cloud" so the header stays one row. */
+	@media (max-width: 359px), (min-width: 641px) and (max-width: 699px) {
 		.brand .full {
 			display: none;
 		}
