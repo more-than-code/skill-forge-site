@@ -240,7 +240,7 @@ test("every page's header links to GitHub with the GitHub mark and the word GitH
 	const pages = files.filter((f) => f.endsWith('.html'));
 	const link = (cls) =>
 		new RegExp(
-			`<a class="${cls}[^"]*" href="https://github\\.com/more-than-code/skill-forge" aria-label="Skill Forge on GitHub"><svg[^>]*aria-hidden="true"[\\s\\S]*?</svg>(<!---->)? GitHub</a>`
+			`<a class="${cls}[^"]*" href="https://github\\.com/more-than-code/skill-forge" aria-label="Skill Forge on GitHub"><svg[^>]*aria-hidden="true"[\\s\\S]*?</svg>(<!---->)? (<span[^>]*>)?GitHub(</span>)?</a>`
 		);
 	for (const f of pages) {
 		const header = read(f).match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';

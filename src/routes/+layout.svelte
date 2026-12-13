@@ -45,8 +45,8 @@
 				<a class="wide-only" href={link.href}>{link.label}</a>
 			{/each}
 			<!-- The source link is GitHub's mark with the word GitHub (landing-page doctrine 8): in the row on wide
-			     screens, and as the menu's last row on phones, where the row has no room left for it. -->
-			<a class="github wide-only" href={REPO_URL} aria-label="Skill Forge on GitHub">{@render githubMark()} GitHub</a>
+			     screens (the mark alone from 641 to 739 px, see .word below), and as the menu's last row on phones. -->
+			<a class="github wide-only" href={REPO_URL} aria-label="Skill Forge on GitHub">{@render githubMark()} <span class="word">GitHub</span></a>
 			{#if data.consoleLive}
 				<a class="button primary" href={SIGN_IN_URL}>Sign in</a>
 			{/if}
@@ -163,6 +163,14 @@
 
 	.links > a.github {
 		gap: var(--space-2);
+	}
+
+	/* Just above the phone boundary the row has no room for the word: from 641 to 739 px the link is the
+	   mark alone (its accessible name stays "Skill Forge on GitHub"); the word shows from 740 px. */
+	@media (min-width: 641px) and (max-width: 739px) {
+		.links > a.github .word {
+			display: none;
+		}
 	}
 
 	.links > a.github:focus-visible {
