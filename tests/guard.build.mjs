@@ -17,6 +17,11 @@ const files = walk(build).map((f) => relative(build, f));
 const text = files.filter((f) => /\.(html|css|txt|xml|svg|js|json)$/.test(f) || f === '_headers');
 const read = (f) => readFileSync(join(build, f), 'utf8');
 
+// The shared constants in src/lib/links.ts, read as text so the guard checks the built output against them.
+const links = readFileSync(new URL('../src/lib/links.ts', import.meta.url), 'utf8');
+const MCP_URL = links.match(/export const MCP_URL = '([^']+)'/)?.[1];
+const SITE_URL = links.match(/export const SITE_URL = '([^']+)'/)?.[1];
+
 // The site's own hosts, the public registry on GitHub,
 // and XML namespaces.
 const ALLOWED_URL = [
@@ -119,6 +124,31 @@ test('every skill and tag has a page, and the sitemap lists them', () => {
 	for (const s of snapshot.skills) assert.ok(llms.includes(`[${s.name}](`), `llms.txt: ${s.name}`);
 });
 
+test('every skill page offers Try it once and Keep it in your repo, and its llms.txt says the same', () => {
+	const repo = links.match(/export const REPO_URL = '([^']+)'/)?.[1];
+	for (const s of snapshot.skills) {
+		const page = read(`skills/${s.name}.html`);
+		const prompt = `Read ${SITE_URL}/skills/${s.name}/llms.txt and use that skill for this task only. Do not add it to my repo.`;
+		const commands = [`npm install -g git+${repo}.git`, 'skf project init', `skf project add ${s.name}`, 'skf sync'].join('\n');
+		const use = page.match(/<section class="use[^"]*" aria-labelledby="use-title">([\s\S]*?)<\/section>/)?.[1] ?? '';
+		assert.ok(use, `${s.name}: Use it box`);
+		assert.ok(page.indexOf('class="summary"') < page.indexOf('id="use-title"'), `${s.name}: Use it under the summary`);
+		assert.match(use, />Try it once<\/h3>[\s\S]*>Keep it in your repo<\/h3>/, `${s.name}: both ways, in order`);
+		assert.ok(use.includes(`>${prompt}</p>`), `${s.name}: prompt`);
+		assert.ok(use.includes(`<code>${commands}</code>`), `${s.name}: commands`);
+		assert.ok(use.includes(`href="/skills/${s.name}/llms.txt"`), `${s.name}: guide link`);
+		const guide = read(`skills/${s.name}/llms.txt`);
+		assert.ok(guide.startsWith(`# ${s.name} ${s.version} (Skill Forge)\n`), `${s.name}: guide title`);
+		assert.ok(guide.includes(prompt), `${s.name}: guide names the prompt`);
+		assert.ok(guide.includes(commands), `${s.name}: guide lists the commands`);
+		for (const file of s.files) {
+			assert.ok(guide.includes(`- ${file}: ${repo}/raw/${snapshot.source.commit}/${s.path}/${file}\n`), `${s.name}: ${file} at the snapshot commit`);
+		}
+	}
+	assert.ok(read('llms.txt').includes(`${SITE_URL}/skills/security-baseline/llms.txt`), 'main llms.txt points at a skill guide');
+	assert.match(read('_headers'), /^\/skills\/:name\/llms\.txt\n  Content-Type: text\/plain; charset=utf-8$/m);
+});
+
 test('a skill with a showcase shows each section it has, and every image it names is built', () => {
 	for (const s of snapshot.skills.filter((s) => s.showcase)) {
 		const page = read(`skills/${s.name}.html`);
@@ -126,9 +156,9 @@ test('a skill with a showcase shows each section it has, and every image it name
 		const sections = { 'value-title': true, 'how-title': true, 'workflow-title': !c.operation, 'model-title': !!c.model, 'fit-title': !!c.fit, 'uses-title': !!c.useCases, 'action-title': c.inAction.length > 0 };
 		for (const [id, shown] of Object.entries(sections)) assert.equal(page.includes(`id="${id}"`), shown, `${s.name}: ${id}`);
 		assert.equal(page.includes('class="highlights'), !!c.highlights, `${s.name}: highlights`);
-		// Reading layers: the value comes before the install line, and the full description is folded away.
-		assert.ok(page.indexOf('id="value-title"') < page.indexOf('>Use it</h2>'), `${s.name}: value before Use it`);
-		if (c.fit) assert.ok(page.indexOf('>Use it</h2>') < page.indexOf('id="fit-title"'), `${s.name}: Use it before fit`);
+		// Reading layers: how to use it comes right under the summary, before the value and the diagrams, and the
+		// full description is folded away.
+		assert.ok(page.indexOf('id="use-title"') < page.indexOf('id="value-title"'), `${s.name}: Use it before value`);
 		assert.match(page, /<details class="full[^"]*"><summary[^>]*><h2[^>]*>Full description<\/h2>/, `${s.name}: description folded`);
 		for (const item of s.showcase.inAction.filter((i) => i.kind === 'image')) {
 			assert.ok(files.includes(`showcase/${s.name}/${item.file}`), `${s.name}: ${item.file}`);
@@ -164,11 +194,6 @@ test('Sign in appears only when the console is live', () => {
 		for (const f of text) assert.doesNotMatch(read(f), /console\.skillforgecloud\.com|id="console"/, f);
 	}
 });
-
-// The shared constants in src/lib/links.ts, read as text so the guard checks the built output against them.
-const links = readFileSync(new URL('../src/lib/links.ts', import.meta.url), 'utf8');
-const MCP_URL = links.match(/export const MCP_URL = '([^']+)'/)?.[1];
-const SITE_URL = links.match(/export const SITE_URL = '([^']+)'/)?.[1];
 
 test('the hero has one primary action, Browse skills, and a secondary button to the agent guide', () => {
 	const hero = read('index.html').match(/<section class="hero[^"]*">([\s\S]*?)<\/section>/)?.[1] ?? '';

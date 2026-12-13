@@ -35,6 +35,24 @@ export const LLMS_URL = `${SITE_URL}/llms.txt`;
 /** The paste-ready prompt on the home page; llms.txt says the same. */
 export const AGENT_PROMPT = `Read ${LLMS_URL} and help me set up Skill Forge.`;
 
+/** Installs the skf CLI from the public registry (it is not on npm). */
+export const INSTALL_COMMAND = `npm install -g git+${REPO_URL}.git`;
+
+/** A skill's own guide for agents, served at /skills/<name>/llms.txt: how to use it once, or keep it. */
+export const skillGuideUrl = (name: string) => `${SITE_URL}/skills/${name}/llms.txt`;
+
+/** "Try it once" on a skill page: the prompt to paste into an agent. Its guide says the same. */
+export const tryOncePrompt = (name: string) =>
+	`Read ${skillGuideUrl(name)} and use that skill for this task only. Do not add it to my repo.`;
+
+/** "Keep it in your repo" on a skill page: install skf, create skill-forge.json, declare the skill, vendor it.
+ * Checked against the skf CLI on skill-forge main; the skill's guide lists the same commands. */
+export const keepCommands = (name: string) => [INSTALL_COMMAND, 'skf project init', `skf project add ${name}`, 'skf sync'];
+
+/** A file in the public registry at a commit, as raw text an agent can read. */
+export const rawUrl = (commit: string, path: string) =>
+	`${REPO_URL}/raw/${commit}/${path.split('/').map(encodeURIComponent).join('/')}`;
+
 /** Skill Forge Cloud's MCP server (Streamable HTTP, OAuth sign-in through the console). Shown only with
  * CONSOLE_LIVE=1, like the console. The guard checks the home page and llms.txt both carry this URL. */
 export const MCP_URL = 'https://mcp.skillforgecloud.com/mcp';

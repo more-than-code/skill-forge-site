@@ -1,15 +1,13 @@
 <!-- A skill's showcase (skill-forge docs/SHOWCASE.md), in reading layers: value and highlights, the diagrams,
-     use cases, workflow and runs, then the page's own children (install) and where it fits.
+     use cases, workflow and runs, then where it fits.
      Everything comes from the catalog snapshot, checked by scripts/catalog-lib.mjs. The diagram and the
      swatches are drawn here with the shared diagram classes, so they follow the tokens in light and dark. -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
 	import type { Showcase } from '$lib/catalog';
 	import StackedDiagram from '$lib/StackedDiagram.svelte';
 	import ExplainerIcon from '$lib/ExplainerIcon.svelte';
 
-	// children: what the page shows between the detail and where it fits (how to install it).
-	let { name, showcase, children }: { name: string; showcase: Showcase; children?: Snippet } = $props();
+	let { name, showcase }: { name: string; showcase: Showcase } = $props();
 
 	// Diagram geometry, in SVG user units: boxes left to right, all as tall as the tallest.
 	const BOX = 184;
@@ -292,8 +290,6 @@
 	</div>
 </section>
 {/if}
-
-{@render children?.()}
 
 {#if fit}
 	<section class="showcase" aria-labelledby="fit-title">
