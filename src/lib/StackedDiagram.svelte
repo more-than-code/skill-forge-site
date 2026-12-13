@@ -33,7 +33,7 @@
 								{#each box.steps as step, k (k)}
 									<li>
 										{#if step.gate}<span class="gate iconed"><ExplainerIcon id="person" tone="alert" size={14} />{step.gate}</span>{/if}
-										<strong>{step.name}</strong>
+										<strong>{k + 1}. {step.name}</strong>
 										{#if step.place}<span class="place" class:iconed={step.icon}>{#if step.icon}<ExplainerIcon id={step.icon} size={14} />{/if}{step.place}</span>{/if}
 										{#each step.lines as line, m (m)}<span class="line">{line}</span>{/each}
 									</li>
@@ -105,11 +105,13 @@
 		font-family: var(--font-mono);
 	}
 
+	/* The number sits in the step's name, not as a list marker, so a gate above the name never takes it. */
 	ol {
 		display: grid;
 		gap: var(--space-2);
 		margin: var(--space-1) 0 0;
-		padding-left: var(--space-5);
+		padding-left: 0;
+		list-style: none;
 	}
 
 	/* Steps keep their numbers: a list item, not a grid, with its parts stacked as blocks. */
@@ -143,7 +145,7 @@
 	}
 
 	.eg {
-		color: var(--accent-ink);
+		font-weight: var(--fw-regular);
 	}
 
 	/* An icon beside its label, never in place of it. */

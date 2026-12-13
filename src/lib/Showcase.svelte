@@ -387,7 +387,7 @@
 	}
 
 	.d-eg {
-		fill: var(--accent-ink);
+		font-weight: var(--fw-regular);
 	}
 
 	/* A gate: a person decides before the step below it. */
