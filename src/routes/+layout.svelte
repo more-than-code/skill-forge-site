@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '$lib/tokens/tokens.css';
 	import '../app.css';
-	import { FAMILY, REPO_URL, SIGN_IN_URL, SITE_REPO_URL } from '$lib/links';
+	import { COUNT_SCRIPT, COUNT_URL, FAMILY, REPO_URL, SIGN_IN_URL, SITE_REPO_URL } from '$lib/links';
 	import { formatDate, snapshotDate } from '$lib/catalog';
 
 	let { data, children } = $props();
@@ -15,8 +15,13 @@
 	];
 </script>
 
+<!-- Visit counting: GoatCounter's count.js, the one third-party script (README, "How it is built"). -->
+<svelte:head>
+	<script data-goatcounter={COUNT_URL} async src={COUNT_SCRIPT}></script>
+</svelte:head>
+
 <!-- One header row at every width. Below 640 px the four page links move behind "Menu", a <details>
-     disclosure (no script on the Site), and the row stays at the top of the screen as you scroll. -->
+     disclosure (the Site runs no script of its own here), and the row stays at the top of the screen as you scroll. -->
 <header>
 	<nav class="wrap" aria-label="Main">
 		<a class="brand" href="/">

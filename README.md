@@ -20,6 +20,12 @@ Pull requests go into `dev`.
   other page loads a script, and `/search` shows links to the catalog when the script cannot run. The
   CSP allows `script-src 'self'` and `connect-src 'self'` for it, and `form-action 'self'` for the
   search forms.
+- Visits are counted with [GoatCounter](https://www.goatcounter.com) (site code `skillforge`):
+  every page's head loads `https://gc.zgo.at/count.js` (`COUNT_SCRIPT` in `src/lib/links.ts`), which
+  sends each visit's path, referrer and screen size to `https://skillforge.goatcounter.com/count`
+  (`COUNT_URL`). It sets no cookie. This is the one third-party script: the CSP allows
+  `https://gc.zgo.at` in `script-src` and the count host in `connect-src` and `img-src`, and nothing
+  else outside the Site. Preview hosts count too.
 - `kit.paths.relative = false`, so `404.html` loads its CSS at any depth. Pages serves `404.html`
   with status 404 for every unknown path.
 - Design tokens: `src/lib/tokens/tokens.json` is the source of truth (the `ui-design-tokens` skill's
@@ -29,7 +35,7 @@ Pull requests go into `dev`.
   After changing `tokens.json`, from `src/lib/tokens/`: `node scripts/tokens.mjs css > tokens.css`, then
   `node scripts/tokens.mjs check` (0 WCAG failures required; APCA lines are advisory). `src/app.css` and
   the components use tokens only. Dark mode follows the system through `light-dark()`; there is no theme
-  switch (pages other than `/search` run no JavaScript).
+  switch (pages other than `/search` run no JavaScript of their own).
 - Link previews: every page's `Head.svelte` names one image, `https://skillforgecloud.com/og.png`
   (`static/og.png`, 1200x630 PNG), in `og:image` and `twitter:image`, with a `summary_large_image` card,
   so X, Slack and others show the brand instead of a placeholder. Its source is `design/og-image.svg`
@@ -132,10 +138,10 @@ pnpm guard   # tests/guard.build.mjs over build/
 
 `pnpm dev` and `pnpm preview` use `127.0.0.1:5200`. Local preview does not apply `_headers`.
 
-`guard` checks: no `.js` file but `search.js`, and no `<script>` except its one tag on `search.html`; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
+`guard` checks: no `.js` file but `search.js`, and no `<script>` except GoatCounter's one `count.js` tag on every page and the `search.js` tag on `search.html`; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
 `github.com/more-than-code/skill-forge` (and the Site's own repo), the MCP server URL, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
 with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present and no `_redirects`; no
-robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Partly live only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the agent prompt is the same on the home page and in `llms.txt`, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on both only with `CONSOLE_LIVE=1`. The harness page is linked from the header and the home page, and its usage push part shows Coming until `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
+robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Partly live only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the CSP allows only GoatCounter's script and count hosts beyond the Site; the agent prompt is the same on the home page and in `llms.txt`, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on both only with `CONSOLE_LIVE=1`. The harness page is linked from the header and the home page, and its usage push part shows Coming until `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
 
 ## Deploy
 

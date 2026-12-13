@@ -7,7 +7,8 @@ These apply only to work in `more-than-code/skill-forge-site`, the public landin
 - Work items: Defect Drainer project "Skill Forge" (prj_04cbc9005cfa7d06). Every fix or feature starts from an item there.
 - Gates, in this order: `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm test`, `pnpm build`, `pnpm guard`.
   Before a change that touches the console flag, also run `CONSOLE_LIVE=1 pnpm build && pnpm guard`.
-- The Site is static: no client JavaScript on any page except `/search` (`static/search.js`), no inline styles.
+- The Site is static: no client JavaScript on any page except `/search` (`static/search.js`) and GoatCounter's
+  `count.js` (visit counting, every page, its hosts only in the CSP), no inline styles.
 - English only. No CJK text on any page; the guard fails the build if one reaches the output.
 - Design tokens: edit `src/lib/tokens/tokens.json`, then regenerate `tokens.css` and run the token check (README).
   Never edit `tokens.css` by hand.
