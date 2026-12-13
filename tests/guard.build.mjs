@@ -235,3 +235,16 @@ test('every page with a canonical URL names the brand link-preview image for Ope
 		assert.match(html, /<meta property="og:image:alt" content="[^"]+"/, f);
 	}
 });
+
+test("every page's header links to GitHub with the GitHub mark and an accessible label, not a text link", () => {
+	const pages = files.filter((f) => f.endsWith('.html'));
+	for (const f of pages) {
+		const header = read(f).match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
+		assert.match(
+			header,
+			/<a class="github[^"]*" href="https:\/\/github\.com\/more-than-code\/skill-forge" aria-label="Skill Forge on GitHub"><svg[^>]*aria-hidden="true"/,
+			f
+		);
+		assert.doesNotMatch(header, />GitHub<\/a>/, `${f}: no GitHub text link`);
+	}
+});
