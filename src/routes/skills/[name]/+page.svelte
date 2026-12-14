@@ -1,13 +1,14 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import Showcase from '$lib/Showcase.svelte';
-	import { catalog, formatDate, showcaseOf } from '$lib/catalog';
+	import { catalog, formatDate, requiresOf, showcaseOf } from '$lib/catalog';
 	import { keepCommands, sourceUrl, tryOncePrompt } from '$lib/links';
 	import { skillLine } from '$lib/groups.js';
 
 	let { data } = $props();
 	const skill = $derived(data.skill);
 	const showcase = $derived(showcaseOf(skill));
+	const requires = $derived(requiresOf(skill));
 	const manifest = $derived(`"${skill.name}": "^${skill.version}"`);
 </script>
 
@@ -19,6 +20,7 @@
 <p><a class="tap" href="/skills">All skills</a></p>
 <h1>{skill.name} <span class="muted version">{skill.version}</span></h1>
 <p class="summary">{skillLine(skill.name)}</p>
+{#if requires}<p class="requires"><span class="chip">Requires {requires}</span></p>{/if}
 <p class="muted dates">
 	Added <time datetime={skill.added}>{formatDate(skill.added)}</time>
 	{#if formatDate(skill.added) !== formatDate(skill.updated)}· Updated <time datetime={skill.updated}>{formatDate(skill.updated)}</time>{/if}

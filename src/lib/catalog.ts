@@ -67,6 +67,12 @@ export type Showcase = {
 	inAction: ShowcaseItem[];
 };
 
+/** The product or connector a skill needs to work ("Briefed connector"), or null for a general skill.
+ *  Snapshots from before the registry's `requires` field have no key at all. */
+export function requiresOf(skill: Skill): string | null {
+	return (skill as { requires?: string | null }).requires ?? null;
+}
+
 export function showcaseOf(skill: Skill): Showcase | null {
 	return (skill.showcase as Showcase | null) ?? null;
 }
