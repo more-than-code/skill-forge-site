@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import SkillList from '$lib/SkillList.svelte';
+	import SearchResults from '$lib/SearchResults.svelte';
 	import GroupIcon from '$lib/GroupIcon.svelte';
 	import { catalog, changeLabel, formatDate, recentSkills, snapshotDate, tagCounts } from '$lib/catalog';
 	import { groupSkills } from '$lib/groups.js';
@@ -13,17 +14,22 @@
 	description="Every skill in the Skill Forge public catalog, grouped by what it is for, with its version and a one-line summary."
 	path="/skills"
 />
+<!-- /search.js lists matches under the field as you type; without it, Search opens /search. -->
+<svelte:head>
+	<script src="/search.js" defer></script>
+</svelte:head>
 
 <h1>Skills</h1>
 <p class="muted">
 	{catalog.counts.skills} skills in the public catalog, as of {snapshotDate()}, grouped by what they are for.
 </p>
 
-<form class="find" role="search" action="/search" method="get">
-	<label class="visually-hidden" for="find-q">Search skills</label>
-	<input id="find-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search skills, tags and groups" />
+<form id="search-form" class="find" role="search" action="/search" method="get">
+	<label class="visually-hidden" for="search-q">Search skills</label>
+	<input id="search-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search skills, tags and groups" />
 	<button class="button" type="submit">Search</button>
 </form>
+<SearchResults />
 
 <section class="recent" aria-labelledby="recent">
 	<h2 id="recent">Recently added or updated</h2>

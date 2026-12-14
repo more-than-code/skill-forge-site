@@ -1,7 +1,8 @@
 // Search for the Site, run in the browser. The only script the Site ships (tests/guard.build.mjs).
-// It fetches the build-time index /search-index.json and lists matches on /search as you type.
+// It fetches the build-time index /search-index.json and lists matches as you type, on /search and on
+// /skills (the elements in src/lib/SearchResults.svelte).
 // Results are built as DOM nodes with textContent, never parsed as markup. Without this script,
-// /search shows a fallback note.
+// /search shows a fallback note and the Skills page's form opens /search.
 (() => {
 	const form = document.getElementById('search-form');
 	const input = document.getElementById('search-q');
