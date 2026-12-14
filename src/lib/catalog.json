@@ -1,8 +1,8 @@
 {
 	"source": {
 		"repo": "more-than-code/skill-forge",
-		"commit": "8b9f33d03b62f2bbc2abf5e4b80901ebe5614a98",
-		"committedAt": "2026-12-13T19:18:11+00:00"
+		"commit": "41fdeffa9e66e8e0ec0978c731aa56bef1544be2",
+		"committedAt": "2026-12-14T01:17:24+00:00"
 	},
 	"registryVersion": "1.4.0",
 	"skills": [
@@ -26,6 +26,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -48,6 +49,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -71,6 +73,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -92,6 +95,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -121,6 +125,7 @@
 				"author": "Sergey Skripko",
 				"license": "MIT"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -149,6 +154,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": {
 				"value": "Brands hand over one to four colours; a deck or report needs about a dozen. This skill derives the rest in a fixed, checkable way, so every slide uses named roles and the result is readable before anyone looks.",
 				"howItWorks": {
@@ -284,6 +290,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -306,6 +313,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -328,6 +336,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -354,6 +363,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": {
 				"value": "Every thread in a Project starts with the same rules, skills and subagents, each loaded once. When one is missing or doubled, the steward names the layer at fault and drafts the exact fix for whoever can make it.",
 				"howItWorks": null,
@@ -623,6 +633,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -647,6 +658,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -669,6 +681,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -691,6 +704,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -715,6 +729,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -737,6 +752,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -758,6 +774,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -787,6 +804,7 @@
 				"author": "Sergey Skripko",
 				"license": "MIT"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -808,6 +826,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -830,6 +849,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -854,6 +874,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": "Defect Drainer",
 			"showcase": null
 		},
 		{
@@ -879,6 +900,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": "Defect Drainer",
 			"showcase": null
 		},
 		{
@@ -902,6 +924,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": "Defect Drainer connector",
 			"showcase": {
 				"value": "Every piece of work a session does shows up in Defect Drainer, from filing to resolution, and is verified by DD's own checks and reviewer before it counts as fixed, with a record of which skills did the work.",
 				"howItWorks": null,
@@ -1116,6 +1139,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1138,6 +1162,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1160,6 +1185,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1183,6 +1209,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": "Claude Design",
 			"showcase": null
 		},
 		{
@@ -1207,6 +1234,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": "Claude Design",
 			"showcase": null
 		},
 		{
@@ -1229,6 +1257,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1255,6 +1284,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1277,6 +1307,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1305,6 +1336,7 @@
 				"author": "Sergey Skripko",
 				"license": "MIT"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1327,6 +1359,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1352,6 +1385,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1373,6 +1407,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1396,6 +1431,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1420,6 +1456,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1443,6 +1480,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1469,6 +1507,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1494,6 +1533,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1517,6 +1557,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": {
 				"value": "A product site that sells what the team saves or wins, shows each point with a picture, and says only what ships today, with every claim traced to the code in a claims ledger.",
 				"howItWorks": {
@@ -1599,6 +1640,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1621,6 +1663,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1649,6 +1692,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": {
 				"value": "Retire a laptop without losing work: everything worth keeping reaches your repos, your tracker and your cloud workspace first.",
 				"howItWorks": null,
@@ -1934,6 +1978,31 @@
 			}
 		},
 		{
+			"name": "operation-coverage",
+			"version": "0.1.0",
+			"tags": [
+				"mcp",
+				"console",
+				"agents",
+				"review",
+				"design"
+			],
+			"description": "Make sure every operation of a product can be done both in its console and through its MCP tools, so neither a person nor an agent gets stuck. One operation list, two parts: the Console part checks each operation has a page or form and shows every value the next step needs; the MCP part checks each has a tool, a read-back tool, and a console link only where a person must approve. Design mode ships both paths in the same PR or files the gap; Review mode rebuilds both lists from routes and tools and marks an operation on one path with no filed gap CHANGES NEEDED. Activate when a feature, route, page, form, setup flow or MCP tool adds or changes an operation, when reviewing one, when a person or agent had to use the other path or a browser to finish a job, or when asked if a product is agent-ready or console-complete. Not for which features users expect (product-completeness), mirrored clients (product-parity), MCP auth plumbing (product-family-stack) or contract changes (contract-change).",
+			"path": "inventory/skills/operation-coverage",
+			"files": [
+				"SKILL.md"
+			],
+			"added": "2026-12-14T00:49:19+00:00",
+			"updated": "2026-12-14T00:49:19+00:00",
+			"origin": {
+				"official": true,
+				"author": "Skill Forge",
+				"license": "Apache-2.0"
+			},
+			"requires": null,
+			"showcase": null
+		},
+		{
 			"name": "performance-analysis",
 			"version": "0.1.0",
 			"tags": [
@@ -1952,6 +2021,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -1974,6 +2044,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2005,6 +2076,7 @@
 				"author": "Sergey Skripko",
 				"license": "MIT"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2030,6 +2102,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2053,6 +2126,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2083,6 +2157,7 @@
 				"author": "Sergey Skripko",
 				"license": "MIT"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2106,11 +2181,12 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
 			"name": "product-completeness",
-			"version": "0.1.0",
+			"version": "0.1.1",
 			"tags": [
 				"review",
 				"ux",
@@ -2124,17 +2200,18 @@
 				"SKILL.md"
 			],
 			"added": "2026-12-06T01:48:16+00:00",
-			"updated": "2026-12-06T01:48:16+00:00",
+			"updated": "2026-12-14T00:49:19+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
 			"name": "product-family-stack",
-			"version": "0.2.0",
+			"version": "0.2.1",
 			"tags": [
 				"architecture",
 				"frontend",
@@ -2150,12 +2227,13 @@
 				"SKILL.md"
 			],
 			"added": "2026-12-01T10:05:15+00:00",
-			"updated": "2026-12-06T09:49:10+00:00",
+			"updated": "2026-12-14T00:49:19+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2200,6 +2278,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2221,6 +2300,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2243,6 +2323,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": {
 				"value": "A calm, dense interface people can look at all day: greyscale first, hairlines instead of shadows, one primary action per page, and a checklist to review a diff or a screenshot against.",
 				"howItWorks": {
@@ -2325,11 +2406,12 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
 			"name": "review-checklist",
-			"version": "0.1.2",
+			"version": "0.1.3",
 			"tags": [
 				"review",
 				"review-lens"
@@ -2340,12 +2422,13 @@
 				"SKILL.md"
 			],
 			"added": "2026-11-27T20:27:00+13:00",
-			"updated": "2026-11-30T11:43:22+13:00",
+			"updated": "2026-12-14T00:49:19+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2371,6 +2454,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2395,6 +2479,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2419,6 +2504,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2444,6 +2530,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2468,6 +2555,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2490,6 +2578,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2512,6 +2601,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2537,6 +2627,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2559,11 +2650,12 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
 			"name": "skill-forge-authoring",
-			"version": "0.5.1",
+			"version": "0.5.2",
 			"tags": [
 				"skill-forge",
 				"agent-facing",
@@ -2577,12 +2669,13 @@
 				"WRITING.md"
 			],
 			"added": "2026-07-18T12:03:49+12:00",
-			"updated": "2026-11-30T19:42:16+13:00",
+			"updated": "2026-12-14T00:26:18+00:00",
 			"origin": {
 				"official": true,
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2605,6 +2698,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": {
 				"value": "Projects get the skills they need from plugins and public repos without loading whole plugins account-wide, and every imported skill keeps its source, commit and licence so updates and credit stay traceable.",
 				"howItWorks": null,
@@ -2819,6 +2913,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2841,6 +2936,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2863,6 +2959,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2885,6 +2982,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2906,6 +3004,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": "Briefed connector",
 			"showcase": null
 		},
 		{
@@ -2928,6 +3027,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2949,6 +3049,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -2972,6 +3073,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": "Tutored connector",
 			"showcase": null
 		},
 		{
@@ -2998,6 +3100,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": {
 				"value": "Every colour, type size, spacing step, radius and motion value lives in one token file, in light and dark, and its checker fails (exit 1) when a declared colour pair drops below WCAG AA in either theme.",
 				"howItWorks": {
@@ -3094,6 +3197,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -3120,6 +3224,7 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -3142,6 +3247,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -3164,6 +3270,7 @@
 				"author": "Anthropic",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		},
 		{
@@ -3186,11 +3293,12 @@
 				"author": "Skill Forge",
 				"license": "Apache-2.0"
 			},
+			"requires": null,
 			"showcase": null
 		}
 	],
 	"counts": {
-		"skills": 83,
+		"skills": 84,
 		"subagentSets": 4,
 		"hookSets": 2,
 		"instructionVariants": 2

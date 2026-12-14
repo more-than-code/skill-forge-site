@@ -45,6 +45,7 @@ export const SKILL_GROUPS = {
 	'frontend-engineering': { group: 'design', line: 'Review frontend architecture, state, accessibility and styling.' },
 	'phone-usability': { group: 'design', line: 'Make web pages work on a phone: menus, tables, tap targets, forms.' },
 	'product-completeness': { group: 'design', line: 'Check a product has the everyday features users of its kind expect.' },
+	'operation-coverage': { group: 'design', line: 'Check every operation works both in the console and through MCP tools.' },
 	'design-sync-flutter': { group: 'design', line: 'Sync a Flutter design system to Claude Design.' },
 	'design-sync-svelte': { group: 'design', line: 'Sync a Svelte design system to Claude Design.' },
 	'product-parity': { group: 'design', line: 'Check that a ported client matches its source, screen by screen.' },
