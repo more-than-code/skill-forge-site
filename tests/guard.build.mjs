@@ -179,6 +179,7 @@ test('Pages files: 404 page, headers, robots, llms.txt and no redirects', () => 
 	assert.match(read('404.html'), /href="\/_app\//, '404.html uses absolute asset URLs');
 	assert.ok(!files.includes('_redirects'));
 	assert.match(read('_headers'), /X-Content-Type-Options: nosniff/);
+	assert.match(read('_headers'), /^  Strict-Transport-Security: max-age=31536000$/m); // HTTPS only (DD vcbw)
 	assert.match(read('robots.txt'), /^Sitemap: https:\/\/[^\s]+\/sitemap\.xml$/m);
 	assert.match(read('llms.txt'), /^# Skill Forge\n/);
 });
