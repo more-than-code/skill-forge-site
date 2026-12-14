@@ -1,9 +1,10 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
+	import SearchResults from '$lib/SearchResults.svelte';
 	import { catalog } from '$lib/catalog';
 </script>
 
-<!-- The one page that loads a script: /search.js searches /search-index.json in the browser. -->
+<!-- /search.js searches /search-index.json in the browser (it also runs on /skills). -->
 <Head
 	title="Search · Skill Forge Cloud"
 	description="Search the Skill Forge public catalog: skills, tags, groups and pages."
@@ -23,8 +24,7 @@
 	</div>
 </form>
 
-<p id="search-status" class="muted" role="status" aria-live="polite"></p>
-<ul id="search-results" class="results" role="list"></ul>
+<SearchResults />
 
 <div id="search-fallback" class="panel fallback">
 	<p>Search runs in your browser and needs JavaScript. You can still find every skill:</p>
@@ -61,42 +61,6 @@
 	input:focus-visible {
 		outline: var(--focus-width) solid var(--focus);
 		outline-offset: var(--focus-offset);
-	}
-
-	.results {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: var(--space-2);
-	}
-
-	/* Rows are created by /search.js, so these rules reach them through :global. */
-	.results :global(li) {
-		padding: var(--space-3) var(--space-4);
-		background: var(--surface);
-		box-shadow: var(--edge);
-		border-radius: var(--r-md);
-	}
-
-	.results :global(a) {
-		font-weight: var(--fw-bold);
-	}
-
-	.results :global(.kind) {
-		display: inline-block;
-		min-width: 3.5rem;
-		margin-right: var(--space-2);
-		color: var(--ink-2);
-		font-size: var(--fs-xs);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-	}
-
-	.results :global(p) {
-		margin: var(--space-1) 0 0;
-		color: var(--ink-2);
-		font-size: var(--fs-sm);
 	}
 
 	.fallback {

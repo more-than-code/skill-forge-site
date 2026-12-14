@@ -46,18 +46,22 @@ const ALLOWED_URL = [
 	/^http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9$/
 ];
 
-// The Site's one script: search.js, loaded only by /search with a single external tag. Every page also
+// The Site's one script: search.js, loaded only by /search and /skills with a single external tag. Every page also
 // loads GoatCounter's count.js for visit counting, the one third-party script.
 const SEARCH_TAG = '<script src="/search.js" defer=""></script>';
 const COUNT_TAG = '<script data-goatcounter="https://skillforge.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>';
 
-test('the only JavaScript is search.js on /search and GoatCounter on every page; no SvelteKit client data ships', () => {
+test('the only JavaScript is search.js on /search and /skills and GoatCounter on every page; no SvelteKit client data ships', () => {
 	assert.deepEqual(files.filter((f) => f.endsWith('.js') || f.endsWith('__data.json') || f.endsWith('version.json')), ['search.js']);
 	// No markup file (svg, xml, css, txt, headers) may carry a script at all.
 	for (const f of text.filter((f) => !/\.(html|js|json)$/.test(f))) assert.doesNotMatch(read(f), /<script/i, f);
 	for (const f of text.filter((f) => f.endsWith('.html'))) {
 		const tags = read(f).match(/<script\b[^>]*>[\s\S]*?<\/script>|<script\b[^>]*>/gi) ?? [];
-		assert.deepEqual(tags, f === 'search.html' ? [COUNT_TAG, SEARCH_TAG] : [COUNT_TAG], f);
+		assert.deepEqual(tags, ['search.html', 'skills.html'].includes(f) ? [COUNT_TAG, SEARCH_TAG] : [COUNT_TAG], f);
+	}
+	// search.js does nothing unless the page has all four of its elements: both pages filter as you type.
+	for (const f of ['search.html', 'skills.html']) {
+		for (const id of ['search-form', 'search-q', 'search-status', 'search-results']) assert.match(read(f), new RegExp(`id="${id}"`), `${f} #${id}`);
 	}
 	assert.doesNotMatch(read('search.js'), /innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function|document\.write/, 'search.js builds results with textContent only');
 	// Beyond the Site itself, the CSP allows only GoatCounter: its script host and its count endpoint.
