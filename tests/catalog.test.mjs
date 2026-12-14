@@ -103,6 +103,18 @@ test('buildCatalog labels own skills official under the registry licence and ups
 	assert.throws(() => buildCatalog(registry([skill()]), read, undefined), /bad registry licence/);
 });
 
+test('buildCatalog carries a skill\'s requires as plain text, null when it has none', () => {
+	const catalog = buildCatalog(registry([skill(), skill({ name: 'notes', requires: 'Briefed connector' })]), read, LIC);
+	assert.deepEqual(
+		Object.fromEntries(catalog.skills.map((s) => [s.name, s.requires])),
+		{ 'b-skill': null, notes: 'Briefed connector' }
+	);
+	for (const requires of ['', ' Briefed', 'Briefed ', '<b>Briefed</b>', 'a\nb', 'x'.repeat(61), 42, null]) {
+		assert.throws(() => buildCatalog(registry([skill({ requires })]), read, LIC), /bad requires/, JSON.stringify(requires));
+	}
+	assert.doesNotThrow(() => buildCatalog(registry([skill({ requires: 'x'.repeat(60) })]), read, LIC));
+});
+
 test('repoLicense reads Apache 2.0 and MIT LICENSE files', () => {
 	assert.equal(repoLicense('                                 Apache License\n                           Version 2.0, January 2004\n'), 'Apache-2.0');
 	assert.equal(repoLicense('MIT License\n\nCopyright (c) 2026 x\n\nPermission is hereby granted, free of charge'), 'MIT');
@@ -131,6 +143,7 @@ test('the committed snapshot is well formed', () => {
 		assert.ok(Date.parse(s.added) <= Date.parse(s.updated), `${s.name}: added before updated`);
 		assert.equal(typeof s.origin?.official, 'boolean', `${s.name}: origin`);
 		assert.ok(s.origin.author && s.origin.license, `${s.name}: author and licence`);
+		if (s.requires !== null && s.requires !== undefined) assert.match(s.requires, PATTERNS.REQUIRES, `${s.name}: requires`);
 		for (const item of s.showcase?.inAction ?? []) {
 			assert.ok(['image', 'excerpt', 'swatches'].includes(item.kind), `${s.name}: item kind`);
 			if (item.kind === 'image') assert.match(item.file, SHOWCASE_PATTERNS.IMAGE_FILE);

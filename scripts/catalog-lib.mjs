@@ -9,7 +9,10 @@ const FILE_PATH = /^(?!.*(^|\/)\.\.?(\/|$))[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/
 
 // A git committer date (git log --format=%cI): when a skill was added and last changed.
 const DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/;
-export const PATTERNS = { NAME, VERSION, SKILL_PATH, FILE_PATH, DATE };
+// The product or connector a skill needs (skill-forge registry `requires`, DD 588y): plain words only,
+// since it reaches pages and llms.txt as text.
+const REQUIRES = /^[A-Za-z0-9](?:[A-Za-z0-9 .&+'()-]{0,58}[A-Za-z0-9.)])?$/;
+export const PATTERNS = { NAME, VERSION, SKILL_PATH, FILE_PATH, DATE, REQUIRES };
 
 /**
  * The `description` from a SKILL.md YAML frontmatter block. Handles the forms the registry uses:
@@ -99,6 +102,9 @@ export function buildCatalog(registry, readSkill, license) {
 			if (!description) throw new Error(`no description in ${skill.name}/SKILL.md`);
 			const shown = englishOnly(description, skill.name);
 			for (const file of files) if (!FILE_PATH.test(file)) throw new Error(`bad file in ${skill.name}: ${file}`);
+			if (skill.requires !== undefined && !(typeof skill.requires === 'string' && REQUIRES.test(skill.requires))) {
+				throw new Error(`bad requires for ${skill.name}: ${skill.requires}`);
+			}
 			return {
 				name: skill.name,
 				version: skill.version,
@@ -109,6 +115,7 @@ export function buildCatalog(registry, readSkill, license) {
 				added,
 				updated,
 				origin: skillOrigin(skill.upstream, skill.name, license),
+				requires: skill.requires ?? null,
 				showcase: showcase ? checkShowcase(showcase, skill.name) : null
 			};
 		})

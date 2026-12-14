@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { catalog, findSkill } from '$lib/catalog';
+import { catalog, findSkill, requiresOf } from '$lib/catalog';
 import { SITE_URL, keepCommands, rawUrl, tryOncePrompt } from '$lib/links';
 import type { EntryGenerator, RequestHandler } from './$types';
 
@@ -13,13 +13,14 @@ export const GET: RequestHandler = ({ params }) => {
 	const skill = findSkill(params.name);
 	if (!skill) error(404, 'Not found');
 	const commit = catalog.source.commit;
+	const requires = requiresOf(skill);
 	const files = skill.files.map((file) => `- ${file}: ${rawUrl(commit, `${skill.path}/${file}`)}`).join('\n');
 	const body = `# ${skill.name} ${skill.version} (Skill Forge)
 
 > ${skill.description}
 
 - Skill page: ${SITE_URL}/skills/${skill.name}
-- Version ${skill.version}, at commit ${commit} of ${catalog.source.repo}
+- Version ${skill.version}, at commit ${commit} of ${catalog.source.repo}${requires ? `\n- Requires: ${requires} (the skill does not work without it)` : ''}
 
 If a person pasted "${tryOncePrompt(skill.name)}", use the skill for their current task only:
 

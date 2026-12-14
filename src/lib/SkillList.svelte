@@ -1,9 +1,11 @@
 <script lang="ts">
 	import type { Skill } from './catalog';
 	import GroupIcon from './GroupIcon.svelte';
+	import { requiresOf } from './catalog';
 	import { skillGroup, skillLine } from './groups.js';
 
-	// One row per skill: the group's icon, the name, the version, who it is by and one short line.
+	// One row per skill: the group's icon, the name, the version, who it is by, the product it needs (if any)
+	// and one short line.
 	// The full description and the licence are on the skill's own page. Under a group heading the icon
 	// only repeats the heading; elsewhere (showGroup) the row names its group in words, since a phone
 	// cannot hover to read an icon's title.
@@ -19,6 +21,7 @@
 				<a class="name tap" href="/skills/{skill.name}">{skill.name}</a>
 				<span class="muted version">{skill.version}</span>
 				<span class="chip origin" class:official={skill.origin.official}>{skill.origin.official ? 'Official' : `By ${skill.origin.author}`}</span>
+				{#if requiresOf(skill)}<span class="chip origin">Requires {requiresOf(skill)}</span>{/if}
 				<p>{#if showGroup && group}<span class="group">{group.title}.</span>{" "}{/if}{skillLine(skill.name)}</p>
 			</div>
 		</li>
