@@ -108,6 +108,7 @@ export const SKILL_GROUPS = {
 	'email-sequence': { group: 'marketing', line: 'Design multi-email sequences with copy, timing and branching.' },
 	'performance-report': { group: 'marketing', line: 'Report marketing results with trends and next steps.' },
 	'social-posts': { group: 'marketing', line: 'Plan and draft your own X and LinkedIn posts; you publish them.' },
+	'postiz': { group: 'marketing', line: 'Schedule and publish posts to 28+ channels through your Postiz account.' },
 	'seo-audit': { group: 'marketing', line: 'Keywords, on-page checks, content gaps and technical SEO.' },
 	'behavior-diagnosis': { group: 'marketing', line: 'Find why users do not take a target action, with COM-B.' },
 	'dark-pattern-check': { group: 'marketing', line: 'Check a flow against US, EU and UK consumer-protection rules.' },
