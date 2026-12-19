@@ -37,12 +37,12 @@ jobs:
           fetch-depth: 0
       # Fails when a tracked file is in no group of .github/path-gates.json or a glob matches nothing.
       - name: path map coverage
-        uses: more-than-code/product-kit/actions/path-gates@e7ed037f7566982c651ef6d0123c728bd16b064f # actions/path-gates/v0.1.0
+        uses: more-than-code/product-kit/actions/path-gates@d9013bbb7b70493c6df2044a45d0e56e95492c93 # actions/path-gates/v0.1.1
         with:
           coverage: 'true'
       - name: pick steps (path map)
         id: gates
-        uses: more-than-code/product-kit/actions/path-gates@e7ed037f7566982c651ef6d0123c728bd16b064f # actions/path-gates/v0.1.0
+        uses: more-than-code/product-kit/actions/path-gates@d9013bbb7b70493c6df2044a45d0e56e95492c93 # actions/path-gates/v0.1.1
         with:
           base: ''  # a pull request: its target branch
       - if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'install') }}
@@ -84,12 +84,12 @@ jobs:
           fetch-depth: 0
       # Fails when a tracked file is in no group of .github/path-gates.json or a glob matches nothing.
       - name: path map coverage
-        uses: more-than-code/product-kit/actions/path-gates@e7ed037f7566982c651ef6d0123c728bd16b064f # actions/path-gates/v0.1.0
+        uses: more-than-code/product-kit/actions/path-gates@d9013bbb7b70493c6df2044a45d0e56e95492c93 # actions/path-gates/v0.1.1
         with:
           coverage: 'true'
       - name: pick steps (path map)
         id: gates
-        uses: more-than-code/product-kit/actions/path-gates@e7ed037f7566982c651ef6d0123c728bd16b064f # actions/path-gates/v0.1.0
+        uses: more-than-code/product-kit/actions/path-gates@d9013bbb7b70493c6df2044a45d0e56e95492c93 # actions/path-gates/v0.1.1
         with:
           base: ${{ github.event_name == 'push' && 'origin/main' || '' }}
       - if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'install') }}
