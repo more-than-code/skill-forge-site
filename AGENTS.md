@@ -8,6 +8,10 @@ These apply only to work in `more-than-code/skill-forge-site`, the public landin
   footer or navigation, even a phone, layout or copy fix, and check the change against it.
 - Work items: Defect Drainer project "Skill Forge" (prj_04cbc9005cfa7d06). Every fix or feature starts from an item there.
 - Gates, in this order: `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm test`, `pnpm build`, `pnpm guard`.
+- Path map: `.github/path-gates.json` (Skill Forge core rule `gates`, skill `ci-gates`), read by `.github/scripts/path-gates.mjs`
+  as the first step of both CI jobs (`light` against the PR's base, `full` against `main`). Agent files (`AGENTS.md`,
+  `CLAUDE.md`, `.claude/`, `skill-forge.json` and its lock, `design/`) skip every step; `README.md` skips `check` and `test`
+  (the guard reads it); everything else runs every step. A tracked file in no group fails `pnpm test`: add it to a group.
   Before a change that touches the console flag, also run `CONSOLE_LIVE=1 pnpm build && pnpm guard`.
 - The Site is static: no client JavaScript on any page except `/search` and `/skills` (`static/search.js`) and GoatCounter's
   `count.js` (visit counting, every page, its hosts only in the CSP), no inline styles.
