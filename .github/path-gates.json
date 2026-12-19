@@ -1,22 +1,49 @@
 {
-  "checks": ["install", "check", "test", "build", "guard", "console-build"],
   "groups": [
     {
       "name": "agent files",
-      "paths": ["AGENTS.md", "CLAUDE.md", ".claude/**", "skill-forge.json", "skill-forge.lock.json", "design/**"],
-      "skip": ["install", "check", "test", "build", "guard", "console-build"]
+      "paths": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        ".claude/**",
+        "skill-forge.json",
+        "skill-forge.lock.json",
+        "design/**"
+      ],
+      "skip": [
+        "install",
+        "check",
+        "test",
+        "build",
+        "guard",
+        "console-build"
+      ]
     },
     {
       "name": "readme",
-      "paths": ["README.md"],
-      "skip": ["check", "test"]
+      "paths": [
+        "README.md"
+      ],
+      "skip": [
+        "check",
+        "test"
+      ]
     },
     {
       "name": "site",
       "paths": [
-        "src/**", "static/**", "scripts/**", "tests/**",
-        "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".node-version",
-        "svelte.config.js", "vite.config.js", "tsconfig.json", ".gitignore",
+        "src/**",
+        "static/**",
+        "scripts/**",
+        "tests/**",
+        "package.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        ".node-version",
+        "svelte.config.js",
+        "vite.config.js",
+        "tsconfig.json",
+        ".gitignore",
         ".github/**"
       ],
       "skip": []

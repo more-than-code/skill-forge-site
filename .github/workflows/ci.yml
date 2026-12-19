@@ -3,9 +3,10 @@
 #   full:  every push to dev (required on a commit before main fast-forwards to it). A push to
 #          main is a fast-forward to a commit that already passed full on dev, so it runs nothing.
 # This workflow never deploys; Cloudflare Pages builds and deploys from its own Git integration.
-# Both jobs always run and report one result. Their first step picks the steps to run from the changed
-# paths (.github/path-gates.json, skill ci-gates): light diffs the PR's base branch, full diffs main,
-# so a change merged to dev and not yet released still runs every step. A manual run runs every step.
+# Both jobs always run and report one result. The product-kit path-gates action picks the steps to run
+# from the changed paths and .github/path-gates.json, read from the base (skill ci-gates): light diffs
+# the PR's base branch, full diffs main, so a change merged to dev and not yet released still runs
+# every step. A manual run runs every step.
 name: ci
 
 on:
@@ -34,34 +35,39 @@ jobs:
           persist-credentials: false
           # The path map diffs the head against its base branch.
           fetch-depth: 0
+      # Fails when a tracked file is in no group of .github/path-gates.json or a glob matches nothing.
+      - name: path map coverage
+        uses: more-than-code/product-kit/actions/path-gates@e7ed037f7566982c651ef6d0123c728bd16b064f # actions/path-gates/v0.1.0
+        with:
+          coverage: 'true'
       - name: pick steps (path map)
         id: gates
-        env:
-          BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
-        run: node .github/scripts/path-gates.mjs "$BASE" >> "$GITHUB_OUTPUT"
-      - if: steps.gates.outputs.install != 'false'
+        uses: more-than-code/product-kit/actions/path-gates@e7ed037f7566982c651ef6d0123c728bd16b064f # actions/path-gates/v0.1.0
+        with:
+          base: ''  # a pull request: its target branch
+      - if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'install') }}
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10.28.0
-      - if: steps.gates.outputs.install != 'false'
+      - if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'install') }}
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: pnpm
       - name: install
-        if: steps.gates.outputs.install != 'false'
+        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'install') }}
         run: pnpm install --frozen-lockfile
       - name: check
-        if: steps.gates.outputs.check != 'false'
+        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'check') }}
         run: pnpm check
       - name: test
-        if: steps.gates.outputs.test != 'false'
+        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'test') }}
         run: pnpm test
       - name: build (console flag off)
-        if: steps.gates.outputs.build != 'false'
+        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'build') }}
         run: pnpm build
       - name: guard
-        if: steps.gates.outputs.guard != 'false'
+        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'guard') }}
         run: pnpm guard
 
   full:
@@ -76,37 +82,42 @@ jobs:
           persist-credentials: false
           # The path map diffs the head against its base branch.
           fetch-depth: 0
+      # Fails when a tracked file is in no group of .github/path-gates.json or a glob matches nothing.
+      - name: path map coverage
+        uses: more-than-code/product-kit/actions/path-gates@e7ed037f7566982c651ef6d0123c728bd16b064f # actions/path-gates/v0.1.0
+        with:
+          coverage: 'true'
       - name: pick steps (path map)
         id: gates
-        env:
-          BASE: ${{ github.event_name == 'push' && 'origin/main' || '' }}
-        run: node .github/scripts/path-gates.mjs "$BASE" >> "$GITHUB_OUTPUT"
-      - if: steps.gates.outputs.install != 'false'
+        uses: more-than-code/product-kit/actions/path-gates@e7ed037f7566982c651ef6d0123c728bd16b064f # actions/path-gates/v0.1.0
+        with:
+          base: ${{ github.event_name == 'push' && 'origin/main' || '' }}
+      - if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'install') }}
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10.28.0
-      - if: steps.gates.outputs.install != 'false'
+      - if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'install') }}
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: pnpm
       - name: install
-        if: steps.gates.outputs.install != 'false'
+        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'install') }}
         run: pnpm install --frozen-lockfile
       - name: check
-        if: steps.gates.outputs.check != 'false'
+        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'check') }}
         run: pnpm check
       - name: test
-        if: steps.gates.outputs.test != 'false'
+        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'test') }}
         run: pnpm test
       - name: build (console flag off)
-        if: steps.gates.outputs.build != 'false'
+        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'build') }}
         run: pnpm build
       - name: guard
-        if: steps.gates.outputs.guard != 'false'
+        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'guard') }}
         run: pnpm guard
       - name: build and guard (console flag on)
-        if: steps.gates.outputs.console-build != 'false'
+        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'console-build') }}
         env:
           CONSOLE_LIVE: '1'
         run: pnpm build && pnpm guard
