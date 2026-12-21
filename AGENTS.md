@@ -7,12 +7,11 @@ These apply only to work in `more-than-code/skill-forge-site`, the public landin
 - Load the `landing-page` skill (declared in `skill-forge.json`) before any change to the Site's pages, header,
   footer or navigation, even a phone, layout or copy fix, and check the change against it.
 - Work items: Defect Drainer project "Skill Forge" (prj_04cbc9005cfa7d06). Every fix or feature starts from an item there.
-- Gates, in this order: `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm test`, `pnpm build`, `pnpm guard`.
+- Gates: the list under "Merging into dev" below, in that order.
 - Path map: `.github/path-gates.json` (Skill Forge core rule `gates`, skill `ci-gates`), read from the base by the product-kit
-  `path-gates` action (pinned by SHA) as the first step of both CI jobs (`light` against the PR's base, `full` against `main`). Agent files (`AGENTS.md`,
+  `path-gates` action (pinned by SHA) as the first step of the CI job `full` (on the release PR, against `main`). Agent files (`AGENTS.md`,
   `CLAUDE.md`, `.claude/`, `skill-forge.json` and its lock, `design/`) skip every step; `README.md` skips `check` and `test`
-  (the guard reads it); everything else runs every step. A tracked file in no group fails the jobs' coverage step: add it to a group.
-  Before a change that touches the console flag, also run `CONSOLE_LIVE=1 pnpm build && pnpm guard`.
+  (the guard reads it); everything else runs every step. A tracked file in no group fails the job's coverage step: add it to a group.
 - The Site is static: no client JavaScript on any page except `/search` and `/skills` (`static/search.js`) and GoatCounter's
   `count.js` (visit counting, every page, its hosts only in the CSP), no inline styles.
 - English only. No CJK text on any page; the guard fails the build if one reaches the output.
@@ -21,3 +20,25 @@ These apply only to work in `more-than-code/skill-forge-site`, the public landin
 - `src/lib/catalog.json` and `static/showcase/` come from `pnpm catalog <skill-forge checkout>`: refresh them
   together, never edit them by hand.
 - Registry skills come from `skill-forge.json`; `.agents/skills/` copies are generated and git-ignored.
+
+## Merging into dev
+
+CI runs only on the release path: a pull request from `dev` into `main`, a push to `main` and a manual run
+(`workflow_dispatch`), on GitHub-hosted runners (a public repo: never the shared self-hosted one). Pull requests into
+`dev` run no CI and no check is required on `dev`, so the gates run on a machine before each merge.
+
+- **Gates**, the same set CI runs on a release, every step included:
+  1. `pnpm install --frozen-lockfile`
+  2. `pnpm check`
+  3. `pnpm test`
+  4. `pnpm build`
+  5. `pnpm guard`
+  6. `CONSOLE_LIVE=1 pnpm build && CONSOLE_LIVE=1 pnpm guard` (the flag must reach both)
+  7. `curl -fsSL https://raw.githubusercontent.com/more-than-code/product-kit/d9013bbb7b70493c6df2044a45d0e56e95492c93/actions/path-gates/index.mjs -o "${TMPDIR:-/tmp}/path-gates.mjs" && INPUT_COVERAGE=true node "${TMPDIR:-/tmp}/path-gates.mjs"`
+     (path map coverage, the action pinned in `ci.yml`)
+- **Author:** before opening the PR, merge the latest `origin/dev` into the branch and run every gate there.
+- **Merge:** an independent review thread, never the author, merges the PR into the latest `origin/dev` on its own machine,
+  runs every gate there, and merges only if all of them pass. If `dev` moves before the merge, it merges the new `dev` in
+  and runs the gates again. It never rebases a pushed branch.
+- **Release:** the release PR (`dev` into `main`) runs CI once on the combined diff; `main` fast-forwards to `dev` once its
+  `full` check is green. A red release run means a merge into `dev` skipped the gates: fix it on `dev` first, then release.
