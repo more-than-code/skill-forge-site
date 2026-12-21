@@ -1,19 +1,20 @@
-# Site gates (README.md). Two tiers:
-#   light: every pull request into dev or main (required to merge into dev).
-#   full:  every push to dev (required on a commit before main fast-forwards to it). A push to
-#          main is a fast-forward to a commit that already passed full on dev, so it runs nothing.
+# Site gates (AGENTS.md, "Merging into dev"). CI runs only on the release path:
+#   - a pull request from dev into main (the release PR), on the combined diff against main;
+#   - a push to main (every step);
+#   - a manual run (workflow_dispatch: every step).
+# Pull requests into dev run no CI and no check is required on dev: the review thread runs the same
+# gates on the PR merged into the latest origin/dev before it merges. main's ruleset requires `full`
+# on the commit it fast-forwards to; the release PR's run reports on that commit, dev's head.
 # This workflow never deploys; Cloudflare Pages builds and deploys from its own Git integration.
-# Both jobs always run and report one result. The product-kit path-gates action picks the steps to run
-# from the changed paths and .github/path-gates.json, read from the base (skill ci-gates): light diffs
-# the PR's base branch, full diffs main, so a change merged to dev and not yet released still runs
-# every step. A manual run runs every step.
+# The job always runs and reports one result. The product-kit path-gates action picks the steps to run
+# from the changed paths and .github/path-gates.json, read from the base (skill ci-gates).
 name: ci
 
 on:
-  push:
-    branches: [dev]
   pull_request:
-    branches: [dev, main]
+    branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions: {}
@@ -23,55 +24,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  light:
-    if: github.event_name == 'pull_request'
-    # A public repo: GitHub-hosted runners only, never the shared self-hosted one.
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # The path map diffs the head against its base branch.
-          fetch-depth: 0
-      # Fails when a tracked file is in no group of .github/path-gates.json or a glob matches nothing.
-      - name: path map coverage
-        uses: more-than-code/product-kit/actions/path-gates@d9013bbb7b70493c6df2044a45d0e56e95492c93 # actions/path-gates/v0.1.1
-        with:
-          coverage: 'true'
-      - name: pick steps (path map)
-        id: gates
-        uses: more-than-code/product-kit/actions/path-gates@d9013bbb7b70493c6df2044a45d0e56e95492c93 # actions/path-gates/v0.1.1
-        with:
-          base: ''  # a pull request: its target branch
-      - if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'install') }}
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.28.0
-      - if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'install') }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: pnpm
-      - name: install
-        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'install') }}
-        run: pnpm install --frozen-lockfile
-      - name: check
-        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'check') }}
-        run: pnpm check
-      - name: test
-        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'test') }}
-        run: pnpm test
-      - name: build (console flag off)
-        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'build') }}
-        run: pnpm build
-      - name: guard
-        if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'guard') }}
-        run: pnpm guard
-
   full:
-    if: github.event_name != 'pull_request'
     # A public repo: GitHub-hosted runners only, never the shared self-hosted one.
     runs-on: ubuntu-latest
     permissions:
@@ -91,7 +44,7 @@ jobs:
         id: gates
         uses: more-than-code/product-kit/actions/path-gates@d9013bbb7b70493c6df2044a45d0e56e95492c93 # actions/path-gates/v0.1.1
         with:
-          base: ${{ github.event_name == 'push' && 'origin/main' || '' }}
+          base: ''  # a pull request: its target branch; a push or a manual run: every step
       - if: ${{ !contains(fromJSON(steps.gates.outputs.skip), 'install') }}
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:

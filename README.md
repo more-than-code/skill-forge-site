@@ -170,8 +170,8 @@ robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'sel
 
 Cloudflare Pages builds this public repo through its Git integration: a push to `main` deploys
 production, a push to `dev` deploys a preview. Nobody holds a deploy token. CI
-(`.github/workflows/ci.yml`, GitHub-hosted runners) runs the `light` gates on pull requests and the `full` gates on pushes to `dev` (not `main`: it only fast-forwards to commits that passed `full` on `dev`), and never deploys.
-Each job first picks its steps from the changed paths (`.github/path-gates.json`, see AGENTS.md), always reporting one result;
+(`.github/workflows/ci.yml`, one job `full`, GitHub-hosted runners) runs only on the release path: a pull request from `dev` into `main`, a push to `main` and a manual run. Pull requests into `dev` run no CI; the reviewer runs the gates before each merge (AGENTS.md, "Merging into dev"). CI never deploys.
+The job first picks its steps from the changed paths (`.github/path-gates.json`, see AGENTS.md), always reporting one result;
 Pages runs the build and the guard too, so a build that fails the guard is never published.
 
 Pages project settings (set by the maintainer in the Cloudflare dashboard):
@@ -193,8 +193,8 @@ redeploy, only once the console accepts sign-ins.
 
 | Branch | How it moves | Required (GitHub ruleset) |
 |---|---|---|
-| `dev` | pull requests only | the `light` check: install, check, test, build and guard |
-| `main` | fast-forward from `dev`, no merge commits | the `full` check on that commit, from its push to `dev`: `light` plus build and guard with `CONSOLE_LIVE=1` |
+| `dev` | pull requests only, merged by a reviewer after the gates pass on its machine | no check |
+| `main` | fast-forward from `dev`, no merge commits | the `full` check on that commit, from the release PR (`dev` into `main`): install, check, test, build and guard, then build and guard with `CONSOLE_LIVE=1` |
 
 Both branches block force pushes and deletion. A push to `main` deploys production.
 
