@@ -31,7 +31,7 @@ CI runs only on the release path: a pull request from `dev` into `main`, a push 
   kit action CI uses on a release (a change no group lets skip runs everything). From the repository root,
   on the branch with the latest `origin/dev` merged in:
   ```sh
-  set -o pipefail
+  (set -eo pipefail   # stops at the first failing gate; exit 0 only if all pass
   P="${TMPDIR:-/tmp}/path-gates.mjs"; O="${TMPDIR:-/tmp}/path-gates.out"; : > "$O"
   curl -fsSL https://raw.githubusercontent.com/more-than-code/product-kit/d9013bbb7b70493c6df2044a45d0e56e95492c93/actions/path-gates/index.mjs -o "$P"
   INPUT_COVERAGE=true node "$P"                                 # map coverage: always
@@ -44,6 +44,7 @@ CI runs only on the release path: a pull request from `dev` into `main`, a push 
   skips build || pnpm build
   skips guard || pnpm guard
   skips console-build || { CONSOLE_LIVE=1 pnpm build && CONSOLE_LIVE=1 pnpm guard; }   # the flag must reach both
+  )
   ```
 - **Author:** before opening the PR, merge the latest `origin/dev` into the branch and run the gates there.
 - **Merge:** an independent review thread, never the author, merges the PR into the latest `origin/dev` on its own machine,
