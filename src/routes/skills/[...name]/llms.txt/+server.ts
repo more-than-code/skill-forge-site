@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { catalog, findSkill, requiresOf, skillRawUrl, skillSource } from '$lib/catalog';
-import { SITE_URL, keepCommands, tryOncePrompt } from '$lib/links';
+import { SITE_URL, keepCommands, skillFolder, tryOncePrompt } from '$lib/links';
 import type { EntryGenerator, RequestHandler } from './$types';
 
 export const prerender = true;
@@ -30,7 +30,7 @@ If a person pasted "${tryOncePrompt(skill.name)}", use the skill for their curre
 2. Change nothing in their repository to install it: no skill-forge.json entry, no copy in a skills folder of
    the repo, no lockfile.
 3. Reading the files is enough. Optionally, in a Claude cloud session or Claude Project thread, you may copy them
-   into ~/.claude/skills/${skill.name}/ so it loads as a skill for this session only (that folder is outside the
+   into ~/.claude/skills/${skillFolder(skill.name)}/ so it loads as a skill for this session only (that folder is outside the
    repo and goes with the session); leave that folder alone if it already exists.
 4. When the task is done, tell them how to keep it (below) if they want it again.
 

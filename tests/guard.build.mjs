@@ -149,6 +149,8 @@ test('every skill page offers Try it once and Keep it in your repo, and its llms
 		assert.ok(guide.startsWith(`# ${s.name} ${s.version} (Skill Forge)\n`), `${s.name}: guide title`);
 		assert.ok(guide.includes(prompt), `${s.name}: guide names the prompt`);
 		assert.ok(guide.includes(commands), `${s.name}: guide lists the commands`);
+		// Skills install into a folder of their short name, whatever the namespace.
+		assert.ok(guide.includes(`into ~/.claude/skills/${s.name.split('/').at(-1)}/ so`), `${s.name}: guide names the folder`);
 		// A third-party catalog skill is read from its author's repository at the catalog's pinned commit.
 		const raw = s.source ? `https://github.com/${s.source.repo}/raw/${s.source.commit}` : `${repo}/raw/${snapshot.source.commit}`;
 		for (const file of s.files) {
@@ -162,7 +164,10 @@ test('every skill page offers Try it once and Keep it in your repo, and its llms
 		}
 	}
 	assert.ok(read('llms.txt').includes(`${SITE_URL}/skills/security-baseline/llms.txt`), 'main llms.txt points at a skill guide');
-	assert.match(read('_headers'), /^\/skills\/:name\/llms\.txt\n  Content-Type: text\/plain; charset=utf-8$/m);
+	// A skill declared by its full name (<namespace>/<skill>) has its guide one folder deeper.
+	for (const path of ['/skills/:name/llms.txt', '/skills/:namespace/:name/llms.txt']) {
+		assert.ok(read('_headers').includes(`\n${path}\n  Content-Type: text/plain; charset=utf-8\n`), path);
+	}
 });
 
 test('a skill with a showcase shows each section it has, and every image it names is built', () => {

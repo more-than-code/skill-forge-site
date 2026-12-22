@@ -41,6 +41,9 @@ export const INSTALL_COMMAND = `npm install -g git+${REPO_URL}.git`;
 /** A skill's own guide for agents, served at /skills/<name>/llms.txt: how to use it once, or keep it. */
 export const skillGuideUrl = (name: string) => `${SITE_URL}/skills/${name}/llms.txt`;
 
+/** The folder a skill installs into: its short name, without the namespace of a full name (<namespace>/<skill>). */
+export const skillFolder = (name: string) => name.slice(name.lastIndexOf('/') + 1);
+
 /** "Try it once" on a skill page: the prompt to paste into an agent. Its guide says the same. */
 export const tryOncePrompt = (name: string) =>
 	`Read ${skillGuideUrl(name)} and use that skill for this task only. Do not add it to my repo.`;
