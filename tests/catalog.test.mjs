@@ -12,6 +12,7 @@ import {
 	buildCatalog,
 	checkImage,
 	checkShowcase,
+	cloudSkills,
 	englishOnly,
 	repoLicense,
 	frontmatterDescription,
@@ -135,7 +136,13 @@ test('the committed snapshot is well formed', () => {
 		// sitemap.xml, llms.txt and URLs unescaped.
 		assert.match(s.name, PATTERNS.NAME);
 		assert.match(s.version, PATTERNS.VERSION);
-		assert.match(s.path, PATTERNS.SKILL_PATH);
+		// A third-party catalog skill's path is in its author's repository, at its own pinned commit.
+		if (s.source) {
+			assert.match(s.source.repo, /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/, `${s.name}: source repo`);
+			assert.match(s.source.commit, /^[0-9a-f]{40}$/, `${s.name}: source commit`);
+			assert.match(s.path, PATTERNS.FILE_PATH);
+			assert.equal(s.origin.official, false, `${s.name}: a catalog skill is third-party`);
+		} else assert.match(s.path, PATTERNS.SKILL_PATH);
 		for (const tag of s.tags) assert.match(tag, PATTERNS.NAME);
 		for (const file of s.files) assert.match(file, PATTERNS.FILE_PATH);
 		assert.match(s.added, PATTERNS.DATE, `${s.name} added`);
@@ -435,4 +442,67 @@ test('checkShowcase keeps known icons on steps and side boxes, and refuses other
 	assert.equal(out.operation.outputs[0].icon, null);
 	data.operation.outputs[0].icon = 'rocket';
 	assert.throws(() => checkShowcase(data, 'x'), /outputs\[0\]\.icon must be one of/);
+});
+
+const PIN = 'a'.repeat(40);
+const row = (over = {}) => ({
+	name: 'postiz', version: '0.1.0', official: false, status: 'live', source: 'github:gitroomhq/postiz-agent', path: 'skills/postiz',
+	commit: PIN, license: 'AGPL-3.0', author: 'gitroomhq', tags: ['marketing'], summary: 'Schedule  posts.', requires: 'Postiz account',
+	files: { 'SKILL.md': 'sha256-x', 'ref/api.md': 'sha256-y' }, ...over
+});
+
+test('cloudSkills keeps live third-party rows the registry lacks, read from their own repository and commit', () => {
+	const seen = [];
+	const out = cloudSkills(
+		{ v: 1, skills: [row(), row({ name: 'official-one', official: true }), row({ name: 'waiting', status: 'superseded' }), row({ name: 'landing-page' })] },
+		new Set(['landing-page']),
+		(skill) => (seen.push(skill), DATES)
+	);
+	assert.deepEqual(out.skills.map((s) => s.name), ['postiz']);
+	assert.deepEqual(seen, [{ repo: 'gitroomhq/postiz-agent', commit: PIN, path: 'skills/postiz', files: ['SKILL.md', 'ref/api.md'] }]);
+	assert.deepEqual(out.skills[0], {
+		name: 'postiz', version: '0.1.0', source: { repo: 'gitroomhq/postiz-agent', commit: PIN }, tags: ['marketing'], description: 'Schedule posts.',
+		path: 'skills/postiz', files: ['SKILL.md', 'ref/api.md'], ...DATES, origin: { official: false, author: 'gitroomhq', license: 'AGPL-3.0' },
+		requires: 'Postiz account', showcase: null
+	});
+	// A requires too long for the chip is left out and named, not shown cut.
+	const long = cloudSkills({ v: 1, skills: [row({ requires: 'Node 22.19+, FFmpeg, npm; install with hyperframes-cli and hyperframes-registry' })] }, new Set(), () => DATES);
+	assert.equal(long.skills[0].requires, null);
+	assert.deepEqual(long.droppedRequires, ['postiz']);
+});
+
+test('cloudSkills refuses an answer or row the site could not show safely', () => {
+	const one = (over) => cloudSkills({ v: 1, skills: [row(over)] }, new Set(), () => DATES);
+	assert.throws(() => cloudSkills({ v: 2, skills: [] }, new Set(), () => DATES), /not a v1 catalog/);
+	assert.throws(() => one({ name: '<b>' }), /bad skill name/);
+	assert.throws(() => one({ version: '1.0' }), /bad version/);
+	assert.throws(() => one({ source: 'gitlab:x/y' }), /not from GitHub/);
+	assert.throws(() => one({ commit: 'main' }), /bad commit/);
+	assert.throws(() => one({ path: '../etc' }), /bad path/);
+	assert.throws(() => one({ files: { 'README.md': 'x' } }), /no SKILL.md/);
+	assert.throws(() => one({ files: { 'SKILL.md': 'x', '../x': 'y' } }), /bad file/);
+	assert.throws(() => one({ tags: ['../x'] }), /bad tag/);
+	assert.throws(() => one({ author: '<script>' }), /bad author/);
+	assert.throws(() => one({ summary: '' }), /no summary/);
+	assert.throws(() => one({ summary: 'Uses 主色 only 安静' }), /CJK/);
+	assert.throws(() => cloudSkills({ v: 1, skills: [row()] }, new Set(), () => ({ added: DATES.updated, updated: DATES.added })), /bad added\/updated/);
+});
+
+test('skillDates reads history at the given commit, not HEAD', () => {
+	const repo = mkdtempSync(join(tmpdir(), 'dates-rev-'));
+	const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' } }).trim();
+	try {
+		git('init', '-q');
+		mkdirSync(join(repo, 's'));
+		writeFileSync(join(repo, 's/SKILL.md'), 'one');
+		git('add', '.');
+		execFileSync('git', ['-C', repo, 'commit', '-qm', 'add'], { env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com', GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z' } });
+		const pin = git('rev-parse', 'HEAD');
+		writeFileSync(join(repo, 's/SKILL.md'), 'two');
+		execFileSync('git', ['-C', repo, 'commit', '-qam', 'change'], { env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com', GIT_COMMITTER_DATE: '2026-03-01T00:00:00Z' } });
+		assert.deepEqual(skillDates(repo, 's', ['SKILL.md'], pin), { added: '2026-01-01T00:00:00+00:00', updated: '2026-01-01T00:00:00+00:00' });
+		assert.equal(skillDates(repo, 's', ['SKILL.md']).updated, '2026-03-01T00:00:00+00:00');
+	} finally {
+		rmSync(repo, { recursive: true, force: true });
+	}
 });

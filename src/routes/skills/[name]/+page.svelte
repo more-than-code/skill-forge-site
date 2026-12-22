@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import Showcase from '$lib/Showcase.svelte';
-	import { catalog, formatDate, requiresOf, showcaseOf } from '$lib/catalog';
-	import { keepCommands, sourceUrl, tryOncePrompt } from '$lib/links';
+	import { formatDate, requiresOf, showcaseOf, skillFileUrl } from '$lib/catalog';
+	import { keepCommands, tryOncePrompt } from '$lib/links';
 	import { skillLine } from '$lib/groups.js';
 
 	let { data } = $props();
@@ -77,7 +77,7 @@
 <h2>Files</h2>
 <ul>
 	{#each skill.files as file (file)}
-		<li><a class="tap" href={sourceUrl(catalog.source.commit, `${skill.path}/${file}`)}><code>{file}</code></a></li>
+		<li><a class="tap" href={skillFileUrl(skill, file)}><code>{file}</code></a></li>
 	{/each}
 </ul>
 
