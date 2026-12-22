@@ -17,7 +17,8 @@ export const GROUPS = [
 	{ id: 'roles', title: 'Roles and teamwork', blurb: 'Several agent sessions, or an agent and a worker, sharing one product.' },
 	{ id: 'stack', title: 'Stack-specific', blurb: 'Rules for one platform, SDK or service.' },
 	{ id: 'data', title: 'Data and analysis', blurb: 'Queries, exploration, statistics, charts and checks before sharing.' },
-	{ id: 'marketing', title: 'Marketing and growth', blurb: 'Campaigns, content, social posts, video, SEO and reports.' }
+	{ id: 'marketing', title: 'Marketing and growth', blurb: 'Campaigns, content, social posts, video, SEO and reports.' },
+	{ id: 'jobs', title: 'Job search', blurb: 'Finding jobs that fit, applying to them and writing your CV.' }
 ];
 
 /** @type {Record<string, { group: string, line: string }>} */
@@ -83,9 +84,6 @@ export const SKILL_GROUPS = {
 	'product-family-stack': { group: 'stack', line: 'Conventions shared by a family of Go and SvelteKit SaaS products.' },
 	'go-engineering': { group: 'stack', line: 'Gates, tests, errors and module hygiene for Go repositories.' },
 	'course-notes': { group: 'stack', line: 'Turn a whole course into short study notes in Briefed.' },
-	'job-discovery': { group: 'stack', line: 'Find job postings that fit you, ranked with your Briefed career profile.' },
-	'job-application-pipeline': { group: 'stack', line: 'A steady daily routine for finding and applying to jobs.' },
-	'cv-writing': { group: 'stack', line: 'Write and tailor a CV grounded in your own career record.' },
 	'study-notes': { group: 'stack', line: 'Save a technical concept as a short study note in Briefed.' },
 	'tutored-harness': { group: 'stack', line: 'Send your own chat messages to Tutored as language practice.' },
 	'llm-integration': { group: 'stack', line: 'Validation and safe defaults for LLM calls in automated workflows.' },
@@ -119,6 +117,10 @@ export const SKILL_GROUPS = {
 	hyperframes: { group: 'marketing', line: 'Make, edit and render videos written in HTML with HyperFrames.' },
 	'hyperframes-cli': { group: 'marketing', line: 'Scaffold, preview and render HyperFrames videos from the command line.' },
 	'hyperframes-registry': { group: 'marketing', line: 'Add ready-made HyperFrames blocks: transitions, titles, captions, charts.' },
+
+	'job-discovery': { group: 'jobs', line: 'Find job postings that fit you, ranked with your Briefed career profile.' },
+	'job-application-pipeline': { group: 'jobs', line: 'A steady daily routine for finding and applying to jobs.' },
+	'cv-writing': { group: 'jobs', line: 'Write and tailor a CV grounded in your own career record.' },
 
 	'ica-llm-gateway': { group: 'stack', line: 'Point a project or agent CLI at the IBM Consulting Advantage gateway.' }
 };
