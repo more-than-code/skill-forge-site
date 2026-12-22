@@ -17,7 +17,7 @@ export const GROUPS = [
 	{ id: 'roles', title: 'Roles and teamwork', blurb: 'Several agent sessions, or an agent and a worker, sharing one product.' },
 	{ id: 'stack', title: 'Stack-specific', blurb: 'Rules for one platform, SDK or service.' },
 	{ id: 'data', title: 'Data and analysis', blurb: 'Queries, exploration, statistics, charts and checks before sharing.' },
-	{ id: 'marketing', title: 'Marketing and growth', blurb: 'Campaigns, content, social posts, video, SEO, reports and the psychology of persuasion.' }
+	{ id: 'marketing', title: 'Marketing and growth', blurb: 'Campaigns, content, social posts, video, SEO and reports.' }
 ];
 
 /** @type {Record<string, { group: string, line: string }>} */
@@ -32,6 +32,7 @@ export const SKILL_GROUPS = {
 	'data-migration': { group: 'security', line: 'Plan schema changes, data format changes and backfills.' },
 	'audit-trail': { group: 'security', line: 'Integrity checks, correction logs and change provenance.' },
 
+	'ci-gates': { group: 'testing', line: 'Keep required CI checks fast: run only the tests a change can affect.' },
 	'testing-strategy': { group: 'testing', line: 'Check test coverage, test quality and edge cases.' },
 	'defect-drainer-intake': { group: 'testing', line: 'File machine-found issues as defects, with evidence, for a human to judge.' },
 	'defect-drainer-test-plans': { group: 'testing', line: 'Keep a test plan in Defect Drainer and get it run, with screenshots.' },
@@ -80,6 +81,11 @@ export const SKILL_GROUPS = {
 	'fvm-flutter': { group: 'stack', line: 'Use FVM as the only way to run a pinned Flutter SDK.' },
 	'supabase-postgres': { group: 'stack', line: 'Use Supabase as plain Postgres from an app with its own sessions.' },
 	'product-family-stack': { group: 'stack', line: 'Conventions shared by a family of Go and SvelteKit SaaS products.' },
+	'go-engineering': { group: 'stack', line: 'Gates, tests, errors and module hygiene for Go repositories.' },
+	'course-notes': { group: 'stack', line: 'Turn a whole course into short study notes in Briefed.' },
+	'job-discovery': { group: 'stack', line: 'Find job postings that fit you, ranked with your Briefed career profile.' },
+	'job-application-pipeline': { group: 'stack', line: 'A steady daily routine for finding and applying to jobs.' },
+	'cv-writing': { group: 'stack', line: 'Write and tailor a CV grounded in your own career record.' },
 	'study-notes': { group: 'stack', line: 'Save a technical concept as a short study note in Briefed.' },
 	'tutored-harness': { group: 'stack', line: 'Send your own chat messages to Tutored as language practice.' },
 	'llm-integration': { group: 'stack', line: 'Validation and safe defaults for LLM calls in automated workflows.' },
@@ -109,11 +115,6 @@ export const SKILL_GROUPS = {
 	'performance-report': { group: 'marketing', line: 'Report marketing results with trends and next steps.' },
 	'social-posts': { group: 'marketing', line: 'Plan and draft your own X and LinkedIn posts; you publish them.' },
 	'seo-audit': { group: 'marketing', line: 'Keywords, on-page checks, content gaps and technical SEO.' },
-	'behavior-diagnosis': { group: 'marketing', line: 'Find why users do not take a target action, with COM-B.' },
-	'dark-pattern-check': { group: 'marketing', line: 'Check a flow against US, EU and UK consumer-protection rules.' },
-	'evidence-check': { group: 'marketing', line: 'Grade the psychology claims in marketing against the research.' },
-	'persuasion-audit': { group: 'marketing', line: 'List the influence levers a page uses, each graded by evidence.' },
-	'price-framing': { group: 'marketing', line: 'Read how prices are presented, with the arithmetic shown.' },
 	postiz: { group: 'marketing', line: 'Schedule social media and chat posts to many channels with Postiz.' },
 	hyperframes: { group: 'marketing', line: 'Make, edit and render videos written in HTML with HyperFrames.' },
 	'hyperframes-cli': { group: 'marketing', line: 'Scaffold, preview and render HyperFrames videos from the command line.' },
