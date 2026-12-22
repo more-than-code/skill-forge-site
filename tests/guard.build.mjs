@@ -155,6 +155,11 @@ test('every skill page offers Try it once and Keep it in your repo, and its llms
 			assert.ok(guide.includes(`- ${file}: ${raw}/${s.path}/${file}\n`), `${s.name}: ${file} at its commit`);
 		}
 		if (s.source) assert.ok(guide.includes(`By ${s.origin.author}, licence ${s.origin.license}`), `${s.name}: guide names its author and licence`);
+		// What a skill needs is shown in full on its page and in its guide, however long.
+		if (s.requires) {
+			assert.ok(page.includes(s.requires.replaceAll('&', '&amp;')), `${s.name}: page shows its requires`);
+			assert.ok(guide.includes(`- Requires: ${s.requires} (`), `${s.name}: guide names its requires`);
+		}
 	}
 	assert.ok(read('llms.txt').includes(`${SITE_URL}/skills/security-baseline/llms.txt`), 'main llms.txt points at a skill guide');
 	assert.match(read('_headers'), /^\/skills\/:name\/llms\.txt\n  Content-Type: text\/plain; charset=utf-8$/m);

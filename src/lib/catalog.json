@@ -6,6 +6,7 @@
 	},
 	"cloud": {
 		"url": "https://ingest.skillforgecloud.com/catalog/v1/skills",
+		"readAt": "2026-12-22T08:39:06Z",
 		"skills": 4
 	},
 	"registryVersion": "1.4.0",
@@ -1662,7 +1663,7 @@
 				"author": "HeyGen",
 				"license": "Apache-2.0"
 			},
-			"requires": null,
+			"requires": "Node 22.19+, FFmpeg, npm; install with hyperframes-cli and hyperframes-registry",
 			"showcase": null
 		},
 		{
@@ -1701,7 +1702,7 @@
 				"author": "HeyGen",
 				"license": "Apache-2.0"
 			},
-			"requires": null,
+			"requires": "Node 22.19+, FFmpeg, npm; needs the hyperframes skill beside it",
 			"showcase": null
 		},
 		{
@@ -1739,7 +1740,7 @@
 				"author": "HeyGen",
 				"license": "Apache-2.0"
 			},
-			"requires": null,
+			"requires": "Node 22.19+, npm; needs the hyperframes skill beside it",
 			"showcase": null
 		},
 		{

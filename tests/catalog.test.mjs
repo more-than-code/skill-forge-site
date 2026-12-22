@@ -127,6 +127,7 @@ test('the committed snapshot is well formed', () => {
 	assert.equal(snapshot.source.repo, 'more-than-code/skill-forge');
 	assert.match(snapshot.source.commit, /^[0-9a-f]{40}$/);
 	assert.ok(!Number.isNaN(Date.parse(snapshot.source.committedAt)));
+	if (snapshot.cloud?.readAt !== undefined) assert.match(snapshot.cloud.readAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
 	assert.equal(snapshot.counts.skills, snapshot.skills.length);
 	assert.ok(snapshot.skills.length > 0);
 	for (const s of snapshot.skills) {
@@ -150,7 +151,9 @@ test('the committed snapshot is well formed', () => {
 		assert.ok(Date.parse(s.added) <= Date.parse(s.updated), `${s.name}: added before updated`);
 		assert.equal(typeof s.origin?.official, 'boolean', `${s.name}: origin`);
 		assert.ok(s.origin.author && s.origin.license, `${s.name}: author and licence`);
-		if (s.requires !== null && s.requires !== undefined) assert.match(s.requires, PATTERNS.REQUIRES, `${s.name}: requires`);
+		if (s.requires !== null && s.requires !== undefined) {
+			assert.match(s.requires, s.source ? PATTERNS.REQUIRES_NOTE : PATTERNS.REQUIRES, `${s.name}: requires`);
+		}
 		for (const item of s.showcase?.inAction ?? []) {
 			assert.ok(['image', 'excerpt', 'swatches'].includes(item.kind), `${s.name}: item kind`);
 			if (item.kind === 'image') assert.match(item.file, SHOWCASE_PATTERNS.IMAGE_FILE);
@@ -465,10 +468,18 @@ test('cloudSkills keeps live third-party rows the registry lacks, read from thei
 		path: 'skills/postiz', files: ['SKILL.md', 'ref/api.md'], ...DATES, origin: { official: false, author: 'gitroomhq', license: 'AGPL-3.0' },
 		requires: 'Postiz account', showcase: null
 	});
-	// A requires too long for the chip is left out and named, not shown cut.
-	const long = cloudSkills({ v: 1, skills: [row({ requires: 'Node 22.19+, FFmpeg, npm; install with hyperframes-cli and hyperframes-registry' })] }, new Set(), () => DATES);
-	assert.equal(long.skills[0].requires, null);
-	assert.deepEqual(long.droppedRequires, ['postiz']);
+	// A longer requires (HyperFrames lists its tools) is kept in full for the page and llms.txt.
+	const note = 'Node 22.19+, FFmpeg, npm; install with hyperframes-cli and hyperframes-registry';
+	const long = cloudSkills({ v: 1, skills: [row({ requires: note })] }, new Set(), () => DATES);
+	assert.equal(long.skills[0].requires, note);
+	assert.deepEqual(long.droppedRequires, []);
+	// One that is not plain text, or too long, is left out and named, never shown cut.
+	for (const bad of ['<b>Node</b>', 'a\nb', 'x'.repeat(201), 42]) {
+		const dropped = cloudSkills({ v: 1, skills: [row({ requires: bad })] }, new Set(), () => DATES);
+		assert.equal(dropped.skills[0].requires, null, JSON.stringify(bad));
+		assert.deepEqual(dropped.droppedRequires, ['postiz']);
+	}
+	assert.equal(cloudSkills({ v: 1, skills: [row({ requires: 'x'.repeat(200) })] }, new Set(), () => DATES).skills[0].requires, 'x'.repeat(200));
 });
 
 test('cloudSkills refuses an answer or row the site could not show safely', () => {

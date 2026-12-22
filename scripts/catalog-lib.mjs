@@ -12,7 +12,11 @@ const DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/;
 // The product or connector a skill needs (skill-forge registry `requires`, DD 588y): plain words only,
 // since it reaches pages and llms.txt as text.
 const REQUIRES = /^[A-Za-z0-9](?:[A-Za-z0-9 .&+'()-]{0,58}[A-Za-z0-9.)])?$/;
-export const PATTERNS = { NAME, VERSION, SKILL_PATH, FILE_PATH, DATE, REQUIRES };
+// A third-party skill's requires as its catalog row has it: plain text, up to 200 characters, which may list
+// versions and tools (HyperFrames: "Node 22.19+, FFmpeg, npm; install with ..."). The page shows a short one as a
+// chip and a longer one as a line of text; llms.txt has it in full.
+const REQUIRES_NOTE = /^[A-Za-z0-9](?:[A-Za-z0-9 .,;:&+'()\/-]{0,198}[A-Za-z0-9.)])?$/;
+export const PATTERNS = { NAME, VERSION, SKILL_PATH, FILE_PATH, DATE, REQUIRES, REQUIRES_NOTE };
 
 /**
  * The `description` from a SKILL.md YAML frontmatter block. Handles the forms the registry uses:
@@ -180,10 +184,10 @@ export function cloudSkills(answer, registryNames, readDates) {
 			for (const file of files) if (!FILE_PATH.test(file)) throw new Error(`catalog: bad file in ${name}: ${file}`);
 			const summary = String(row.summary ?? '').replace(/\s+/g, ' ').trim();
 			if (!summary) throw new Error(`catalog: ${name} has no summary`);
-			// The Site shows requires as a short chip; a longer note stays on the author's page.
+			// Kept in full when it is plain text; anything else is left out and named.
 			let requires = null;
 			if (row.requires) {
-				if (typeof row.requires === 'string' && REQUIRES.test(row.requires)) requires = row.requires;
+				if (typeof row.requires === 'string' && REQUIRES_NOTE.test(row.requires)) requires = row.requires;
 				else droppedRequires.push(name);
 			}
 			const repo = row.source.slice('github:'.length);
