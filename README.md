@@ -66,7 +66,9 @@ pnpm catalog ../path/to/skill-forge
 
 Third-party skills come from SKF Cloud's public catalog (`GET https://ingest.skillforgecloud.com/catalog/v1/skills`,
 no token; skill-forge issue #190). The refresh adds every live third-party row whose name the registry
-lacks (the registry wins a name both have, as the installer does), with its author, licence, tags, summary
+lacks (the registry wins a name both have, as the installer does). A skill added since namespaces has a full
+name, `<GitHub owner>/<skill>` (skill-forge-cloud issue #122): that name is its page's address
+(`/skills/<owner>/<skill>`) and its key in `groups.js`. Each row comes with its author, licence, tags, summary
 (as the description), files and short `requires`; a `requires` too long for the chip is left out with a
 warning. Each such skill carries `source` (`repo`, `commit`): its files are linked, and its `llms.txt` points
 agents at them, in the author's GitHub repository at the catalog's pinned commit, and the guard allows

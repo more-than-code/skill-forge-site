@@ -2,6 +2,10 @@ import { execFileSync } from 'node:child_process';
 // Pure helpers for scripts/catalog.mjs, kept separate so tests can import them without a checkout.
 
 const NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
+// The name a skill is declared by: its short name, or <namespace>/<short name> for a third-party skill added since
+// namespaces (skill-forge-cloud issue #122). A namespace is a GitHub owner in lower case, with `.github` added when
+// an organization on SKF Cloud already holds that name.
+const SKILL_NAME = /^(?:(?=[a-z0-9-]{1,39}[./])[a-z0-9]+(?:-[a-z0-9]+)*(?:\.github)?\/)?[a-z0-9][a-z0-9-]{0,63}$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
 const SKILL_PATH = /^inventory\/skills\/[a-z0-9][a-z0-9-]{0,63}$/;
 // A file path inside a skill folder: plain segments, no dot-only segments, nothing a URL would read specially.
@@ -16,7 +20,7 @@ const REQUIRES = /^[A-Za-z0-9](?:[A-Za-z0-9 .&+'()-]{0,58}[A-Za-z0-9.)])?$/;
 // versions and tools (HyperFrames: "Node 22.19+, FFmpeg, npm; install with ..."). The page shows a short one as a
 // chip and a longer one as a line of text; llms.txt has it in full.
 const REQUIRES_NOTE = /^[A-Za-z0-9](?:[A-Za-z0-9 .,;:&+'()\/-]{0,198}[A-Za-z0-9.)])?$/;
-export const PATTERNS = { NAME, VERSION, SKILL_PATH, FILE_PATH, DATE, REQUIRES, REQUIRES_NOTE };
+export const PATTERNS = { NAME, SKILL_NAME, VERSION, SKILL_PATH, FILE_PATH, DATE, REQUIRES, REQUIRES_NOTE };
 
 /**
  * The `description` from a SKILL.md YAML frontmatter block. Handles the forms the registry uses:
@@ -168,7 +172,7 @@ export function cloudSkills(answer, registryNames, readDates) {
 		.filter((row) => row && row.official === false && row.status === 'live' && !registryNames.has(row.name))
 		.map((row) => {
 			const name = String(row.name);
-			if (!NAME.test(name)) throw new Error(`catalog: bad skill name: ${name}`);
+			if (!SKILL_NAME.test(name)) throw new Error(`catalog: bad skill name: ${name}`);
 			if (!VERSION.test(row.version ?? '')) throw new Error(`catalog: bad version for ${name}: ${row.version}`);
 			const github = GITHUB_SOURCE.exec(row.source ?? '');
 			if (!github) throw new Error(`catalog: ${name} is not from GitHub: ${row.source}`);

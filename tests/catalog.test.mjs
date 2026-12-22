@@ -135,7 +135,7 @@ test('the committed snapshot is well formed', () => {
 		assert.ok(s.files.includes('SKILL.md'), `${s.name} lists SKILL.md`);
 		// A hand-edited snapshot gets the same checks as a generated one: these values reach
 		// sitemap.xml, llms.txt and URLs unescaped.
-		assert.match(s.name, PATTERNS.NAME);
+		assert.match(s.name, s.source ? PATTERNS.SKILL_NAME : PATTERNS.NAME);
 		assert.match(s.version, PATTERNS.VERSION);
 		// A third-party catalog skill's path is in its author's repository, at its own pinned commit.
 		if (s.source) {
@@ -482,10 +482,19 @@ test('cloudSkills keeps live third-party rows the registry lacks, read from thei
 	assert.equal(cloudSkills({ v: 1, skills: [row({ requires: 'x'.repeat(200) })] }, new Set(), () => DATES).skills[0].requires, 'x'.repeat(200));
 });
 
+test('cloudSkills takes a skill declared by its full name, beside a registry skill of the same short name', () => {
+	const names = ['acme/landing-page', 'acme.github/widget', `${'a'.repeat(39)}.github/${'b'.repeat(64)}`];
+	const out = cloudSkills({ v: 1, skills: names.map((name) => row({ name })) }, new Set(['landing-page']), () => DATES);
+	assert.deepEqual(out.skills.map((s) => s.name), names);
+	for (const name of names) assert.match(name, PATTERNS.SKILL_NAME);
+});
+
 test('cloudSkills refuses an answer or row the site could not show safely', () => {
 	const one = (over) => cloudSkills({ v: 1, skills: [row(over)] }, new Set(), () => DATES);
 	assert.throws(() => cloudSkills({ v: 2, skills: [] }, new Set(), () => DATES), /not a v1 catalog/);
-	assert.throws(() => one({ name: '<b>' }), /bad skill name/);
+	for (const name of ['<b>', 'acme/', '/widget', 'acme/widget/more', '../widget', 'acme/..', 'Acme/widget', '-acme/widget', 'acme-/widget', 'a--b/widget', 'acme.gitlab/widget', '.github/widget', `${'a'.repeat(40)}/widget`]) {
+		assert.throws(() => one({ name }), /bad skill name/, name);
+	}
 	assert.throws(() => one({ version: '1.0' }), /bad version/);
 	assert.throws(() => one({ source: 'gitlab:x/y' }), /not from GitHub/);
 	assert.throws(() => one({ commit: 'main' }), /bad commit/);
