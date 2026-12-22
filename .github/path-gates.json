@@ -1,4 +1,13 @@
 {
+  "checks": ["install", "check", "test", "build", "guard", "console-build"],
+  "commands": {
+    "install": "pnpm install --frozen-lockfile",
+    "check": "pnpm check",
+    "test": "pnpm test",
+    "build": "pnpm build",
+    "guard": "pnpm guard",
+    "console-build": "CONSOLE_LIVE=1 pnpm build && CONSOLE_LIVE=1 pnpm guard"
+  },
   "groups": [
     {
       "name": "agent files",

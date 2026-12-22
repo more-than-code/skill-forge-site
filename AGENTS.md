@@ -28,24 +28,19 @@ CI runs only on the release path: a pull request from `dev` into `main`, a push 
 `dev` run no CI and no check is required on `dev`, so the gates run on a machine before each merge.
 
 - **Gates**: the ones the path map selects for the PR's changes against `origin/dev`, with the same map and
-  kit action CI uses on a release (a change no group lets skip runs everything). From the repository root,
-  on the branch with the latest `origin/dev` merged in:
+  kit action CI uses on a release (a change no group lets skip runs everything). From the repository root:
   ```sh
-  (set -eo pipefail   # stops at the first failing gate; exit 0 only if all pass
-  P="${TMPDIR:-/tmp}/path-gates.mjs"; O="${TMPDIR:-/tmp}/path-gates.out"; : > "$O"
-  curl -fsSL https://raw.githubusercontent.com/more-than-code/product-kit/d9013bbb7b70493c6df2044a45d0e56e95492c93/actions/path-gates/index.mjs -o "$P"
-  INPUT_COVERAGE=true node "$P"                                 # map coverage: always
-  GITHUB_OUTPUT="$O" INPUT_BASE=origin/dev node "$P"            # each changed file's group
-  SKIP=$(sed -n 's/^skip=//p' "$O"); echo "skip: $SKIP"
-  skips() { jq -e --arg c "$1" 'index($c) != null' <<<"$SKIP" >/dev/null; }
-  skips install || pnpm install --frozen-lockfile
-  skips check || pnpm check
-  skips test || pnpm test
-  skips build || pnpm build
-  skips guard || pnpm guard
-  skips console-build || { CONSOLE_LIVE=1 pnpm build && CONSOLE_LIVE=1 pnpm guard; }   # the flag must reach both
-  )
+  git fetch origin dev && git merge origin/dev
+  pin=$(grep -rhoE 'actions/path-gates@[0-9a-f]{40}' .github/workflows | head -n1 | cut -d@ -f2)
+  gates=$(mktemp -d)/path-gates.mjs
+  curl -fsSL "https://raw.githubusercontent.com/more-than-code/product-kit/$pin/actions/path-gates/index.mjs" -o "$gates"
+  node "$gates" run          # exit 0 only if every selected check passed
   ```
+  `run` refuses a branch without the latest `origin/dev`, checks the map's coverage, picks the checks with the
+  map from `origin/dev`, runs each one's `commands`, stops at the first failure and prints a table for the PR.
+  When the branch changes a command it shows both versions and runs nothing: read the difference, then add
+  `--accept-commands` and say so in the PR.
+- Keep the map's `commands` and `ci.yml`'s steps the same: change both in the same PR.
 - **Author:** before opening the PR, merge the latest `origin/dev` into the branch and run the gates there.
 - **Merge:** an independent review thread, never the author, merges the PR into the latest `origin/dev` on its own machine,
   runs the gates there, and merges only if all of them pass. If `dev` moves before the merge, it merges the new `dev` in
