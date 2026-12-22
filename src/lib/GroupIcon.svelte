@@ -39,6 +39,10 @@
 	{:else if id === 'marketing'}
 		<path d="M4 10v4h3l7 4.5v-13L7 10Z" />
 		<path d="M17.5 9.5a3.5 3.5 0 0 1 0 5" />
+	{:else if id === 'jobs'}
+		<rect x="3.5" y="7.5" width="17" height="12" rx="1.5" />
+		<path d="M8.5 7.5V6A1.5 1.5 0 0 1 10 4.5h4A1.5 1.5 0 0 1 15.5 6v1.5" />
+		<path d="M3.5 12.5h17M12 11.5v2" />
 	{:else}
 		<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8Z" />
 		<path d="m3.5 12 8.5 4.5 8.5-4.5" />
