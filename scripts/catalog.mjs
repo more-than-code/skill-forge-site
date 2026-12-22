@@ -1,6 +1,10 @@
 // Regenerates src/lib/catalog.json, the snapshot of the public catalog the site is built from.
 //
-//   pnpm catalog <path to a clean more-than-code/skill-forge checkout>
+//   pnpm catalog <path to a clean more-than-code/skill-forge checkout> [--cloud <url or file>]
+//
+// Third-party skills come from SKF Cloud's public catalog (GET /catalog/v1/skills, no token; skill-forge
+// issue #190): its live third-party rows the registry lacks, each with dates from its author's history at the
+// pinned commit. --cloud reads another catalog URL or a saved answer (a file), for tests and offline refreshes.
 //
 // The build never fetches anything: it reads only the committed snapshot, so a deploy is
 // reproducible from its commit. The snapshot records the skill-forge commit it came from.
@@ -10,13 +14,14 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildCatalog, checkImage, repoLicense, frontmatterDescription, skillDates, trackedBlob } from './catalog-lib.mjs';
+import { CLOUD_CATALOG_URL, buildCatalog, checkImage, cloudSkills, repoLicense, frontmatterDescription, skillDates, trackedBlob } from './catalog-lib.mjs';
 
-const root = process.argv[2];
-if (!root) {
-	console.error('usage: pnpm catalog <path to a skill-forge checkout>');
+const [root, flag, cloudArg] = process.argv.slice(2);
+if (!root || (flag !== undefined && (flag !== '--cloud' || !cloudArg))) {
+	console.error('usage: pnpm catalog <path to a skill-forge checkout> [--cloud <catalog url or file>]');
 	process.exit(2);
 }
+const cloud = cloudArg ?? CLOUD_CATALOG_URL;
 const repo = resolve(root);
 const git = (/** @type {string[]} */ ...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
 
@@ -55,6 +60,35 @@ const catalog = buildCatalog(registry, (skill) => {
 	};
 }, repoLicense(licenseBytes.toString('utf8')));
 
+// Third-party skills from SKF Cloud. Each author's repository is cloned once, without file contents, to
+// read the skill's history at its pinned commit; nothing from it reaches the snapshot but dates.
+async function readCloud() {
+	if (!/^https?:\/\//.test(cloud)) return JSON.parse(readFileSync(cloud, 'utf8'));
+	// curl, not fetch: it honours HTTPS_PROXY, as git does.
+	return JSON.parse(execFileSync('curl', ['-fsSL', '--max-time', '30', cloud], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }));
+}
+const authors = mkdtempSync(join(tmpdir(), 'catalog-authors-'));
+const cloned = new Map();
+function authorRepo(/** @type {string} */ repo) {
+	if (!cloned.has(repo)) {
+		const dir = join(authors, repo.replace('/', '__'));
+		execFileSync('git', ['clone', '--quiet', '--filter=blob:none', '--no-checkout', `https://github.com/${repo}.git`, dir], { stdio: 'inherit' });
+		cloned.set(repo, dir);
+	}
+	return cloned.get(repo);
+}
+let third;
+try {
+	third = cloudSkills(await readCloud(), new Set(catalog.skills.map((skill) => skill.name)), ({ repo, commit, path, files }) =>
+		skillDates(authorRepo(repo), path, files, commit)
+	);
+} finally {
+	rmSync(authors, { recursive: true, force: true });
+}
+for (const name of third.droppedRequires) console.warn(`catalog: ${name}'s requires is too long for the Site's chip; left out`);
+catalog.skills = [...catalog.skills, ...third.skills].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+catalog.counts.skills = catalog.skills.length;
+
 // Showcase images come from the commit, never through a link in the worktree. They are written to a
 // fresh folder that replaces static/showcase/ only once every image has passed, so a failed refresh
 // leaves the committed images and catalog.json as they were.
@@ -84,9 +118,11 @@ const snapshot = {
 		commit: git('rev-parse', 'HEAD'),
 		committedAt: git('log', '-1', '--format=%cI')
 	},
+	// Where the third-party skills came from (their own source and commit are on each skill).
+	cloud: { url: /^https?:\/\//.test(cloud) ? cloud : 'file', skills: third.skills.length },
 	...catalog
 };
 
 const out = fileURLToPath(new URL('../src/lib/catalog.json', import.meta.url));
 writeFileSync(out, JSON.stringify(snapshot, null, '\t') + '\n');
-console.log(`catalog: ${catalog.skills.length} skills from ${snapshot.source.commit}`);
+console.log(`catalog: ${catalog.skills.length} skills from ${snapshot.source.commit}, ${third.skills.length} of them from the SKF Cloud catalog`);

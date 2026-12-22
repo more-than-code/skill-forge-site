@@ -108,6 +108,8 @@ export function buildCatalog(registry, readSkill, license) {
 			return {
 				name: skill.name,
 				version: skill.version,
+				// Where the skill's files live when not in the snapshot's registry commit (a catalog skill); null here.
+				source: null,
 				tags,
 				description: shown,
 				path: skill.path,
@@ -137,6 +139,74 @@ export function buildCatalog(registry, readSkill, license) {
 			instructionVariants: (registry.instructionVariants ?? []).length
 		}
 	};
+}
+
+// ---- Third-party skills from the SKF Cloud catalog (skill-forge issue #190, section 4) ----
+
+export const CLOUD_CATALOG_URL = 'https://ingest.skillforgecloud.com/catalog/v1/skills';
+const COMMIT = /^[0-9a-f]{40}$/;
+
+/**
+ * The live third-party skills of SKF Cloud's public catalog (GET /catalog/v1/skills) that the registry lacks,
+ * in the snapshot's skill shape: each read from its author's GitHub repository at the catalog's pinned commit.
+ * The registry wins a name both have, as the installer does. Throws on anything the site could not show
+ * safely, so a bad answer fails the refresh instead of the page.
+ * @param {any} answer the parsed catalog answer
+ * @param {Set<string>} registryNames the names the registry snapshot already has
+ * @param {(skill: { repo: string, commit: string, path: string, files: string[] }) => { added: string, updated: string }} readDates
+ *   the skill's dates from its author's history at the pinned commit
+ * @returns {{ skills: any[], droppedRequires: string[] }}
+ */
+export function cloudSkills(answer, registryNames, readDates) {
+	if (!answer || answer.v !== 1 || !Array.isArray(answer.skills)) throw new Error('catalog: the SKF Cloud answer is not a v1 catalog');
+	const droppedRequires = [];
+	const skills = answer.skills
+		.filter((row) => row && row.official === false && row.status === 'live' && !registryNames.has(row.name))
+		.map((row) => {
+			const name = String(row.name);
+			if (!NAME.test(name)) throw new Error(`catalog: bad skill name: ${name}`);
+			if (!VERSION.test(row.version ?? '')) throw new Error(`catalog: bad version for ${name}: ${row.version}`);
+			const github = GITHUB_SOURCE.exec(row.source ?? '');
+			if (!github) throw new Error(`catalog: ${name} is not from GitHub: ${row.source}`);
+			if (!COMMIT.test(row.commit ?? '')) throw new Error(`catalog: bad commit for ${name}: ${row.commit}`);
+			if (!FILE_PATH.test(row.path ?? '')) throw new Error(`catalog: bad path for ${name}: ${row.path}`);
+			if (!LICENSE_ID.test(row.license ?? '')) throw new Error(`catalog: bad licence for ${name}: ${row.license}`);
+			if (!AUTHOR.test(row.author ?? '')) throw new Error(`catalog: bad author for ${name}: ${row.author}`);
+			const tags = row.tags ?? [];
+			if (!Array.isArray(tags)) throw new Error(`catalog: bad tags on ${name}`);
+			for (const tag of tags) if (!NAME.test(tag)) throw new Error(`catalog: bad tag on ${name}: ${tag}`);
+			const files = Object.keys(row.files ?? {}).sort();
+			if (!files.includes('SKILL.md')) throw new Error(`catalog: ${name} has no SKILL.md`);
+			for (const file of files) if (!FILE_PATH.test(file)) throw new Error(`catalog: bad file in ${name}: ${file}`);
+			const summary = String(row.summary ?? '').replace(/\s+/g, ' ').trim();
+			if (!summary) throw new Error(`catalog: ${name} has no summary`);
+			// The Site shows requires as a short chip; a longer note stays on the author's page.
+			let requires = null;
+			if (row.requires) {
+				if (typeof row.requires === 'string' && REQUIRES.test(row.requires)) requires = row.requires;
+				else droppedRequires.push(name);
+			}
+			const repo = row.source.slice('github:'.length);
+			const { added, updated } = readDates({ repo, commit: row.commit, path: row.path, files });
+			if (!DATE.test(added ?? '') || !DATE.test(updated ?? '') || Date.parse(added) > Date.parse(updated)) {
+				throw new Error(`catalog: bad added/updated dates for ${name}: ${added} / ${updated}`);
+			}
+			return {
+				name,
+				version: row.version,
+				source: { repo, commit: row.commit },
+				tags,
+				description: englishOnly(summary, name),
+				path: row.path,
+				files,
+				added,
+				updated,
+				origin: { official: false, author: row.author, license: row.license },
+				requires,
+				showcase: null
+			};
+		});
+	return { skills, droppedRequires };
 }
 
 // ---- Who wrote a skill, and its licence (skill-forge issue #46: the optional upstream block) ----
@@ -460,10 +530,11 @@ export function checkImage(bytes, rel) {
  * Committer dates need not grow along history (rebases, squashes), so both are min/max over dates.
  * @param {string} repo @param {string} path the skill folder, e.g. inventory/skills/x @param {string[]} files relative to it
  * @returns {{ added: string, updated: string }}
+ * @param {string} [rev] the commit whose history counts (default HEAD; a catalog skill uses its pinned commit)
  */
-export function skillDates(repo, path, files) {
+export function skillDates(repo, path, files, rev = 'HEAD') {
 	const log = (/** @type {string} */ file) =>
-		execFileSync('git', ['-C', repo, 'log', '--follow', '-M', '--format=@%cI', '--name-status', '--', `${path}/${file}`], {
+		execFileSync('git', ['-C', repo, 'log', '--follow', '-M', '--format=@%cI', '--name-status', rev, '--', `${path}/${file}`], {
 			encoding: 'utf8'
 		});
 	/** @type {{ file: string, date: string, status: string }[]} */

@@ -2,6 +2,7 @@
 // figures the site shows. Every number here is computed from the snapshot; nothing is live.
 import data from './catalog.json';
 import { changeLabel, formatDate, recentSkills as recent } from './dates.js';
+import { rawUrl, sourceUrl } from './links';
 
 export { changeLabel, formatDate };
 
@@ -75,4 +76,28 @@ export function requiresOf(skill: Skill): string | null {
 
 export function showcaseOf(skill: Skill): Showcase | null {
 	return (skill.showcase as Showcase | null) ?? null;
+}
+
+/** Where a skill's files live: a third-party catalog skill in its author's GitHub repository at the
+ *  catalog's pinned commit, every other skill in the snapshot's registry commit. Snapshots from before
+ *  the SKF Cloud catalog have no `source` key. */
+export function skillSource(skill: Skill): { repo: string; commit: string } {
+	const own = (skill as { source?: { repo: string; commit: string } | null }).source;
+	return own ?? { repo: data.source.repo, commit: data.source.commit };
+}
+
+const encodePath = (path: string) => path.split('/').map(encodeURIComponent).join('/');
+
+/** A file of the skill on GitHub, at its commit. */
+export function skillFileUrl(skill: Skill, file: string): string {
+	const own = (skill as { source?: { repo: string; commit: string } | null }).source;
+	if (!own) return sourceUrl(data.source.commit, `${skill.path}/${file}`);
+	return `https://github.com/${own.repo}/tree/${own.commit}/${encodePath(`${skill.path}/${file}`)}`;
+}
+
+/** The raw text of a file of the skill, at its commit (what an agent reads). */
+export function skillRawUrl(skill: Skill, file: string): string {
+	const own = (skill as { source?: { repo: string; commit: string } | null }).source;
+	if (!own) return rawUrl(data.source.commit, `${skill.path}/${file}`);
+	return `https://github.com/${own.repo}/raw/${own.commit}/${encodePath(`${skill.path}/${file}`)}`;
 }

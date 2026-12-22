@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { catalog, findSkill, requiresOf } from '$lib/catalog';
-import { SITE_URL, keepCommands, rawUrl, tryOncePrompt } from '$lib/links';
+import { catalog, findSkill, requiresOf, skillRawUrl, skillSource } from '$lib/catalog';
+import { SITE_URL, keepCommands, tryOncePrompt } from '$lib/links';
 import type { EntryGenerator, RequestHandler } from './$types';
 
 export const prerender = true;
@@ -12,15 +12,16 @@ export const entries: EntryGenerator = () => catalog.skills.map((skill) => ({ na
 export const GET: RequestHandler = ({ params }) => {
 	const skill = findSkill(params.name);
 	if (!skill) error(404, 'Not found');
-	const commit = catalog.source.commit;
+	const { repo, commit } = skillSource(skill);
 	const requires = requiresOf(skill);
-	const files = skill.files.map((file) => `- ${file}: ${rawUrl(commit, `${skill.path}/${file}`)}`).join('\n');
+	const files = skill.files.map((file) => `- ${file}: ${skillRawUrl(skill, file)}`).join('\n');
+	const by = skill.origin.official ? '' : `\n- By ${skill.origin.author}, licence ${skill.origin.license}: a third-party skill, read unmodified from its author's repository`;
 	const body = `# ${skill.name} ${skill.version} (Skill Forge)
 
 > ${skill.description}
 
 - Skill page: ${SITE_URL}/skills/${skill.name}
-- Version ${skill.version}, at commit ${commit} of ${catalog.source.repo}${requires ? `\n- Requires: ${requires} (the skill does not work without it)` : ''}
+- Version ${skill.version}, at commit ${commit} of ${repo}${by}${requires ? `\n- Requires: ${requires} (the skill does not work without it)` : ''}
 
 If a person pasted "${tryOncePrompt(skill.name)}", use the skill for their current task only:
 

@@ -64,6 +64,17 @@ Refresh it from a clean skill-forge checkout at the commit you want published (n
 pnpm catalog ../path/to/skill-forge
 ```
 
+Third-party skills come from SKF Cloud's public catalog (`GET https://ingest.skillforgecloud.com/catalog/v1/skills`,
+no token; skill-forge issue #190). The refresh adds every live third-party row whose name the registry
+lacks (the registry wins a name both have, as the installer does), with its author, licence, tags, summary
+(as the description), files and short `requires`; a `requires` too long for the chip is left out with a
+warning. Each such skill carries `source` (`repo`, `commit`): its files are linked, and its `llms.txt` points
+agents at them, in the author's GitHub repository at the catalog's pinned commit, and the guard allows
+exactly those repositories and commits. Its dates come from the author's history at that commit: the script
+clones each author's repository without file contents (git, so `HTTPS_PROXY` applies) and runs the same
+`skillDates`. `--cloud <url or file>` reads another catalog or a saved answer. Official skills, their
+showcases and their dates still come from the checkout.
+
 It also reads each skill's optional showcase (`showcase/<skill>/showcase.json` in skill-forge, see its
 `docs/SHOWCASE.md`), checks it, stores it in the snapshot and copies the images it names to
 `static/showcase/<skill>/`. A skill with a showcase gets four extra sections on its page (value, how it

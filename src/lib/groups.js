@@ -17,7 +17,7 @@ export const GROUPS = [
 	{ id: 'roles', title: 'Roles and teamwork', blurb: 'Several agent sessions, or an agent and a worker, sharing one product.' },
 	{ id: 'stack', title: 'Stack-specific', blurb: 'Rules for one platform, SDK or service.' },
 	{ id: 'data', title: 'Data and analysis', blurb: 'Queries, exploration, statistics, charts and checks before sharing.' },
-	{ id: 'marketing', title: 'Marketing and growth', blurb: 'Campaigns, content, SEO, reports and the psychology of persuasion.' }
+	{ id: 'marketing', title: 'Marketing and growth', blurb: 'Campaigns, content, social posts, video, SEO, reports and the psychology of persuasion.' }
 ];
 
 /** @type {Record<string, { group: string, line: string }>} */
@@ -114,6 +114,10 @@ export const SKILL_GROUPS = {
 	'evidence-check': { group: 'marketing', line: 'Grade the psychology claims in marketing against the research.' },
 	'persuasion-audit': { group: 'marketing', line: 'List the influence levers a page uses, each graded by evidence.' },
 	'price-framing': { group: 'marketing', line: 'Read how prices are presented, with the arithmetic shown.' },
+	postiz: { group: 'marketing', line: 'Schedule social media and chat posts to many channels with Postiz.' },
+	hyperframes: { group: 'marketing', line: 'Make, edit and render videos written in HTML with HyperFrames.' },
+	'hyperframes-cli': { group: 'marketing', line: 'Scaffold, preview and render HyperFrames videos from the command line.' },
+	'hyperframes-registry': { group: 'marketing', line: 'Add ready-made HyperFrames blocks: transitions, titles, captions, charts.' },
 
 	'ica-llm-gateway': { group: 'stack', line: 'Point a project or agent CLI at the IBM Consulting Advantage gateway.' }
 };
