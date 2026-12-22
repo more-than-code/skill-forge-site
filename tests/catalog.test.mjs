@@ -511,8 +511,10 @@ test('skillDates reads history at the given commit, not HEAD', () => {
 		const pin = git('rev-parse', 'HEAD');
 		writeFileSync(join(repo, 's/SKILL.md'), 'two');
 		execFileSync('git', ['-C', repo, 'commit', '-qam', 'change'], { env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com', GIT_COMMITTER_DATE: '2026-03-01T00:00:00Z' } });
-		assert.deepEqual(skillDates(repo, 's', ['SKILL.md'], pin), { added: '2026-01-01T00:00:00+00:00', updated: '2026-01-01T00:00:00+00:00' });
-		assert.equal(skillDates(repo, 's', ['SKILL.md']).updated, '2026-03-01T00:00:00+00:00');
+		// Compare instants: git prints UTC as +00:00 or Z, depending on its version.
+		const at = (dates) => ({ added: Date.parse(dates.added), updated: Date.parse(dates.updated) });
+		assert.deepEqual(at(skillDates(repo, 's', ['SKILL.md'], pin)), { added: Date.parse('2026-01-01T00:00:00Z'), updated: Date.parse('2026-01-01T00:00:00Z') });
+		assert.equal(Date.parse(skillDates(repo, 's', ['SKILL.md']).updated), Date.parse('2026-03-01T00:00:00Z'));
 	} finally {
 		rmSync(repo, { recursive: true, force: true });
 	}
