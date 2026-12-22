@@ -85,7 +85,7 @@ try {
 } finally {
 	rmSync(authors, { recursive: true, force: true });
 }
-for (const name of third.droppedRequires) console.warn(`catalog: ${name}'s requires is too long for the Site's chip; left out`);
+for (const name of third.droppedRequires) console.warn(`catalog: ${name}'s requires is not plain text of up to 200 characters; left out`);
 catalog.skills = [...catalog.skills, ...third.skills].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 catalog.counts.skills = catalog.skills.length;
 
@@ -119,7 +119,8 @@ const snapshot = {
 		committedAt: git('log', '-1', '--format=%cI')
 	},
 	// Where the third-party skills came from (their own source and commit are on each skill).
-	cloud: { url: /^https?:\/\//.test(cloud) ? cloud : 'file', skills: third.skills.length },
+	// readAt: when the catalog was read, so the Site's "as of" date counts skills approved after the registry commit.
+	cloud: { url: /^https?:\/\//.test(cloud) ? cloud : 'file', readAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), skills: third.skills.length },
 	...catalog
 };
 

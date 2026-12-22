@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import Showcase from '$lib/Showcase.svelte';
-	import { formatDate, requiresOf, showcaseOf, skillFileUrl } from '$lib/catalog';
+	import { formatDate, requiresIsShort, requiresOf, showcaseOf, skillFileUrl } from '$lib/catalog';
 	import { keepCommands, tryOncePrompt } from '$lib/links';
 	import { skillLine } from '$lib/groups.js';
 
@@ -20,7 +20,8 @@
 <p><a class="tap" href="/skills">All skills</a></p>
 <h1>{skill.name} <span class="muted version">{skill.version}</span></h1>
 <p class="summary">{skillLine(skill.name)}</p>
-{#if requires}<p class="requires"><span class="chip">Requires {requires}</span></p>{/if}
+{#if requires && requiresIsShort(requires)}<p class="requires"><span class="chip">Requires {requires}</span></p>
+{:else if requires}<p class="requires">Requires: {requires}</p>{/if}
 <p class="muted dates">
 	Added <time datetime={skill.added}>{formatDate(skill.added)}</time>
 	{#if formatDate(skill.added) !== formatDate(skill.updated)}· Updated <time datetime={skill.updated}>{formatDate(skill.updated)}</time>{/if}

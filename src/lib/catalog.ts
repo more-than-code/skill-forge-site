@@ -33,8 +33,11 @@ export function skillsWithTag(tag: string): Skill[] {
 }
 
 /** The snapshot's date as "25 November 2026" (UTC, so the build does not depend on its machine's zone). */
+/** The later of the registry commit and the SKF Cloud catalog read (snapshots before cloud.readAt have no read time). */
 export function snapshotDate(): string {
-	return formatDate(data.source.committedAt);
+	const readAt = (data as { cloud?: { readAt?: string } }).cloud?.readAt;
+	const committed = data.source.committedAt;
+	return formatDate(readAt && Date.parse(readAt) > Date.parse(committed) ? readAt : committed);
 }
 
 /** A skill's showcase as scripts/catalog-lib.mjs checkShowcase writes it (JSON import types lose the union). */
@@ -72,6 +75,11 @@ export type Showcase = {
  *  Snapshots from before the registry's `requires` field have no key at all. */
 export function requiresOf(skill: Skill): string | null {
 	return (skill as { requires?: string | null }).requires ?? null;
+}
+
+/** A requires short enough for a chip; a longer one (a third-party skill's list of tools) is a line of text. */
+export function requiresIsShort(requires: string): boolean {
+	return requires.length <= 40 && !/[,;:]/.test(requires);
 }
 
 export function showcaseOf(skill: Skill): Showcase | null {
