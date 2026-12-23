@@ -205,15 +205,15 @@
 			<tbody>
 				<tr>
 					<th scope="row">How do I spot a stale copy?</th>
-					<td data-label="Skill Forge"><code>skf sync --check</code> fails, so CI can catch it.</td>
-					<td data-label="Claude Code plugins"><code>claude plugin update</code>; official marketplaces update on their own.</td>
-					<td data-label="skills CLI (skills.sh)"><code>npx skills check</code> lists available updates.</td>
-					<td data-label="OpenSkills"><code>openskills update</code> refreshes installed skills.</td>
+					<td data-label="Skill Forge">A check fails when a copy is stale, so your build can catch it.</td>
+					<td data-label="Claude Code plugins">You update a plugin yourself; official marketplaces update on their own.</td>
+					<td data-label="skills CLI (skills.sh)">A check lists available updates.</td>
+					<td data-label="OpenSkills">An update refreshes installed skills.</td>
 					<td data-label="Skillry">None described in its docs.</td>
 				</tr>
 				<tr>
 					<th scope="row">How is a version pinned?</th>
-					<td data-label="Skill Forge">A version range in the manifest, an exact sha256 hash in the lock.</td>
+					<td data-label="Skill Forge">Each project lists the versions it accepts and records exactly what it got.</td>
 					<td data-label="Claude Code plugins">A marketplace can be pinned to a branch or tag; each plugin carries a version.</td>
 					<td data-label="skills CLI (skills.sh)">A lockfile records a hash per skill, and the commit for skills from git.</td>
 					<td data-label="OpenSkills">Skills install into the project, where they can be versioned with it.</td>
@@ -221,8 +221,8 @@
 				</tr>
 				<tr>
 					<th scope="row">Can I check the whole registry before a release?</th>
-					<td data-label="Skill Forge">Yes: <code>skf validate</code> fails on a stale lock or bad metadata.</td>
-					<td data-label="Claude Code plugins">Per plugin: <code>claude plugin validate</code> checks its manifest and paths.</td>
+					<td data-label="Skill Forge">Yes: one check covers every skill and fails on stale records or bad details.</td>
+					<td data-label="Claude Code plugins">Per plugin: a check covers its details and file paths.</td>
 					<td data-label="skills CLI (skills.sh)">None described in its docs.</td>
 					<td data-label="OpenSkills">None described in its docs.</td>
 					<td data-label="Skillry">None described in its docs.</td>
