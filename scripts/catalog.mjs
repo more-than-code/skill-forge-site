@@ -77,7 +77,8 @@ function readText(/** @type {any} */ row) {
 	return Buffer.from(file.content, 'base64');
 }
 const authors = mkdtempSync(join(tmpdir(), 'catalog-authors-'));
-const cloned = new Map();
+// The checkout already has the official skills' history.
+const cloned = new Map([['more-than-code/skill-forge', repo]]);
 function authorRepo(/** @type {string} */ repo) {
 	if (!cloned.has(repo)) {
 		const dir = join(authors, repo.replace('/', '__'));
