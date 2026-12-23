@@ -107,6 +107,30 @@
 	<ArchitectureDiagram cloudLive={data.consoleLive} />
 </section>
 
+<!-- The short form of skill-forge docs/HARNESS.md; /harness redirects here (static/_redirects). -->
+<section aria-labelledby="cloud-sessions">
+	<header class="section-head">
+		<h2 id="cloud-sessions">How Claude cloud sessions stay up to date</h2>
+		<p>
+			In Claude Projects and cloud sessions, one setup script takes care of your rules and skills. You add it to the
+			environment once, and nobody copies files by hand.
+		</p>
+	</header>
+	<ul class="limits" role="list">
+		<li><strong>Start ready:</strong> a new session has the skills your repositories list and the shared rules.</li>
+		<li><strong>Stay current:</strong> each new session checks for a newer release and updates its copies. A skill you edited is left alone.</li>
+		<li><strong>Find problems:</strong> ask your agent to check the setup, and it says what is wrong and who can fix it.</li>
+		<li><strong>Ask first:</strong> it never adds a skill nobody asked for. A new skill waits for your yes.</li>
+		{#if data.consoleLive}
+			<li>
+				<strong>Record use, if you switch it on:</strong> Skill Forge Cloud gets the skills installed and used, the
+				model and the token counts, never your prompts, the answers or file paths.
+			</li>
+		{/if}
+	</ul>
+	<p><a href={doc('docs/HARNESS.md')}>How each part works, on GitHub</a></p>
+</section>
+
 <section aria-labelledby="guides">
 	<header class="section-head">
 		<h2 id="guides">Read more on GitHub</h2>
@@ -119,10 +143,6 @@
 			</li>
 		{/each}
 	</ul>
-	<p class="harness-link">
-		In Claude cloud threads, a setup installer and a thread-start hook keep every thread on the latest rules and
-		skills. <a href="/harness">See how the harness works</a>.
-	</p>
 </section>
 
 <style>
@@ -233,11 +253,6 @@
 
 	.install-steps li {
 		min-width: 0;
-	}
-
-	.harness-link {
-		max-width: 48rem;
-		margin: var(--space-4) 0;
 	}
 
 	.install-steps {

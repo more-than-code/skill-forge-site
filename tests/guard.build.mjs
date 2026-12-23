@@ -197,12 +197,12 @@ test('a skill with a showcase shows each section it has, and every image it name
 	}
 });
 
-test('Pages files: 404 page, headers, robots, llms.txt and the one redirect', () => {
+test('Pages files: 404 page, headers, robots, llms.txt and the two redirects', () => {
 	assert.ok(files.includes('404.html'));
 	assert.match(read('404.html'), /href="\/_app\//, '404.html uses absolute asset URLs');
-	// The old search page: Pages keeps the query string, so /search?q=x opens the same search on /skills.
-	assert.equal(read('_redirects'), '/search /skills 301\n');
-	assert.ok(!files.includes('search.html'));
+	// The old search and harness pages. Pages keeps the query string, so /search?q=x opens the same search on /skills.
+	assert.equal(read('_redirects'), '/search /skills 301\n/harness /docs#cloud-sessions 301\n');
+	for (const f of ['search.html', 'harness.html']) assert.ok(!files.includes(f), f);
 	assert.match(read('_headers'), /X-Content-Type-Options: nosniff/);
 	assert.match(read('_headers'), /^  Strict-Transport-Security: max-age=31536000$/m); // HTTPS only (DD vcbw)
 	assert.match(read('robots.txt'), /^Sitemap: https:\/\/[^\s]+\/sitemap\.xml$/m);
@@ -248,21 +248,14 @@ test('the agent guide: the prompt on the page names llms.txt, and the MCP URL ma
 	}
 });
 
-test('the docs page is linked from the header, the harness page from the docs, usage push Coming until the console is live', () => {
-	const page = read('harness.html');
-	for (const f of ['index.html', 'skills.html', 'harness.html']) assert.match(read(f), /<a href="\/docs"[^>]*>Docs<\/a>/, `header link: ${f}`);
-	assert.match(read('docs.html'), /<a href="\/harness"[^>]*>See how the harness works<\/a>/);
-	for (const p of ['/docs', '/harness']) assert.ok(read('sitemap.xml').includes(`${p}</loc>`), `sitemap: ${p}`);
-	assert.ok(read('llms.txt').includes(`${SITE_URL}/harness`), 'llms.txt');
-	const usage = page.match(/<li class="panel[^"]*" id="usage">([\s\S]*?)<\/li>/)?.[1] ?? '';
-	assert.ok(usage, 'usage push part');
-	if (process.env.CONSOLE_LIVE === '1') {
-		assert.match(usage, /class="status live[^"]*">Live</);
-		assert.doesNotMatch(page, /Usage push \(Coming\)/);
-	} else {
-		assert.match(usage, /class="status coming[^"]*">Coming</);
-		assert.match(page, /Usage push \(Coming\)/);
-	}
+test('the docs page is linked from the header and holds what /harness explained, usage only once the console is live', () => {
+	const docs = read('docs.html');
+	for (const f of ['index.html', 'skills.html']) assert.match(read(f), /<a href="\/docs"[^>]*>Docs<\/a>/, `header link: ${f}`);
+	assert.match(docs, /id="cloud-sessions"/, 'the section /harness redirects to');
+	assert.ok(read('sitemap.xml').includes('/docs</loc>'), 'sitemap');
+	assert.ok(read('llms.txt').includes(`${SITE_URL}/docs#cloud-sessions`), 'llms.txt');
+	assert.equal(/Record use, if you switch it on/.test(docs), process.env.CONSOLE_LIVE === '1');
+	for (const f of text.filter((f) => f.endsWith('.html'))) assert.doesNotMatch(read(f), /href="\/(harness|search)[?#"]/, `${f}: links to a page that is gone`);
 });
 
 test('home page sections follow the ranking table in README.md', () => {

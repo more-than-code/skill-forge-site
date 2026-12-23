@@ -1,8 +1,8 @@
 # Skill Forge site
 
 The public landing site, at the root domain (`skillforgecloud.com`, with `www.skillforgecloud.com` redirecting to it): the home page, the public skill catalog (`/skills`, one page per skill
-and per tag), the docs page (`/docs`: the basics, and links to the documentation on GitHub), the harness page (`/harness`: how rules and skills reach Claude cloud threads, each claim sourced from
-skill-forge's `bin/skf-cloud.mjs` and docs), a 404 page, `robots.txt`, `sitemap.xml` and `llms.txt`, plus a short `llms.txt` per skill (`/skills/<name>/llms.txt`). Visitors browse without
+and per tag), the docs page (`/docs`: the basics, and links to the documentation on GitHub; its cloud sessions section is the short form of
+skill-forge's `docs/HARNESS.md`), a 404 page, `robots.txt`, `sitemap.xml` and `llms.txt`, plus a short `llms.txt` per skill (`/skills/<name>/llms.txt`). Visitors browse without
 signing in; using the platform means signing in to the console, a separate app at `console.skillforgecloud.com`.
 The site is static, on Cloudflare Pages (project `skill-forge-site`), built from this public repo,
 which releases at its own pace, apart from the private platform repo (API and console).
@@ -177,8 +177,8 @@ pnpm guard   # tests/guard.build.mjs over build/
 
 `guard` checks: no `.js` file but `search.js`, and no `<script>` except GoatCounter's one `count.js` tag on every page and the `search.js` tag on `skills.html`, with the elements the script fills; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
 `github.com/more-than-code/skill-forge` (and the Site's own repo), the MCP server URL, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
-with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present, and `_redirects` with the one `/search` rule; no
-robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Live, with the hero's video, only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the CSP allows only GoatCounter's script and count hosts beyond the Site; the agent prompt is the same on `/docs` and in `llms.txt`, every skill page's Use it box (under the summary) carries its Try it once prompt and Keep it in your repo commands and its `llms.txt` says the same and links the skill's files at the snapshot commit, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on `/docs` and `llms.txt` only with `CONSOLE_LIVE=1`. The docs page is linked from the header, the harness page from the docs, and its usage push part shows Coming until `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
+with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present, and `_redirects` with its two rules (the old `/search` and `/harness` addresses), with no link left to either; no
+robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Live, with the hero's video, only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the CSP allows only GoatCounter's script and count hosts beyond the Site; the agent prompt is the same on `/docs` and in `llms.txt`, every skill page's Use it box (under the summary) carries its Try it once prompt and Keep it in your repo commands and its `llms.txt` says the same and links the skill's files at the snapshot commit, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on `/docs` and `llms.txt` only with `CONSOLE_LIVE=1`. The docs page is linked from the header, and its line on usage shows only with `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
 
 ## Deploy
 
@@ -219,8 +219,8 @@ The site is the root domain, `skillforgecloud.com`; the console is `console.skil
 1. `src/lib/links.ts` holds `SITE_URL` and `SIGN_IN_URL`; `tests/guard.build.mjs` allows only these hosts.
 2. The Pages project has `skillforgecloud.com` and `www.skillforgecloud.com` as custom domains.
 3. `www.skillforgecloud.com` redirects to `https://skillforgecloud.com` (301, path and query kept) with a Cloudflare
-   redirect rule on the zone. Pages' `_redirects` matches paths only, not hosts, and the build has
-   no `_redirects`. Canonical URLs already name the root domain, so `www` is never indexed as a
+   redirect rule on the zone. Pages' `_redirects` matches paths only, not hosts, so it
+   holds only the two moved pages. Canonical URLs already name the root domain, so `www` is never indexed as a
    separate site.
 4. `console.skillforgecloud.com` (later) points at the console's host (Deploybot), not at Pages.
 

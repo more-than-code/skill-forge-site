@@ -63,7 +63,7 @@ If a person pasted "${AGENT_PROMPT}", help them with the steps below.
 - Source and CLI (Apache-2.0): ${REPO_URL}
 - Skill catalog: ${SITE_URL}/skills
 - The basics and links to the full documentation on GitHub: ${SITE_URL}/docs
-- How the harness installs, checks, suggests, enforces and records rules and skills in Claude cloud threads: ${SITE_URL}/harness
+- How Claude cloud sessions get and keep your rules and skills: ${SITE_URL}/docs#cloud-sessions (in full: ${REPO_URL}/blob/main/docs/HARNESS.md)
 - Catalog snapshot: commit ${catalog.source.commit} of ${catalog.source.repo}, registry ${catalog.registryVersion}
 
 ## Set up Skill Forge in a repository

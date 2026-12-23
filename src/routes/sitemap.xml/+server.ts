@@ -8,7 +8,6 @@ export function GET() {
 		'',
 		'/skills',
 		'/docs',
-		'/harness',
 		...catalog.skills.map((skill) => `/skills/${skill.name}`),
 		...tagCounts().map(({ tag }) => `/tags/${tag}`)
 	];
