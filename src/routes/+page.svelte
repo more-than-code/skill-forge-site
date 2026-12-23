@@ -2,6 +2,7 @@
 	import Head from '$lib/Head.svelte';
 	import { catalog } from '$lib/catalog';
 	import { REPO_URL, SIGN_IN_URL } from '$lib/links';
+	import WhereDiagram from '$lib/home/WhereDiagram.svelte';
 
 	let { data } = $props();
 	// The forge loop. Each stage is live or coming, marked on its card: say only what ships. Evaluate needs
@@ -111,6 +112,7 @@
 			Skill Forge Cloud works with your coding agent through MCP. Ask in plain words which skills your team uses,
 			which ones fit a task, or to compare two set-ups for you.
 		</p>
+		<WhereDiagram />
 	{:else}
 		<p>Your coding agent can read the setup guide and set Skill Forge up in your project with you.</p>
 	{/if}

@@ -3,6 +3,7 @@
 	import Head from '$lib/Head.svelte';
 	import { findSkill } from '$lib/catalog';
 	import { AGENT_PROMPT, INSTALL_COMMAND, MCP_URL, REPO_URL, keepCommands } from '$lib/links';
+	import ArchitectureDiagram from '$lib/home/ArchitectureDiagram.svelte';
 
 	let { data } = $props();
 	// The install steps' example skill: its commands are the ones its own page shows under "Keep it in your repo".
@@ -88,6 +89,13 @@
 			</article>
 		{/if}
 	</div>
+</section>
+
+<section aria-labelledby="parts">
+	<header class="section-head">
+		<h2 id="parts">How the parts fit together</h2>
+	</header>
+	<ArchitectureDiagram cloudLive={data.consoleLive} />
 </section>
 
 <section aria-labelledby="guides">

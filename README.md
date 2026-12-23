@@ -122,7 +122,7 @@ Change this table in the same PR as the page, with the owner's OK for a new rank
 | Section id | Question it answers | Rank | Weight |
 |---|---|---|---|
 | `value` | What does my team get? | 3 | cards under the hero |
-| `agents` | How do I use it from my coding agent? | 2 | highlight panel: a short text that points to `/docs`, where the hero secondary button and the header link go too |
+| `agents` | How do I use it from my coding agent? | 2 | highlight panel: a short text, a simple diagram (`WhereDiagram.svelte`, once the console is live) and a button to `/docs`, where the hero secondary button and the header link go too |
 | `loop` | How does a skill go from my workflow to every project and back? | 3 | stage cards |
 | `proof` | Where do these skills come from? | 5 | plain |
 | `compare` | How does it compare with other skill tools? | 4 | compact table, full table behind an expander |
