@@ -50,23 +50,21 @@ const ALLOWED_URL = [
 		.map((skill) => new RegExp(`^https://github\\.com/${skill.source.repo.replace(/[.]/g, '\\.')}/(tree|raw)/${skill.source.commit}/`))
 ];
 
-// The Site's one script: search.js, loaded only by /search and /skills with a single external tag. Every page also
+// The Site's one script: search.js, loaded only by /skills with a single external tag. Every page also
 // loads GoatCounter's count.js for visit counting, the one third-party script.
 const SEARCH_TAG = '<script src="/search.js" defer=""></script>';
 const COUNT_TAG = '<script data-goatcounter="https://skillforge.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>';
 
-test('the only JavaScript is search.js on /search and /skills and GoatCounter on every page; no SvelteKit client data ships', () => {
+test('the only JavaScript is search.js on /skills and GoatCounter on every page; no SvelteKit client data ships', () => {
 	assert.deepEqual(files.filter((f) => f.endsWith('.js') || f.endsWith('__data.json') || f.endsWith('version.json')), ['search.js']);
 	// No markup file (svg, xml, css, txt, headers) may carry a script at all.
 	for (const f of text.filter((f) => !/\.(html|js|json)$/.test(f))) assert.doesNotMatch(read(f), /<script/i, f);
 	for (const f of text.filter((f) => f.endsWith('.html'))) {
 		const tags = read(f).match(/<script\b[^>]*>[\s\S]*?<\/script>|<script\b[^>]*>/gi) ?? [];
-		assert.deepEqual(tags, ['search.html', 'skills.html'].includes(f) ? [COUNT_TAG, SEARCH_TAG] : [COUNT_TAG], f);
+		assert.deepEqual(tags, f === 'skills.html' ? [COUNT_TAG, SEARCH_TAG] : [COUNT_TAG], f);
 	}
-	// search.js does nothing unless the page has all four of its elements: both pages filter as you type.
-	for (const f of ['search.html', 'skills.html']) {
-		for (const id of ['search-form', 'search-q', 'search-status', 'search-results']) assert.match(read(f), new RegExp(`id="${id}"`), `${f} #${id}`);
-	}
+	// search.js does nothing unless the page has all four of its elements.
+	for (const id of ['search-form', 'search-q', 'search-status', 'search-results']) assert.match(read('skills.html'), new RegExp(`id="${id}"`), id);
 	assert.doesNotMatch(read('search.js'), /innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function|document\.write/, 'search.js builds results with textContent only');
 	// Beyond the Site itself, the CSP allows only GoatCounter: its script host and its count endpoint.
 	assert.match(read('_headers'), /img-src 'self' https:\/\/skillforge\.goatcounter\.com; style-src 'self'; script-src 'self' https:\/\/gc\.zgo\.at; connect-src 'self' https:\/\/skillforge\.goatcounter\.com;/);
@@ -199,10 +197,12 @@ test('a skill with a showcase shows each section it has, and every image it name
 	}
 });
 
-test('Pages files: 404 page, headers, robots, llms.txt and no redirects', () => {
+test('Pages files: 404 page, headers, robots, llms.txt and the one redirect', () => {
 	assert.ok(files.includes('404.html'));
 	assert.match(read('404.html'), /href="\/_app\//, '404.html uses absolute asset URLs');
-	assert.ok(!files.includes('_redirects'));
+	// The old search page: Pages keeps the query string, so /search?q=x opens the same search on /skills.
+	assert.equal(read('_redirects'), '/search /skills 301\n');
+	assert.ok(!files.includes('search.html'));
 	assert.match(read('_headers'), /X-Content-Type-Options: nosniff/);
 	assert.match(read('_headers'), /^  Strict-Transport-Security: max-age=31536000$/m); // HTTPS only (DD vcbw)
 	assert.match(read('robots.txt'), /^Sitemap: https:\/\/[^\s]+\/sitemap\.xml$/m);

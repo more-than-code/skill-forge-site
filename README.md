@@ -14,13 +14,14 @@ Pull requests go into `dev`.
   `prerender = true`, `csr = false` and `trailingSlash = 'never'`, so every page is HTML written at
   build time. `scripts/postbuild.mjs` deletes the `.js`, `__data.json` and `version.json` files
   SvelteKit still emits, except `search.js` (below).
-- Search is the one script: `/search` and `/skills` load `static/search.js`, which fetches
+- Search is the one script: `/skills` loads `static/search.js`, which fetches
   `/search-index.json` (prerendered by `src/routes/search-index.json/+server.js`: every skill, tag and
   group plus the main pages) and lists matches in the browser as you type, building results with
   `textContent` only, into `src/lib/SearchResults.svelte`. No other page loads a script. Without it,
-  `/search` shows links to the catalog and the Skills page's Search button opens `/search`. The
+  the form stays hidden and the page's groups and tags list every skill. The old `/search` address redirects to
+  `/skills` with its query (`static/_redirects`). The
   CSP allows `script-src 'self'` and `connect-src 'self'` for it, and `form-action 'self'` for the
-  search forms.
+  search form.
 - Visits are counted with [GoatCounter](https://www.goatcounter.com) (site code `skillforge`):
   every page's head loads `https://gc.zgo.at/count.js` (`COUNT_SCRIPT` in `src/lib/links.ts`), which
   sends each visit's path, referrer and screen size to `https://skillforge.goatcounter.com/count`
@@ -36,7 +37,7 @@ Pull requests go into `dev`.
   After changing `tokens.json`, from `src/lib/tokens/`: `node scripts/tokens.mjs css > tokens.css`, then
   `node scripts/tokens.mjs check` (0 WCAG failures required; APCA lines are advisory). `src/app.css` and
   the components use tokens only. Dark mode follows the system through `light-dark()`; there is no theme
-  switch (pages other than `/search` and `/skills` run no JavaScript of their own).
+  switch (pages other than `/skills` run no JavaScript of their own).
 - Link previews: every page's `Head.svelte` names one image, `https://skillforgecloud.com/og.png`
   (`static/og.png`, 1200x630 PNG), in `og:image` and `twitter:image`, with a `summary_large_image` card,
   so X, Slack and others show the brand instead of a placeholder. Its source is `design/og-image.svg`
@@ -144,11 +145,11 @@ removed page link.
 | Field | Value |
 |---|---|
 | Product name (brand) | Skill Forge Cloud |
-| Short name, and its width ranges | SKF Cloud, below 360 px and 641-699 px |
-| `GitHub` word hidden in the row | 641-739 px (the mark alone, a 44x44 px target) |
+| Short name, and its width ranges | SKF Cloud, below 360 px |
+| `GitHub` word hidden in the row | nowhere |
 | Open-source part (GitHub label) | Skill Forge |
 | Main product repo | `https://github.com/more-than-code/skill-forge` |
-| Page links, in order | Skills, Docs, Agent setup, Search |
+| Page links, in order | Skills, Docs |
 | Sign in | `https://console.skillforgecloud.com/`, behind `CONSOLE_LIVE` |
 | Row | 64 px plus a 1 px bottom line (65 px measured); one row above 640 px, sticky at or below |
 | Exceptions to HEADER.md | none |
@@ -174,9 +175,9 @@ pnpm guard   # tests/guard.build.mjs over build/
 
 `pnpm dev` and `pnpm preview` use `127.0.0.1:5200`. Local preview does not apply `_headers`.
 
-`guard` checks: no `.js` file but `search.js`, and no `<script>` except GoatCounter's one `count.js` tag on every page and the `search.js` tag on `search.html` and `skills.html`, both with the elements the script fills; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
+`guard` checks: no `.js` file but `search.js`, and no `<script>` except GoatCounter's one `count.js` tag on every page and the `search.js` tag on `skills.html`, with the elements the script fills; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
 `github.com/more-than-code/skill-forge` (and the Site's own repo), the MCP server URL, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
-with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present and no `_redirects`; no
+with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present, and `_redirects` with the one `/search` rule; no
 robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Live, with the hero's video, only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the CSP allows only GoatCounter's script and count hosts beyond the Site; the agent prompt is the same on `/docs` and in `llms.txt`, every skill page's Use it box (under the summary) carries its Try it once prompt and Keep it in your repo commands and its `llms.txt` says the same and links the skill's files at the snapshot commit, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on `/docs` and `llms.txt` only with `CONSOLE_LIVE=1`. The docs page is linked from the header, the harness page from the docs, and its usage push part shows Coming until `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
 
 ## Deploy

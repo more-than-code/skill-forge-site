@@ -12,7 +12,7 @@ These apply only to work in `more-than-code/skill-forge-site`, the public landin
   `path-gates` action (pinned by SHA) as the first step of the CI job `full` (on the release PR, against `main`). Agent files (`AGENTS.md`,
   `CLAUDE.md`, `.claude/`, `skill-forge.json` and its lock, `design/`) skip every step; `README.md` skips `check` and `test`
   (the guard reads it); everything else runs every step. A tracked file in no group fails the job's coverage step: add it to a group.
-- The Site is static: no client JavaScript on any page except `/search` and `/skills` (`static/search.js`) and GoatCounter's
+- The Site is static: no client JavaScript on any page except `/skills` (`static/search.js`) and GoatCounter's
   `count.js` (visit counting, every page, its hosts only in the CSP), no inline styles.
 - English only. No CJK text on any page; the guard fails the build if one reaches the output.
 - Design tokens: edit `src/lib/tokens/tokens.json`, then regenerate `tokens.css` and run the token check (README).

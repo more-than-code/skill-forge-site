@@ -1,16 +1,14 @@
 // Search for the Site, run in the browser. The only script the Site ships (tests/guard.build.mjs).
-// It fetches the build-time index /search-index.json and lists matches as you type, on /search and on
-// /skills (the elements in src/lib/SearchResults.svelte).
-// Results are built as DOM nodes with textContent, never parsed as markup. Without this script,
-// /search shows a fallback note and the Skills page's form opens /search.
+// It fetches the build-time index /search-index.json and lists matches as you type, on /skills
+// (the elements in src/lib/SearchResults.svelte).
+// Results are built as DOM nodes with textContent, never parsed as markup. Without this script
+// the form stays hidden and the page's groups and tags list every skill.
 (() => {
 	const form = document.getElementById('search-form');
 	const input = document.getElementById('search-q');
 	const status = document.getElementById('search-status');
 	const list = document.getElementById('search-results');
-	const fallback = document.getElementById('search-fallback');
 	if (!form || !input || !status || !list) return;
-	if (fallback) fallback.hidden = true;
 	form.hidden = false;
 
 	// Field weights: name or title, tags, group, then the full description.
