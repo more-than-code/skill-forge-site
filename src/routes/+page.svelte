@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import { catalog } from '$lib/catalog';
-	import { AGENT_PROMPT, REPO_URL, SIGN_IN_URL } from '$lib/links';
+	import { AGENT_PROMPT, MCP_URL, REPO_URL, SIGN_IN_URL } from '$lib/links';
 
 	let { data } = $props();
 	// The forge loop. Each stage is live or coming, marked on its card: say only what ships. Evaluate needs
@@ -104,6 +104,30 @@
 	</ul>
 </section>
 
+<section class="agents" aria-labelledby="agents">
+	<header class="section-head">
+		<h2 id="agents">{data.consoleLive ? 'Connect your coding agent' : 'Let your coding agent do the setup'}</h2>
+		{#if data.consoleLive}
+			<p>Then ask it in plain words: which skills your team uses, which fit a task, or to compare two set-ups for you.</p>
+		{/if}
+	</header>
+	<div class="connect">
+		{#if data.consoleLive}
+			<div>
+				<h3>Connect over MCP</h3>
+				<p>Add this address to your agent, then sign in with GitHub.</p>
+				<p class="paste" aria-label="MCP server address">{MCP_URL}</p>
+			</div>
+		{/if}
+		<div>
+			{#if data.consoleLive}<h3>Or let it do the setup</h3>{/if}
+			<p>Paste this into your agent's chat. It reads the guide and sets Skill Forge up in your project with you.</p>
+			<p class="paste" aria-label="Prompt to paste">{AGENT_PROMPT}</p>
+		</div>
+	</div>
+	<p class="agents-actions"><a class="button" href="/docs#agents">See the full setup</a></p>
+</section>
+
 <section aria-labelledby="loop">
 	<header class="section-head">
 		<p class="eyebrow">The forge loop</p>
@@ -125,15 +149,6 @@
 			</li>
 		{/each}
 	</ol>
-</section>
-
-<section class="agents" aria-labelledby="agents">
-	<header class="section-head">
-		<h2 id="agents">Let your coding agent do the setup</h2>
-		<p>Paste this into your agent's chat. It reads the guide and sets Skill Forge up in your project with you.</p>
-	</header>
-	<p class="paste" aria-label="Prompt to paste">{AGENT_PROMPT}</p>
-	<p class="agents-actions"><a class="button" href="/docs#agents">What the agent can do</a></p>
 </section>
 
 <section aria-labelledby="proof">
@@ -330,6 +345,31 @@
 		padding: var(--space-3) var(--space-4);
 		background: var(--surface-2);
 		border-radius: var(--r-md);
+	}
+
+	.connect {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+		gap: var(--space-5);
+	}
+
+	/* The two addresses line up when the text above them wraps differently. */
+	.connect > div {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.connect h3 {
+		margin: 0 0 var(--space-2);
+	}
+
+	.connect p {
+		margin: 0 0 var(--space-3);
+	}
+
+	.connect .paste {
+		margin: auto 0 0;
 	}
 
 	.agents-actions {

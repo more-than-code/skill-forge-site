@@ -241,7 +241,7 @@ test('the agent guide: the prompt on the page names llms.txt, and the MCP URL ma
 	assert.ok(llms.includes(prompt), 'prompt in llms.txt');
 	assert.match(read('docs.html'), /href="\/llms\.txt"/);
 	if (process.env.CONSOLE_LIVE === '1') {
-		assert.ok(read('docs.html').includes(`>${MCP_URL}<`), 'MCP URL on the docs page');
+		for (const f of ['index.html', 'docs.html']) assert.ok(read(f).includes(`>${MCP_URL}<`), `MCP URL: ${f}`);
 		assert.ok(llms.includes(`Server URL: ${MCP_URL}\n`), 'MCP URL in llms.txt');
 	} else {
 		for (const f of text) assert.doesNotMatch(read(f), /mcp\.skillforgecloud\.com|Connect over MCP/, f);
