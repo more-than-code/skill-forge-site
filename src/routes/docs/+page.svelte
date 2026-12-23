@@ -76,7 +76,7 @@
 		{#if data.consoleLive}
 			<article class="guide panel">
 				<h3>Connect Skill Forge Cloud over MCP</h3>
-				<p>Let your agent see which skills your sessions load, compare versions in real use, and manage projects as you would in the console.</p>
+				<p>Let your agent find skills that fit a task, see which ones your sessions load, compare set-ups on one task, and manage projects as you would in the console.</p>
 				<dl class="facts">
 					<dt>Server URL</dt>
 					<dd><span class="paste">{MCP_URL}</span></dd>

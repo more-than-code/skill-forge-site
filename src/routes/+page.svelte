@@ -12,29 +12,29 @@
 		{
 			name: 'Bring',
 			status: 'live',
-			text: 'Start from how you already work. Write down how your team reviews, tests, ships and operates, as skills that you own.'
+			text: 'Write down how your team already reviews, tests and ships, as skills you own.'
 		},
 		{
 			name: 'Use',
 			status: 'live',
-			text: 'List the skills each project needs. Your coding agents read the same checked copies, and Claude cloud sessions start with them.'
+			text: 'List the skills each project needs. A check tells you when a copy is out of date.'
 		},
 		{
 			name: 'Evaluate',
 			status: data.consoleLive ? 'live' : 'coming',
 			text: data.consoleLive
-				? 'Compare set-ups on the same real task: a skill against no skill, its previous version or a similar skill, or two models or tech stacks. Skill Forge Cloud shows which one passes, what it cost and how long it took.'
+				? 'Give the same real task to two set-ups, such as with and without a skill. See which one passes, what it cost and how long it took.'
 				: 'Skill Forge Cloud will compare set-ups on the same real task, with and without a skill.'
 		},
 		{
 			name: 'Evolve',
 			status: 'live',
-			text: 'Improve the skill as it meets real work, and release a new version after a review. Projects that accept it pick it up on their next sync.'
+			text: 'Change a skill when real work shows a gap, and release the new version after a review.'
 		},
 		{
 			name: 'Share',
 			status: 'live',
-			text: 'Offer what works to the public registry. Once it is accepted, others use it as it is or adapt it to their own workflow.'
+			text: 'Offer a skill that works to the public registry, for others to use or adapt.'
 		}
 	]);
 </script>
@@ -49,9 +49,9 @@
 	<div class="hero-text">
 		<h1>A skill only matters if it works in your workflow.</h1>
 		<p class="lead">
-			Skill Forge keeps your team's skills in order: every project and every coding agent works from the same
-			checked copies{data.consoleLive ? ', and you can see which skills are worth keeping' : ''}. Bring the skills you
-			already rely on. Works with Claude Code, Codex, Copilot CLI and Grok Build.
+			A skill is a written guide your coding agents follow, such as how your team reviews code. Skill Forge gives every
+			project the same checked copies{data.consoleLive ? ', and lets you test which skills help on your own work' : ''}.
+			Works with Claude Code, Codex, Copilot CLI and Grok Build.
 		</p>
 		<div class="actions">
 			<a class="button primary" href="/skills">Browse skills</a>
@@ -100,21 +100,21 @@
 	<ul class="cases" role="list">
 		{#if data.consoleLive}
 			<li class="panel">
-				<h3>Know which skills are worth it</h3>
-				<p>Compare a skill with no skill, its previous version or a similar one on your own work, and keep the one that passes for less.</p>
+				<h3>Keep only the skills that help</h3>
+				<p>Decide from results on your own work, not from a guess.</p>
 			</li>
 		{/if}
 		<li class="panel">
-			<h3>One list of skills per project</h3>
-			<p>Everyone on the team, and every coding agent they use, works from the same checked copies.</p>
+			<h3>One way of working across the team</h3>
+			<p>In each project, people and coding agents follow the same skills, whichever tool they use.</p>
 		</li>
 		<li class="panel">
-			<h3>Review a change once</h3>
-			<p>A change to a skill is reviewed in one place, then reaches your projects as a new version.</p>
+			<h3>Improve a skill once</h3>
+			<p>Every project can pick up the better version, so nobody fixes the same thing in each copy.</p>
 		</li>
 		<li class="panel">
 			<h3>Cloud sessions that start ready</h3>
-			<p>Set it up once, and each new Claude cloud session or Project thread starts with the skills your projects list.</p>
+			<p>New Claude cloud sessions start with your project's skills, so nobody explains them again.</p>
 		</li>
 	</ul>
 </section>
@@ -124,17 +124,14 @@
 		<p class="eyebrow">The forge loop</p>
 		<h2 id="loop">How a skill goes from your workflow to every project</h2>
 		<p>
-			Skill Forge is for growing your own skills from practice: write them, use the same version in
-			every project, {data.consoleLive ? 'check that they help, ' : ''}improve them and share them.
+			Five steps, repeated as your work changes.
 		</p>
 	</header>
 	<ol class="stages" role="list">
 		{#each loop as stage, i (stage.name)}
 			<li class="panel">
-				<p class="stage-head">
-					<span class="step-num" aria-hidden="true">{i + 1}</span>
-					<span class="status {stage.status}">{statusLabel[stage.status]}</span>
-				</p>
+				<span class="step-num" aria-hidden="true">{i + 1}</span>
+				<span class="status {stage.status}">{statusLabel[stage.status]}</span>
 				<h3>{stage.name}</h3>
 				<p>{stage.text}</p>
 			</li>
@@ -266,12 +263,11 @@
 
 {#if data.consoleLive}
 	<section aria-labelledby="console">
-		<h2 id="console">Your own usage</h2>
+		<h2 id="console">See which skills your team uses</h2>
 		<p>
-			Sign in with GitHub to create the tokens that let your environments send usage to Skill Forge Cloud,
-			then see which skills your agents load.
+			Sign in, connect your projects, and see which skills your Claude Code sessions load in each one.
 		</p>
-		<a class="button primary" href={SIGN_IN_URL}>Sign in with GitHub</a>
+		<a class="button" href={SIGN_IN_URL}>Sign in with GitHub</a>
 	</section>
 {/if}
 
@@ -466,7 +462,8 @@
 	}
 
 	.more summary {
-		padding: var(--space-2) 0;
+		min-height: 44px; /* off-scale: touch target */
+		padding: var(--space-3) 0;
 		font-weight: var(--fw-bold);
 		cursor: pointer;
 	}
@@ -486,27 +483,29 @@
 		padding: 0;
 		margin: 0;
 		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: var(--space-3);
 	}
 
+	/* One row per step: number, name, what happens, status. On a phone the text goes under the name. */
 	.stages li {
+		display: grid;
+		grid-template-columns: auto 6rem minmax(0, 1fr) auto;
+		align-items: center;
+		gap: var(--space-2) var(--space-4);
 		padding: var(--space-4);
 	}
 
-	.stages h3 {
-		margin: var(--space-3) 0 var(--space-2);
+	.stages h3,
+	.stages p {
+		margin: 0;
+	}
+
+	.stages .status {
+		order: 1;
 	}
 
 	.stages p {
-		margin: 0;
 		color: var(--ink-2);
-	}
-
-	.stage-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
 	}
 
 	.status {
@@ -593,12 +592,19 @@
 	}
 
 	@media (max-width: 960px) {
-		.stages {
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-		}
-
 		.agents {
 			padding: var(--space-4);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.stages li {
+			grid-template-columns: auto minmax(0, 1fr) auto;
+		}
+
+		.stages p {
+			grid-column: 1 / -1;
+			order: 2;
 		}
 	}
 </style>

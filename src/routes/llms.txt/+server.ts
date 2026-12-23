@@ -20,8 +20,9 @@ export function GET() {
 ## Connect over MCP (Skill Forge Cloud)
 
 Skill Forge Cloud records which skills your agent sessions load, at which versions, and in which
-projects and repositories. Its MCP server lets an agent read that and do what the person could do
-in the console.
+projects and repositories. It also compares set-ups (skills, models or tech stacks) on one real task:
+which one passes, what it cost and how long it took. Its MCP server lets an agent read that, find the
+skills that fit a task, and do what the person could do in the console.
 
 - Server URL: ${MCP_URL}
 - Transport: Streamable HTTP.
@@ -33,19 +34,33 @@ in the console.
 - Example, Claude Code: \`claude mcp add --transport http skill-forge ${MCP_URL}\`
 - Call \`whats_new\` first: it names the organization, the role, the scopes and the tools.
 
-Tools that read: whats_new, list_projects, get_project, list_environments, list_tokens, skill_usage,
-skill_versions, compare_skill_versions, project_repos_usage, get_repo, list_orgs, list_members,
-list_invites.
+Tools by job. The server's own tool list is the current one; tools that change something need changes
+allowed and the person's role.
 
-Tools that change (only with changes allowed, and the person's role): create_environment,
-place_environment, revoke_token, create_project, update_project, delete_project,
-update_project_repos, create_org, rename_org, invite_member, revoke_invite, accept_invite,
-update_member_role, remove_member, add_project_member, remove_project_member.
+- Find skills: suggest_skills, list_skills, get_skill, list_catalog_skills.
+- See use: skill_usage, skill_versions, compare_skill_versions, project_repos_usage, get_repo,
+  skill_check.
+- Compare set-ups on one task (evaluations): list_evaluations, get_evaluation, create_evaluation,
+  update_evaluation, delete_evaluation. A session takes part with join_evaluation,
+  finish_evaluation_side, get_evaluation_tests, save_evaluation_tests, submit_evaluation_verdict and
+  leave_evaluation.
+- Projects: list_projects, get_project, create_project, update_project, delete_project, move_project,
+  update_project_repos, link_repo, dismiss_repo, restore_repo, update_project_skills, list_rules,
+  update_project_rules.
+- Environments and tokens: list_environments, create_environment, place_environment,
+  rename_environment, delete_environment, list_tokens, request_token, set_token_skills, revoke_token,
+  delete_token.
+- An organization's private skills: list_org_skills, get_org_skill, propose_org_skill,
+  review_org_skill, retire_org_skill, delete_org_skill.
+- Suggest a third-party skill for the public catalog: propose_catalog_skill.
+- Organizations and people: list_orgs, create_org, rename_org, list_members, invite_member,
+  list_invites, accept_invite, revoke_invite, update_member_role, remove_member, add_project_member,
+  remove_project_member.
 
 Limits:
 - No token is ever created over MCP: request_token returns a console link where the person creates
   it and pastes it into their environment's settings, never into a chat.
-- delete_project and revoke_token need the exact name or label to confirm.
+- delete_project, delete_environment, revoke_token and delete_token need the exact name or label to confirm.
 - An invite takes effect only when the invited person accepts it, signed in.
 - Granting or revoking an agent's access is done by the person in the browser, never by the agent.
 

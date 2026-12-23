@@ -123,7 +123,7 @@ Change this table in the same PR as the page, with the owner's OK for a new rank
 | Section id | Question it answers | Rank | Weight |
 |---|---|---|---|
 | `value` | What does my team get? | 3 | cards under the hero |
-| `loop` | How does a skill go from my workflow to every project and back? | 3 | stage cards |
+| `loop` | How does a skill go from my workflow to every project and back? | 3 | one row per step |
 | `agents` | How do I use it from my coding agent? | 2 | highlight panel: a short text, a simple diagram (`WhereDiagram.svelte`, once the console is live) and a button to `/docs`, where the hero secondary button and the header link go too |
 | `proof` | Where do these skills come from? | 5 | plain |
 | `compare` | How does it compare with other skill tools? | 4 | compact table, full table behind an expander |
@@ -161,7 +161,7 @@ claim is absent from the output while its flag is off, so the site says only wha
 
 | Flag | Turns on | Set to 1 when |
 |---|---|---|
-| `CONSOLE_LIVE` | Sign in (header), the "Your own usage" section, Evaluate marked Live, the hero's video (`static/video/`), and the MCP connect card and its `llms.txt` section | the console accepts sign-ins |
+| `CONSOLE_LIVE` | Sign in (header), the "See which skills your team uses" section, Evaluate marked Live, the hero's video (`static/video/`), and the MCP connect card and its `llms.txt` section | the console accepts sign-ins |
 
 ## The hero's video
 
