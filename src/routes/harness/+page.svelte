@@ -182,7 +182,7 @@
 	</p>
 	<p class="muted">
 		It covers Claude Project threads and cloud sessions that run on a configured environment. On your own machine,
-		<a href="/#install"><code>skf sync</code></a> does this job for each repository.
+		<a href="/docs#install"><code>skf sync</code></a> does this job for each repository.
 	</p>
 </section>
 

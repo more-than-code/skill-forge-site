@@ -31,8 +31,9 @@ export function GET() {
 	}));
 	const pages = [
 		{ title: 'Home: the forge loop', url: '/', line: CONSOLE_LIVE ? 'Bring, use, evaluate, evolve and share your own skills.' : 'Bring, use, evolve and share your own skills; evaluation is coming.', text: 'home forge loop bring your own skills byos evaluate evolve share agent engineering' },
-		{ title: 'How to install skf', url: '/#install', line: 'Install the CLI and pin your first skill.', text: 'install skf cli npm sync pin lock' },
+		{ title: 'How to install skf', url: '/docs#install', line: 'Install the CLI and pin your first skill.', text: 'install skf cli npm sync pin lock' },
 		{ title: 'Compared with other tools', url: '/#compare', line: 'Claude Code plugins, skills CLI, OpenSkills and Skillry.', text: 'compare comparison claude code plugins skills.sh skills cli openskills skillry marketplace' },
+		{ title: 'Docs', url: '/docs', line: 'Install, set up with your agent, and the full documentation on GitHub.', text: 'docs documentation manifest skill-forge.json lockfile sync check ci registry architecture mcp agent setup' },
 		{ title: 'The harness', url: '/harness', line: 'How rules and skills reach every Claude cloud thread: setup, refresh hook, doctor, usage push.', text: 'harness cloud threads setup script installer refresh hook doctor usage push rules skf-cloud' },
 		{ title: 'All skills', url: '/skills', line: `The full catalog, ${catalog.counts.skills} skills by group.`, text: 'all skills catalog browse list' }
 	].map((page) => ({ kind: 'Page', title: page.title, url: page.url, line: page.line, keys: [page.title, '', '', page.text].map((s) => s.toLowerCase()) }));

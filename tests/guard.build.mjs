@@ -239,20 +239,20 @@ test('the agent guide: the prompt on the page names llms.txt, and the MCP URL ma
 	const prompt = `Read ${SITE_URL}/llms.txt and help me set up Skill Forge.`;
 	assert.ok(home.includes(prompt), 'prompt on the home page');
 	assert.ok(llms.includes(prompt), 'prompt in llms.txt');
-	assert.match(home, /href="\/llms\.txt"/);
+	assert.match(read('docs.html'), /href="\/llms\.txt"/);
 	if (process.env.CONSOLE_LIVE === '1') {
-		assert.ok(home.includes(`>${MCP_URL}<`), 'MCP URL on the home page');
+		assert.ok(read('docs.html').includes(`>${MCP_URL}<`), 'MCP URL on the docs page');
 		assert.ok(llms.includes(`Server URL: ${MCP_URL}\n`), 'MCP URL in llms.txt');
 	} else {
 		for (const f of text) assert.doesNotMatch(read(f), /mcp\.skillforgecloud\.com|Connect over MCP/, f);
 	}
 });
 
-test('the harness page: linked from the header and the home page, usage push Coming until the console is live', () => {
+test('the docs page is linked from the header, the harness page from the docs, usage push Coming until the console is live', () => {
 	const page = read('harness.html');
-	for (const f of ['index.html', 'skills.html', 'harness.html']) assert.match(read(f), /<a href="\/harness"[^>]*>Harness<\/a>/, `header link: ${f}`);
-	assert.match(read('index.html'), /<a href="\/harness"[^>]*>See how the harness works<\/a>/);
-	assert.ok(read('sitemap.xml').includes('/harness</loc>'), 'sitemap');
+	for (const f of ['index.html', 'skills.html', 'harness.html']) assert.match(read(f), /<a href="\/docs"[^>]*>Docs<\/a>/, `header link: ${f}`);
+	assert.match(read('docs.html'), /<a href="\/harness"[^>]*>See how the harness works<\/a>/);
+	for (const p of ['/docs', '/harness']) assert.ok(read('sitemap.xml').includes(`${p}</loc>`), `sitemap: ${p}`);
 	assert.ok(read('llms.txt').includes(`${SITE_URL}/harness`), 'llms.txt');
 	const usage = page.match(/<li class="panel[^"]*" id="usage">([\s\S]*?)<\/li>/)?.[1] ?? '';
 	assert.ok(usage, 'usage push part');
