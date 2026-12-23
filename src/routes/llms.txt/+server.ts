@@ -67,7 +67,7 @@ If a person pasted "${AGENT_PROMPT}", help them with the steps below.
 
 ## Set up Skill Forge in a repository
 
-Works with Claude Code, Codex, Copilot CLI and Grok.
+Works with Claude Code, Codex, Copilot CLI and Grok Build.
 
 1. Install the CLI (Node 18 or later): \`${INSTALL_COMMAND}\`
 2. Choose skills from the catalog (list below). In the repo, \`skf project init\` writes

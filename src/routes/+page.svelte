@@ -35,7 +35,7 @@
 		{
 			name: 'Use',
 			status: 'live',
-			text: 'Pin them in each repo, for Claude Code, Codex, Copilot CLI and Grok. skf sync vendors exact, hash-locked copies, and Claude cloud sessions install the same ones at start-up.'
+			text: 'Pin them in each repo, for Claude Code, Codex, Copilot CLI and Grok Build. skf sync vendors exact, hash-locked copies, and Claude cloud sessions install the same ones at start-up.'
 		},
 		{
 			name: 'Evaluate',
@@ -61,7 +61,7 @@
 
 <Head
 	title="Skill Forge Cloud: engineering skills for AI coding agents"
-	description="Bring your own skills. Skill Forge is a registry for agent engineering: use your skills in Claude Code, Codex, Copilot CLI and Grok, versioned and locked, then evolve and share them."
+	description="Bring your own skills. Skill Forge is a registry for agent engineering: use your skills in Claude Code, Codex, Copilot CLI and Grok Build, versioned and locked, then evolve and share them."
 	path="/"
 />
 
@@ -72,7 +72,7 @@
 		<p class="lead">
 			Skill Forge is a registry for agent engineering: the skills, instructions and subagents that shape how
 			your coding agents review, test, ship and move work to the cloud. Bring the ones you already rely on,
-			run them in Claude Code, Codex, Copilot CLI and Grok, and evolve them version by version.
+			run them in Claude Code, Codex, Copilot CLI and Grok Build, and evolve them version by version.
 		</p>
 		<div class="actions">
 			<a class="button primary" href="/skills">Browse skills</a>
@@ -149,7 +149,7 @@
 			<AgentsDiagram />
 			<p class="illustrative">Illustrative</p>
 			<h3>One list of skills per project</h3>
-			<p>Each project lists the skills it uses and the versions it accepts. One sync puts the same copies in the repo for Claude Code, Codex and Copilot CLI, so everyone on the team works from the same set.</p>
+			<p>Each project lists the skills it uses and the versions it accepts. One sync puts the same copies in the repo for Claude Code, Codex, Copilot CLI and Grok Build, so everyone on the team works from the same set.</p>
 		</li>
 	</ul>
 </section>
@@ -354,7 +354,7 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			The tools below also install skills, and several can pin them or install from your own git repository.
 			What Skill Forge adds is one registry for skills, agent instructions and subagents together, a lockfile
 			of hashes in every repo, and <code>skf sync --check</code> to catch a stale copy in CI, for Claude Code,
-			Codex, Copilot CLI and Grok. They work side by side: Skill Forge installs into the folders each
+			Codex, Copilot CLI and Grok Build. They work side by side: Skill Forge installs into the folders each
 			tool already reads, such as <code>.claude/skills</code>. If your team only uses Claude Code and
 			installs others' skills, its plugin marketplaces may be all you need. Skillry is further away still: a
 			catalog of ready-made skills for creative output such as images, video and slides.
@@ -375,7 +375,7 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			</tr>
 			<tr>
 				<th scope="row">Which agents?</th>
-				<td data-label="Skill Forge">Claude Code, Codex, Copilot CLI and Grok.</td>
+				<td data-label="Skill Forge">Claude Code, Codex, Copilot CLI and Grok Build.</td>
 				<td data-label="Claude Code plugins">Claude Code; the same plugin format also installs on claude.ai and in Cowork, and the Agent SDK can load plugins.</td>
 				<td data-label="skills CLI (skills.sh)">Claude Code, Codex, Cursor, OpenCode and many more.</td>
 				<td data-label="OpenSkills">Claude Code, Cursor, Windsurf, Aider, Codex and any agent that reads <code>AGENTS.md</code>.</td>
