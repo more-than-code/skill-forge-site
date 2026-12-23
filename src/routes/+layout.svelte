@@ -70,7 +70,10 @@
 		<p>
 			Skill Forge's registry and <code>skf</code> CLI are open source under the Apache 2.0 licence:
 			<a href={REPO_URL}>more-than-code/skill-forge</a>.
-			For AI agents: <a href="/llms.txt">llms.txt</a>. <a href={SITE_REPO_URL}>Site source</a>.
+		</p>
+		<p class="more-links">
+			<a class="tap" href="/llms.txt">Guide for AI agents (llms.txt)</a>
+			<a class="tap" href={SITE_REPO_URL}>Site source</a>
 		</p>
 		<p class="dates">
 			{#if data.siteUpdated}Site last changed <time datetime={data.siteUpdated}>{formatDate(data.siteUpdated)}</time>{' · '}{/if}Skill catalog as of {snapshotDate()}
@@ -288,6 +291,12 @@
 		font-size: var(--fs-sm);
 	}
 
+	.more-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-5);
+	}
+
 	.dates {
 		margin: 0;
 	}
@@ -304,5 +313,16 @@
 		margin: 0 0 var(--space-4);
 		display: grid;
 		gap: var(--space-1);
+	}
+
+	/* A 44 px tap target that leaves the line height alone, with room between the rows. */
+	@media (max-width: 640px) {
+		.family ul {
+			gap: var(--space-5);
+		}
+
+		.family a {
+			padding-block: 14px; /* off-scale: touch target */
+		}
 	}
 </style>

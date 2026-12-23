@@ -32,10 +32,10 @@ const ALLOWED_URL = [
 	/^https:\/\/github\.com\/more-than-code\/skill-forge-site$/,
 	/^https:\/\/github\.com\/more-than-code\/skill-forge(\.git)?(\/|$)/,
 	// Sources for the home page comparison.
-	/^https:\/\/code\.claude\.com\/docs\/en\/(discover-plugins|plugins-reference)$/,
+	/^https:\/\/code\.claude\.com\/docs\/en\/(discover-plugins|plugins-reference|plugin-evals)$/,
 	/^https:\/\/github\.com\/vercel-labs\/skills$/,
 	/^https:\/\/github\.com\/numman-ali\/openskills$/,
-	/^https:\/\/skillry\.dev\/(learn\/agents\/claude-code|pricing)$/,
+	/^https:\/\/skillry\.dev\/(learn\/agents\/claude-code|pricing|creators)$/,
 	// Sister products in the footer.
 	/^https:\/\/defectdrainer\.com\/$/,
 	/^https:\/\/deploybot\.dev\/$/,
@@ -71,11 +71,14 @@ test('the only JavaScript is search.js on /skills and GoatCounter on every page;
 	assert.doesNotMatch(read('_headers'), /unsafe-/);
 });
 
-test('the home page marks Evaluate as Coming, or Live with the video once the console is live', () => {
+test('the home page marks Evaluate as Coming, or shows it with a next step and the video once the console is live', () => {
 	const home = read('index.html');
 	const live = process.env.CONSOLE_LIVE === '1';
-	const [cls, label] = live ? ['live', 'Live'] : ['coming', 'Coming'];
-	assert.match(home, new RegExp(`class="status ${cls}[^"]*"[^>]*>${label}</span>[\\s\\S]{0,200}<h3[^>]*>Evaluate</h3>`), 'card');
+	const evaluate = home.match(/<li class="panel[^"]*">(?:(?!<\/li>)[\s\S])*<h3[^>]*>Evaluate<\/h3>[\s\S]*?<\/li>/)?.[0] ?? '';
+	assert.ok(evaluate, 'the Evaluate step');
+	assert.equal(/>Coming<\/span>/.test(evaluate), !live, 'Coming label only while the console is off');
+	assert.equal(evaluate.includes('href="/docs#test-a-skill"'), live, 'the next step');
+	assert.equal(read('docs.html').includes('id="test-a-skill"'), live, 'and its part of the docs');
 	const videos = home.match(/<video\b[\s\S]*?<\/video>/g) ?? [];
 	assert.equal(videos.length, live ? 1 : 0, 'one video, in the hero');
 	if (!live) return;
@@ -214,7 +217,7 @@ test('Pages files: 404 page, headers, robots, llms.txt and the two redirects', (
 	assert.match(read('_headers'), /X-Content-Type-Options: nosniff/);
 	assert.match(read('_headers'), /^  Strict-Transport-Security: max-age=31536000$/m); // HTTPS only (DD vcbw)
 	assert.match(read('robots.txt'), /^Sitemap: https:\/\/[^\s]+\/sitemap\.xml$/m);
-	assert.match(read('llms.txt'), /^# Skill Forge\n/);
+	assert.match(read('llms.txt'), /^# Skill Forge Cloud\n/);
 });
 
 test('no page has a robots meta (noindex comes from _headers on preview hosts only)', () => {
@@ -225,8 +228,13 @@ test('Sign in appears only when the console is live', () => {
 	const home = read('index.html');
 	if (process.env.CONSOLE_LIVE === '1') {
 		const signIn = [...home.matchAll(/href="https:\/\/console\.skillforgecloud\.com\/"/g)];
-		assert.ok(signIn.length >= 2, 'header Sign in and the usage section link to the console');
+		assert.equal(signIn.length, 1, 'one Sign in, in the header');
 		assert.match(home, /id="console"/);
+		// Only invited GitHub accounts can sign in for now, so every page that offers it says so and how to ask.
+		for (const f of ['index.html', 'docs.html', 'llms.txt']) {
+			assert.match(read(f), /by invitation for now/, f);
+			assert.ok(read(f).includes('/issues/new?title=Access+to+Skill+Forge+Cloud'), f);
+		}
 		assert.match(read('skills.html'), /href="https:\/\/console\.skillforgecloud\.com\/"/, 'header on other pages');
 	} else {
 		for (const f of text) assert.doesNotMatch(read(f), /console\.skillforgecloud\.com|id="console"/, f);

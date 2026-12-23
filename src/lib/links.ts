@@ -8,7 +8,7 @@ export const SITE_URL = 'https://skillforgecloud.com';
 
 /** The link-preview image every page names in og:image and twitter:image (static/og.png, 1200x630). */
 export const OG_IMAGE_URL = `${SITE_URL}/og.png`;
-export const OG_IMAGE_ALT = 'Skill Forge Cloud: engineering skills for AI coding agents';
+export const OG_IMAGE_ALT = 'Skill Forge Cloud: keep the skills that help your coding agents';
 
 /** The console (a different host); its home page offers Sign in with GitHub. Shown only with CONSOLE_LIVE=1. */
 export const SIGN_IN_URL = 'https://console.skillforgecloud.com/';
@@ -59,6 +59,10 @@ export const rawUrl = (commit: string, path: string) =>
 /** Skill Forge Cloud's MCP server (Streamable HTTP, OAuth sign-in through the console). Shown only with
  * CONSOLE_LIVE=1, like the console. The guard checks the docs page and llms.txt both carry this URL. */
 export const MCP_URL = 'https://mcp.skillforgecloud.com/mcp';
+
+/** Where a visitor asks to be let in: the console accepts only invited GitHub accounts for now
+ * (SKFCLOUD_ALLOWED_GITHUB_LOGINS in skill-forge-cloud). Remove it, and the lines that say so, once sign-in is open. */
+export const ACCESS_URL = `${REPO_URL}/issues/new?title=Access+to+Skill+Forge+Cloud`;
 
 /** GoatCounter visit counting, site code "skillforge": every page loads GoatCounter's count.js (in the layout),
  * which sends each visit to COUNT_URL. The one third-party script; the CSP allows only these two hosts for it. */
