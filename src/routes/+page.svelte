@@ -155,12 +155,12 @@
 <section aria-labelledby="proof">
 	<header class="section-head">
 		<p class="eyebrow">Built this way</p>
-		<h2 id="proof">Skills that started as real workflows</h2>
+		<h2 id="proof">We use Skill Forge ourselves</h2>
 	</header>
 	<div class="proof panel">
 		<p>
-			Most of our own {catalog.counts.skills - byOthers} public skills began as workflows their maintainer runs on real
-			projects. The other {byOthers} are by other authors, named on each skill's page.
+			Most of our own {catalog.counts.skills - byOthers} public skills are on the skill lists of projects we build
+			ourselves. The other {byOthers} are by other authors, named on each skill's page.
 		</p>
 		<p class="proof-actions">
 			<a class="tap" href="{REPO_URL}/commits/main/inventory/skills">See how the skills changed</a>
