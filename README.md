@@ -163,6 +163,12 @@ claim is absent from the output while its flag is off, so the site says only wha
 |---|---|---|
 | `CONSOLE_LIVE` | Sign in (header), the "Your own usage" section, Evaluate marked Live, the hero's video (`static/video/`), and the MCP connect card and its `llms.txt` section | the console accepts sign-ins |
 
+## The hero's video
+
+The player shows its placeholder (`.cover` in `src/routes/+page.svelte`) with the page itself, before any image has
+loaded. The poster, `static/video/pitch.jpg`, is a 1920x1080 screenshot of that placeholder: change one, take the
+other again.
+
 ## Commands
 
 ```bash

@@ -84,6 +84,9 @@ test('the home page marks Evaluate as Coming, or Live with the video once the co
 	assert.match(home, /<section class="hero[^"]*">(?:(?!<\/section>)[\s\S])*<video/);
 	assert.match(videos[0], /^<video[^>]*\bcontrols\b/);
 	assert.doesNotMatch(videos[0], /autoplay/);
+	// What a visitor sees before any image has loaded.
+	assert.match(home, /<div class="cover[^"]*" aria-hidden="true">(?:(?!<video)[\s\S])*Watch the video/);
+	assert.ok(home.includes('<link rel="preload" as="image" href="/video/pitch.jpg"'), 'poster preloaded');
 	for (const [, file] of home.matchAll(/(?:src|poster)="\/(video\/[^"]+)"/g)) assert.ok(files.includes(file), file);
 });
 

@@ -45,6 +45,12 @@
 	path="/"
 />
 
+<svelte:head>
+	{#if data.consoleLive}
+		<link rel="preload" as="image" href="/video/pitch.jpg" fetchpriority="high" />
+	{/if}
+</svelte:head>
+
 <section class="hero">
 	<div class="hero-text">
 		<h1>A skill only matters if it works in your workflow.</h1>
@@ -59,11 +65,20 @@
 		</div>
 	</div>
 	{#if data.consoleLive}
-		<!-- All its words are on screen and the sound is music only, so the text below stands in for captions. -->
-		<!-- svelte-ignore a11y_media_has_caption -->
-		<video controls playsinline preload="none" width="1920" height="1080" poster="/video/pitch.jpg" aria-label="Is this skill worth it? Skill Forge Cloud in about a minute" aria-describedby="video-text">
-			<source src="/video/pitch.mp4" type="video/mp4" />
-		</video>
+		<div class="player">
+			<!-- The same picture as the poster, drawn in the page itself: it shows with the headline, before any
+			     image has loaded. The video covers it. -->
+			<div class="cover" aria-hidden="true">
+				<span class="cover-note">Watch the video, about 1 minute</span>
+				<span class="cover-title">Is this skill worth it?</span>
+				<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" /><path d="M39 28v44l36-22z" /></svg>
+			</div>
+			<!-- All its words are on screen and the sound is music only, so the text below stands in for captions. -->
+			<!-- svelte-ignore a11y_media_has_caption -->
+			<video controls playsinline preload="none" width="1920" height="1080" poster="/video/pitch.jpg" aria-label="Is this skill worth it? Skill Forge Cloud in about a minute" aria-describedby="video-text">
+				<source src="/video/pitch.mp4" type="video/mp4" />
+			</video>
+		</div>
 		<details class="more">
 			<summary>Read what the video says</summary>
 			<p id="video-text">
@@ -279,13 +294,61 @@
 		padding-top: var(--space-5);
 	}
 
-	.hero video {
-		display: block;
-		width: 100%;
-		height: auto;
+	/* Always light, like the film and its poster, also in the dark theme. */
+	.player {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		container-type: inline-size;
+		color-scheme: light;
+		overflow: hidden;
 		margin-top: var(--space-6);
 		border-radius: var(--r-lg);
 		border: 1px solid var(--line-strong);
+		background: var(--surface-2);
+	}
+
+	.player video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* Sized by the player's width, so it matches the poster at every size; near the top, clear of the
+	   browser's own control bar on a phone. */
+	.cover {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 2.5cqw;
+		padding-top: 7cqw;
+		color: var(--ink);
+		text-align: center;
+	}
+
+	.cover-title {
+		font-size: 6.5cqw;
+		font-weight: 700;
+		line-height: 1.1;
+	}
+
+	.cover svg {
+		width: 13cqw;
+	}
+
+	.cover circle {
+		fill: var(--accent);
+	}
+
+	.cover path {
+		fill: var(--ink);
+	}
+
+	.cover-note {
+		font-size: 3.6cqw;
+		font-weight: 600;
 	}
 
 	.hero .more p {
