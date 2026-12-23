@@ -481,7 +481,7 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 		height: auto;
 		margin-top: var(--space-6);
 		border-radius: var(--r-lg);
-		box-shadow: var(--edge);
+		border: 1px solid var(--line-strong);
 	}
 
 	.hero .more p {
