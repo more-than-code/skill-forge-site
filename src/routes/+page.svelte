@@ -61,22 +61,20 @@
 	</div>
 	{#if data.consoleLive}
 		<div class="player">
-			<!-- The video's first picture, drawn in the page: it shows with the headline, before anything has loaded.
+			<!-- The cover: the film's own first frame, so pressing play changes nothing but the button and the note.
 			     It lies over the waiting video, so every browser looks the same, lets clicks through to it, and goes
 			     away once it plays (see .cover). The video's poster is an empty picture: without one, Chrome paints the
 			     waiting video dark grey. -->
 			<div class="cover" aria-hidden="true">
-				<div class="cover-text">
-					<span class="cover-note">Watch the video, about 1 minute</span>
-					<span class="cover-title">Is this skill worth it?</span>
-				</div>
+				<img src="/video/pitch-voice-2.webp" alt="" width="1920" height="1080" fetchpriority="high" />
+				<span class="cover-note">Watch the video, about 1 minute</span>
 				<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" /><path d="M39 28v44l36-22z" /></svg>
 			</div>
 			<!-- preload="metadata": with "none", Chrome ignores a click on the picture and its play button. -->
 			<!-- Every line the voice speaks is also on screen, so the text below stands in for captions. -->
 			<!-- svelte-ignore a11y_media_has_caption -->
 			<video controls playsinline preload="metadata" width="1920" height="1080" poster="/video/clear.svg" aria-label="Is this skill worth it? Skill Forge Cloud in about a minute" aria-describedby="video-text">
-				<source src="/video/pitch-voice.mp4" type="video/mp4" />
+				<source src="/video/pitch-voice-2.mp4" type="video/mp4" />
 			</video>
 		</div>
 		<details class="more">
@@ -309,29 +307,23 @@
 		height: 100%;
 	}
 
-	/* The words end above the middle, where the play button is. */
 	.cover {
 		position: absolute;
 		inset: 0;
 		color: var(--ink);
-		text-align: center;
 	}
 
-	.cover-text {
-		position: absolute;
-		inset: auto 0 calc(50% + max(2.4rem, 8.5cqw));
-		display: flex;
-		flex-direction: column;
-		gap: 1.5cqw;
+	.cover img {
+		display: block;
+		width: 100%;
+		height: 100%;
 	}
 
-	.cover-title {
-		font-size: min(6.5cqw, 2.8rem); /* below the headline's size */
-		font-weight: 700;
-		line-height: 1.1;
-	}
-
+	/* In the free strip above the film's title. */
 	.cover-note {
+		position: absolute;
+		inset: 4.5% 0 auto;
+		text-align: center;
 		font-size: min(3.6cqw, 1.5rem);
 		font-weight: 600;
 		line-height: 1.2;
