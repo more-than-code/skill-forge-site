@@ -107,7 +107,8 @@ ${pinned}
 
 3. Run \`skf sync\`. It resolves each range, copies the skill files into the repo and writes
    \`skill-forge.lock.json\` with each skill's version and SHA-256 hash. Commit both.
-4. In CI, run \`skf sync --check\`: it exits 1 when a vendored copy was edited by hand or falls behind.
+4. In CI, run \`skf sync --check\`: it exits 1 when a vendored copy was edited by hand
+   or no longer matches the newest version in the range \`skill-forge.json\` accepts.
 
 ## Use one skill once
 

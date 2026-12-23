@@ -17,7 +17,7 @@
 		{
 			name: 'Use',
 			status: 'live',
-			text: 'List the skills each project needs. A check tells you when a copy is out of date.'
+			text: 'List the skills and versions each project accepts. A check tells you when a copy no longer matches.'
 		},
 		{
 			name: 'Evaluate',
@@ -155,12 +155,12 @@
 <section aria-labelledby="proof">
 	<header class="section-head">
 		<p class="eyebrow">Built this way</p>
-		<h2 id="proof">Skills that started as real workflows</h2>
+		<h2 id="proof">We use Skill Forge ourselves</h2>
 	</header>
 	<div class="proof panel">
 		<p>
-			Most of our own {catalog.counts.skills - byOthers} public skills began as workflows their maintainer runs on real
-			projects. The other {byOthers} are by other authors, named on each skill's page.
+			Most of our own {catalog.counts.skills - byOthers} public skills are on the skill lists of projects we build
+			ourselves. The other {byOthers} are by other authors, named on each skill's page.
 		</p>
 		<p class="proof-actions">
 			<a class="tap" href="{REPO_URL}/commits/main/inventory/skills">See how the skills changed</a>
@@ -175,7 +175,7 @@
 		<p>
 			{data.consoleLive
 				? 'Skill Forge keeps the same skills across coding agents, and tests them on real tasks from your own work.'
-				: 'Skill Forge keeps the same skills across coding agents, and a check catches a copy that is out of date.'}
+				: 'Skill Forge keeps the same skills across coding agents, and a check catches a copy that no longer matches the versions a project accepts.'}
 			If your team only uses Claude Code, its plugins may be all you need.
 		</p>
 	</header>
@@ -221,7 +221,7 @@
 			<tbody>
 				<tr>
 					<th scope="row">How do I spot a stale copy?</th>
-					<td data-label="Skill Forge">A check fails when a copy is stale, so your build can catch it.</td>
+					<td data-label="Skill Forge">A check fails when a copy no longer matches the newest version your project accepts, so your build can catch it.</td>
 					<td data-label="Claude Code plugins">Official marketplaces update on their own; for others you can switch that on.</td>
 					<td data-label="skills CLI (skills.sh)">A check lists available updates and local changes.</td>
 					<td data-label="OpenSkills">An update refreshes installed skills.</td>
