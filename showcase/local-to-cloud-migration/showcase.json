@@ -1,0 +1,253 @@
+{
+  "value": "Retire a laptop without losing work: everything worth keeping reaches your repos, your tracker and your cloud workspace first.",
+  "highlights": [
+    {
+      "title": "Nothing worth keeping is lost",
+      "line": "Unpushed work, docs and decisions reach your repos and workspace before anything is deleted."
+    },
+    {
+      "title": "Secrets never leave the machine",
+      "line": "A secrets scan runs before every push and copy. Keys and .env files are never copied anywhere."
+    },
+    {
+      "title": "Nothing is deleted without your yes",
+      "line": "It looks first without changing anything, then deletes only the exact list you approve."
+    }
+  ],
+  "model": {
+    "title": "Every item on the machine gets one destination, and secrets get none",
+    "heads": {
+      "name": "On the machine, and where it goes",
+      "owner": "How it moves"
+    },
+    "layers": [
+      {
+        "name": "Unpushed commits, stashes, edits",
+        "holds": "to a rescue/ branch on the repo's own remote",
+        "owner": "Pushed after the owner's yes"
+      },
+      {
+        "name": "Docs, specs, plans, assets",
+        "holds": "to the repo's docs/ or assets/, or workspace files",
+        "owner": "A pull request, after the yes"
+      },
+      {
+        "name": "Decisions, rules, preferences",
+        "holds": "to the workspace's memory or its instructions",
+        "owner": "Proposed with their source"
+      },
+      {
+        "name": "Open work items in local notes",
+        "holds": "to the product's tracker, if still real",
+        "owner": "Logged after the owner's yes"
+      },
+      {
+        "name": "Secrets and database dumps",
+        "holds": "nowhere: never to a repo, file or memory",
+        "owner": "Owner confirms a copy elsewhere",
+        "accent": true
+      },
+      {
+        "name": "Caches, build output, dependencies",
+        "holds": "nowhere: tools make them again",
+        "owner": "Deleted in the last step"
+      }
+    ],
+    "caption": "From the plan's destination table. A line the table answers takes its default without a question."
+  },
+  "operation": {
+    "title": "Nothing leaves the machine without the owner's yes, and nothing is deleted before the cloud sees it arrive",
+    "reads": [
+      {
+        "name": "Each clone",
+        "lines": [
+          "unpushed commits, stashes,",
+          "edits, checked on the remote"
+        ],
+        "step": 1,
+        "icon": "repo",
+        "tools": [
+          "GitHub",
+          "GitLab",
+          "Bitbucket"
+        ]
+      },
+      {
+        "name": "Agent session data",
+        "lines": [
+          "transcripts, memory notes,",
+          "sessions, scheduled tasks"
+        ],
+        "step": 1,
+        "tools": [
+          "Claude Code"
+        ]
+      },
+      {
+        "name": "Files outside repos",
+        "lines": [
+          "docs, copies and backups,",
+          "links, running servers"
+        ],
+        "step": 1
+      }
+    ],
+    "steps": [
+      {
+        "name": "Audit, read-only",
+        "where": "on the machine",
+        "icon": "machine",
+        "gate": "Owner agrees the scope"
+      },
+      {
+        "name": "Harvest plan",
+        "where": "machine or cloud"
+      },
+      {
+        "name": "Rescue",
+        "gate": "Owner's yes to the plan lines",
+        "where": "on the machine",
+        "icon": "machine"
+      },
+      {
+        "name": "Check it arrived",
+        "where": "from the cloud",
+        "icon": "cloud"
+      },
+      {
+        "name": "Delete",
+        "gate": "Owner's yes to the exact list",
+        "where": "on the machine",
+        "icon": "machine"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "Audit report",
+        "lines": [
+          "per clone: unpushed work,",
+          "local-only files and sizes"
+        ],
+        "step": 1
+      },
+      {
+        "name": "Repos and tracker",
+        "lines": [
+          "code host: rescue/ branches,",
+          "doc pull requests",
+          "tracker: open work items"
+        ],
+        "step": 3,
+        "tools": [
+          "GitHub",
+          "Defect Drainer"
+        ]
+      },
+      {
+        "name": "Cloud workspace",
+        "lines": [
+          "files and memory entries;",
+          "setup drafted for the owner"
+        ],
+        "step": 3,
+        "icon": "cloud",
+        "tools": [
+          "Claude Projects"
+        ]
+      },
+      {
+        "name": "A cleared machine",
+        "lines": [
+          "the project's folders gone,",
+          "the space freed, reported"
+        ],
+        "step": 5,
+        "icon": "machine"
+      }
+    ],
+    "caption": "Operating model: audit, rescue and delete run on the machine, the check from the cloud, the plan wherever the work is driven. Tools under a box are examples; the steps name none."
+  },
+  "fit": {
+    "title": "It hands setup to the steward and leaves machines that stay to other skills",
+    "parts": [
+      {
+        "name": "claude-project-steward",
+        "relation": "hands-to",
+        "lines": [
+          "with Claude Projects: drafts",
+          "the setup from the plan"
+        ],
+        "skill": true
+      },
+      {
+        "name": "disk-cleanup",
+        "relation": "instead",
+        "lines": [
+          "for a machine that stays:",
+          "frees caches and images"
+        ],
+        "skill": true
+      },
+      {
+        "name": "umbrella-workspace",
+        "relation": "instead",
+        "lines": [
+          "for a machine that stays:",
+          "retires one worktree"
+        ],
+        "skill": true
+      },
+      {
+        "name": "computerless-ops",
+        "relation": "follows",
+        "lines": [
+          "after a migration: releases",
+          "and deploys approved by phone"
+        ],
+        "skill": true
+      }
+    ]
+  },
+  "useCases": [
+    {
+      "ask": "I'm handing this laptop back. Get my project off it safely.",
+      "get": "Unpushed work on rescue/ branches, docs by PR, decisions in your workspace's memory, then a delete list you approve and the space freed."
+    },
+    {
+      "ask": "Move this project off my laptop to cloud threads.",
+      "get": "A read-only audit report, then a numbered harvest plan with a destination for every item."
+    },
+    {
+      "ask": "Is everything in these clones pushed?",
+      "get": "Per clone and worktree: unpushed commits, stashes and edits, checked against the remote rather than cached refs."
+    },
+    {
+      "ask": "Keep what matters from my local Claude sessions.",
+      "get": "Decisions and preferences proposed as Project memory entries, each with its source; whole transcripts are never copied."
+    },
+    {
+      "ask": "Clean the project off this machine.",
+      "get": "An exact delete list with paths and sizes, run only after your yes, and a report of the space freed."
+    }
+  ],
+  "workflow": [
+    "Agree the scope with the owner: one product and the exact folders, clones and session entries that belong to it.",
+    "Audit read-only: unpushed work in every clone and worktree, files outside repos, session data and scheduled tasks.",
+    "Post the harvest plan; defaults apply, and the owner gives one yes for the lines that leave the machine.",
+    "Rescue the confirmed lines, scanning for secrets before every push and every copy.",
+    "Check from a cloud session that everything arrived.",
+    "Delete exactly the list the owner confirmed, and report the space freed."
+  ],
+  "inAction": [
+    {
+      "caption": "First run: retiring Defect Drainer, one of our products, from the owner's Mac. Nothing was lost, including an old clone with 17 commits that had never been pushed. A summary of the owner's run report.",
+      "source": "Run on 2026-11-29; its 14 lessons became local-to-cloud-migration 0.2.0 (skill-forge PR #34, commit 286d091)",
+      "excerpt": "What the run came to:\nRemoved:     about 6.2 GB from the Mac\nLost:        nothing\nFound:       an old clone with 17 never-pushed commits\nOpen to-dos: 18 checked, the 2 still real filed as work items\nFed back:    14 lessons, all in version 0.2.0"
+    },
+    {
+      "caption": "Second run: retiring Briefed, another of our products, from the same Mac. A live check caught work that cached data called pushed, and what the audit missed became rules. A summary of the run's work items.",
+      "source": "Run on 2026-11-30; its 10 work items became local-to-cloud-migration 0.3.0 (skill-forge PR #44, commit f0f09e0)",
+      "excerpt": "What the run came to:\nCaught:   one unpushed commit and uncommitted work that cached\n          data called pushed, by checking the remote itself\nMissed:   a scheduled task still running from the folder to delete\nMissed:   25 app sessions left listed after their history was gone\nMissed:   a backup copy outside the workspace, found by the owner\nFed back: 10 work items, all fixed in version 0.3.0, which now\n          pauses scheduled tasks and searches the whole home folder"
+    }
+  ]
+}

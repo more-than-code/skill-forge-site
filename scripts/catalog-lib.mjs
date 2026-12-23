@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 // Pure helpers for scripts/catalog.mjs, kept separate so tests can import them without a checkout.
 
 const NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -84,11 +85,24 @@ export function englishOnly(text, name) {
 }
 
 /**
- * The public catalog the site is built from: installable skills with what a visitor needs, plus
+ * A fit part marked as a skill links to that skill's page, so it must be in the catalog.
+ * @param {any[]} skills
+ */
+export function checkFits(skills) {
+	const names = new Set(skills.map((skill) => skill.name));
+	for (const skill of skills) {
+		for (const part of skill.showcase?.fit?.parts ?? []) {
+			if (part.skill && !names.has(part.name)) throw new Error(`showcase: ${skill.name} fit part ${part.name} is not a catalog skill`);
+		}
+	}
+}
+
+/**
+ * What the Site reads from the skill-forge registry: installable skills with what a visitor needs, plus
  * counts of the other artifact kinds. Throws on names, versions or tags the site could not
  * show safely, so a bad registry fails the snapshot instead of the page.
  * @param {any} registry parsed registry.json
- * @param {(skill: any) => { description: string, files: string[], showcase?: any }} readSkill
+ * @param {(skill: any) => { description: string, files: string[], added: string, updated: string }} readSkill
  * @param {string} license the registry's own licence (repoLicense), which covers every skill with no upstream block
  */
 export function buildCatalog(registry, readSkill, license) {
@@ -103,7 +117,7 @@ export function buildCatalog(registry, readSkill, license) {
 			if (!SKILL_PATH.test(skill.path)) throw new Error(`bad path for ${skill.name}: ${skill.path}`);
 			const tags = skill.tags ?? [];
 			for (const tag of tags) if (!NAME.test(tag)) throw new Error(`bad tag on ${skill.name}: ${tag}`);
-			const { description, files, showcase, added, updated } = readSkill(skill);
+			const { description, files, added, updated } = readSkill(skill);
 			if (!DATE.test(added ?? '') || !DATE.test(updated ?? '') || Date.parse(added) > Date.parse(updated)) {
 				throw new Error(`bad added/updated dates for ${skill.name}: ${added} / ${updated}`);
 			}
@@ -126,17 +140,10 @@ export function buildCatalog(registry, readSkill, license) {
 				updated,
 				origin: skillOrigin(skill.upstream, skill.name, license),
 				requires: skill.requires ?? null,
-				showcase: showcase ? checkShowcase(showcase, skill.name) : null
+				showcase: null
 			};
 		})
 		.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-	// A fit part marked as a skill links to that skill's page, so it must be in the catalog.
-	const names = new Set(skills.map((skill) => skill.name));
-	for (const skill of skills) {
-		for (const part of skill.showcase?.fit?.parts ?? []) {
-			if (part.skill && !names.has(part.name)) throw new Error(`showcase: ${skill.name} fit part ${part.name} is not a catalog skill`);
-		}
-	}
 	return {
 		registryVersion: registry.version,
 		skills,
@@ -149,27 +156,30 @@ export function buildCatalog(registry, readSkill, license) {
 	};
 }
 
-// ---- Third-party skills from the SKF Cloud catalog (skill-forge issue #190, section 4) ----
+// ---- Skills from the SKF Cloud catalog (skill-forge issue #190, section 4; official ones since skill-forge-cloud issue #163) ----
 
 export const CLOUD_CATALOG_URL = 'https://ingest.skillforgecloud.com/catalog/v1/skills';
 const COMMIT = /^[0-9a-f]{40}$/;
 
 /**
- * The live third-party skills of SKF Cloud's public catalog (GET /catalog/v1/skills) that the registry lacks,
- * in the snapshot's skill shape: each read from its author's GitHub repository at the catalog's pinned commit.
+ * The live skills of SKF Cloud's public catalog (GET /catalog/v1/skills), official and third-party, that the
+ * registry snapshot lacks, in the snapshot's skill shape: each at the catalog's pinned commit of its GitHub repository.
+ * An official skill's description is its SKILL.md's, from the text SKF Cloud stores and checked against the catalog's hash.
  * The registry wins a name both have, as the installer does. Throws on anything the site could not show
  * safely, so a bad answer fails the refresh instead of the page.
  * @param {any} answer the parsed catalog answer
  * @param {Set<string>} registryNames the names the registry snapshot already has
  * @param {(skill: { repo: string, commit: string, path: string, files: string[] }) => { added: string, updated: string }} readDates
  *   the skill's dates from its author's history at the pinned commit
+ * @param {(row: any) => Uint8Array} readText an official skill's stored SKILL.md
+ * @param {(name: string) => any} readShowcase an official skill's showcase.json, or null
  * @returns {{ skills: any[], droppedRequires: string[] }}
  */
-export function cloudSkills(answer, registryNames, readDates) {
+export function cloudSkills(answer, registryNames, readDates, readText, readShowcase) {
 	if (!answer || answer.v !== 1 || !Array.isArray(answer.skills)) throw new Error('catalog: the SKF Cloud answer is not a v1 catalog');
 	const droppedRequires = [];
 	const skills = answer.skills
-		.filter((row) => row && row.official === false && row.status === 'live' && !registryNames.has(row.name))
+		.filter((row) => row && row.status === 'live' && !registryNames.has(row.name))
 		.map((row) => {
 			const name = String(row.name);
 			if (!SKILL_NAME.test(name)) throw new Error(`catalog: bad skill name: ${name}`);
@@ -186,7 +196,15 @@ export function cloudSkills(answer, registryNames, readDates) {
 			const files = Object.keys(row.files ?? {}).sort();
 			if (!files.includes('SKILL.md')) throw new Error(`catalog: ${name} has no SKILL.md`);
 			for (const file of files) if (!FILE_PATH.test(file)) throw new Error(`catalog: bad file in ${name}: ${file}`);
-			const summary = String(row.summary ?? '').replace(/\s+/g, ' ').trim();
+			const official = row.official === true;
+			let summary = String(row.summary ?? '').replace(/\s+/g, ' ').trim();
+			if (official) {
+				const text = readText(row);
+				if (`sha256-${createHash('sha256').update(text).digest('base64')}` !== row.files['SKILL.md']) {
+					throw new Error(`catalog: ${name}'s SKILL.md does not match the catalog's hash`);
+				}
+				summary = frontmatterDescription(new TextDecoder().decode(text));
+			}
 			if (!summary) throw new Error(`catalog: ${name} has no summary`);
 			// Kept in full when it is plain text; anything else is left out and named.
 			let requires = null;
@@ -199,6 +217,7 @@ export function cloudSkills(answer, registryNames, readDates) {
 			if (!DATE.test(added ?? '') || !DATE.test(updated ?? '') || Date.parse(added) > Date.parse(updated)) {
 				throw new Error(`catalog: bad added/updated dates for ${name}: ${added} / ${updated}`);
 			}
+			const showcase = official ? readShowcase(name) : null;
 			return {
 				name,
 				version: row.version,
@@ -209,9 +228,9 @@ export function cloudSkills(answer, registryNames, readDates) {
 				files,
 				added,
 				updated,
-				origin: { official: false, author: row.author, license: row.license },
+				origin: { official, author: row.author, license: row.license },
 				requires,
-				showcase: null
+				showcase: showcase ? checkShowcase(showcase, name) : null
 			};
 		});
 	return { skills, droppedRequires };
