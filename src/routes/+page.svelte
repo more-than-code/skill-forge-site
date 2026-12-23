@@ -50,9 +50,10 @@
 	<div class="hero-text">
 		<h1>A skill only matters if it works in your workflow.</h1>
 		<p class="lead">
-			A skill is a written guide your coding agents follow, such as how your team reviews code. {data.consoleLive
-				? 'Skill Forge lets you test whether one helps on your own work, by invitation for now. It'
-				: 'Skill Forge'} keeps the same skills in every project, for Claude Code, Codex, Copilot CLI and Grok Build.
+			A skill is a written guide your coding agents follow, such as how your team reviews code.
+			{#if data.consoleLive}Skill Forge lets you test whether one helps on your own work,
+				<a href={ACCESS_URL}>by invitation for now</a>. It{:else}Skill Forge{/if}
+			keeps the same skills in every project, for Claude Code, Codex, Copilot CLI and Grok Build.
 		</p>
 		<div class="actions">
 			<a class="button primary" href="/skills">Browse skills</a>
@@ -213,7 +214,7 @@
 		</tbody>
 	</table>
 	<details class="more">
-		<summary>Three more questions: stale copies, pinning, licence</summary>
+		<summary>Three more questions: stale copies, fixed versions, licence</summary>
 		<table class="compare wide">
 			<thead>
 				<tr><th scope="col">Question</th><th scope="col">Skill Forge</th><th scope="col">Claude Code plugins</th><th scope="col">skills CLI (skills.sh)</th><th scope="col">OpenSkills</th><th scope="col">Skillry</th></tr>

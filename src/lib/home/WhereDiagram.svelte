@@ -7,7 +7,7 @@
 	import StackedDiagram from '$lib/StackedDiagram.svelte';
 
 	const agent = { name: 'Your coding agent', lines: ['Claude Code, Codex,', 'Copilot CLI, Grok Build'] };
-	const browser = { name: 'Your browser', lines: ['the console, for people'] };
+	const browser = { name: 'Your browser', lines: ['the web app, for people'] };
 	const cloud = {
 		name: 'Skill Forge Cloud',
 		lines: ['the skill catalog: public skills', 'and your own private ones', 'which skills your team uses', 'which set-up works better']
