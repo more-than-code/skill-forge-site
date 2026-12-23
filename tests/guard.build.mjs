@@ -87,6 +87,10 @@ test('the home page marks Evaluate as Coming, or Live with the video once the co
 	assert.match(videos[0], /preload="metadata"/, 'with preload="none" Chrome ignores a click on the play button');
 	// What a visitor sees before any image has loaded.
 	assert.match(home, /<div class="cover[^"]*" aria-hidden="true">(?:(?!<video)[\s\S])*Watch the video/);
+	// The cover lies over the waiting video, so it must let clicks through and go away once the video plays.
+	const css = files.filter((f) => f.endsWith('.css')).map(read).join('');
+	assert.match(css, /\.cover[^{}]*\{[^}]*pointer-events:\s*none/, 'clicks reach the video');
+	assert.match(css, /:has\(video[^{}]*:playing\)[^{}]*\.cover[^{}]*\{[^}]*visibility:\s*hidden/, 'the cover goes away');
 	assert.match(videos[0], /poster="\/video\/clear\.svg"/, 'an empty poster, so the placeholder shows through');
 	for (const [, file] of home.matchAll(/(?:src|poster)="\/(video\/[^"]+)"/g)) assert.ok(files.includes(file), file);
 });
