@@ -166,7 +166,7 @@ claim is absent from the output while its flag is off, so the site says only wha
 
 ## The hero's video
 
-The cover (`.cover` in `src/routes/+page.svelte`) is the film's own first frame (`static/video/pitch-voice-2.webp`), with
+The cover (`.cover` in `src/routes/+page.svelte`) is the film's own first frame (`static/video/pitch-voice-3.webp`), with
 the play button and the length drawn over it by the page. It lies over the waiting video, so it looks the same in every browser (Safari greys a waiting video
 and draws its own button on it). It works with CSS alone: clicks go through the cover to the video, `video:playing` hides
 it, and it stays away when the video is paused. With keyboard focus on the video the cover goes behind it, so the
@@ -175,7 +175,7 @@ with a touch screen, where a tap on the picture plays nothing. The poster, `stat
 on purpose: without a poster Chrome paints the waiting video dark grey.
 
 Browsers and Cloudflare keep a video file for hours: give a changed video a new file name, and make its cover from
-its first frame again. Keep the old files: other sites play them from here (`pitch-voice.mp4`). The voiceover is synthesized
+its first frame again. Keep the old files: other sites play them from here (`pitch-voice.mp4`, `pitch-voice-2.mp4`). The voiceover is synthesized
 with Kokoro (open weights, Apache 2.0); the music and effects are our own.
 
 ## Commands

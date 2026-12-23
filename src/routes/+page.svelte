@@ -67,23 +67,22 @@
 			     away once it plays (see .cover). The video's poster is an empty picture: without one, Chrome paints the
 			     waiting video dark grey. -->
 			<div class="cover" aria-hidden="true">
-				<img src="/video/pitch-voice-2.webp" alt="" width="1920" height="1080" fetchpriority="high" />
-				<span class="cover-note">Watch the video, about 1 minute</span>
+				<img src="/video/pitch-voice-3.webp" alt="" width="1920" height="1080" fetchpriority="high" />
+				<span class="cover-note">Watch the video, 1 minute</span>
 				<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" /><path d="M39 28v44l36-22z" /></svg>
 			</div>
 			<!-- preload="metadata": with "none", Chrome ignores a click on the picture and its play button. -->
 			<!-- Every line the voice speaks is also on screen, so the text below stands in for captions. -->
 			<!-- svelte-ignore a11y_media_has_caption -->
-			<video controls playsinline preload="metadata" width="1920" height="1080" poster="/video/clear.svg" aria-label="Is this skill worth it? Skill Forge Cloud in about a minute" aria-describedby="video-text">
-				<source src="/video/pitch-voice-2.mp4" type="video/mp4" />
+			<video controls playsinline preload="metadata" width="1920" height="1080" poster="/video/clear.svg" aria-label="Is this skill worth it? Skill Forge Cloud in one minute" aria-describedby="video-text">
+				<source src="/video/pitch-voice-3.mp4" type="video/mp4" />
 			</video>
 		</div>
 		<details class="more">
 			<summary>Read what the video says</summary>
 			<p id="video-text">
 				Is this skill worth it? Your team keeps adding skills, and nobody knows which ones help. Skills in your
-				account follow you into every session, needed or not. Copies drift apart between projects and tools, and
-				every tool sets up a session its own way. With Skill Forge, each project keeps one list of skills, and
+				account follow you into every session, needed or not. Copies drift apart between projects and tools. With Skill Forge, each project keeps one list of skills, and
 				everyone works from the same checked copies. Then see which skills earn their place: give the same real
 				task to two set-ups, and keep the one that passes for less. Compare a skill with no skill, with its
 				previous version or with a similar skill. A skill only matters if it works in your workflow. The numbers
@@ -298,7 +297,8 @@
 		margin-top: var(--space-6);
 		border-radius: var(--r-lg);
 		border: 1px solid var(--line-strong);
-		background: var(--surface-2);
+		/* The cover again, for the moment between pressing play and the film's first frame. */
+		background: var(--surface-2) url('/video/pitch-voice-3.webp') 0 0 / 100% 100%;
 	}
 
 	.player video {
