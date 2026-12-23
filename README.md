@@ -165,10 +165,13 @@ claim is absent from the output while its flag is off, so the site says only wha
 
 ## The hero's video
 
-The player's first picture (`.cover` in `src/routes/+page.svelte`) is drawn in the page itself, behind the video, so
-it shows before anything has loaded. The poster, `static/video/clear.svg`, is an empty picture on purpose: without a
-poster Chrome paints the waiting video dark grey. Safari, Firefox and phones put their own play button in
-the middle of a video, so ours shows only in Chrome and Edge on a computer.
+The player's first picture and play button (`.cover` in `src/routes/+page.svelte`) are drawn in the page itself, over the
+waiting video, so they show before anything has loaded and look the same in every browser (Safari greys a waiting video
+and draws its own button on it). It works with CSS alone: clicks go through the cover to the video, `video:playing` hides
+it, and it stays away when the video is paused. With keyboard focus on the video the cover goes behind it, so the
+browser's own controls show. It is always behind the video in browsers without `:playing`, and in Chrome and Edge
+with a touch screen, where a tap on the picture plays nothing. The poster, `static/video/clear.svg`, is an empty picture
+on purpose: without a poster Chrome paints the waiting video dark grey.
 
 Browsers and Cloudflare keep a video file for hours: give a changed video a new file name. The voiceover is synthesized
 with Kokoro (open weights, Apache 2.0); the music and effects are our own.
