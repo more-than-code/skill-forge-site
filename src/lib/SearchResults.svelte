@@ -1,5 +1,5 @@
 <!-- The status line and result list that /search.js fills as you type, with textContent only.
-     Used by /search and /skills, the two pages that load the script. -->
+     Used by /skills, the one page that loads the script. -->
 <p id="search-status" class="muted" role="status" aria-live="polite"></p>
 <ul id="search-results" class="results" role="list"></ul>
 

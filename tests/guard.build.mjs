@@ -50,35 +50,41 @@ const ALLOWED_URL = [
 		.map((skill) => new RegExp(`^https://github\\.com/${skill.source.repo.replace(/[.]/g, '\\.')}/(tree|raw)/${skill.source.commit}/`))
 ];
 
-// The Site's one script: search.js, loaded only by /search and /skills with a single external tag. Every page also
+// The Site's one script: search.js, loaded only by /skills with a single external tag. Every page also
 // loads GoatCounter's count.js for visit counting, the one third-party script.
 const SEARCH_TAG = '<script src="/search.js" defer=""></script>';
 const COUNT_TAG = '<script data-goatcounter="https://skillforge.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>';
 
-test('the only JavaScript is search.js on /search and /skills and GoatCounter on every page; no SvelteKit client data ships', () => {
+test('the only JavaScript is search.js on /skills and GoatCounter on every page; no SvelteKit client data ships', () => {
 	assert.deepEqual(files.filter((f) => f.endsWith('.js') || f.endsWith('__data.json') || f.endsWith('version.json')), ['search.js']);
 	// No markup file (svg, xml, css, txt, headers) may carry a script at all.
 	for (const f of text.filter((f) => !/\.(html|js|json)$/.test(f))) assert.doesNotMatch(read(f), /<script/i, f);
 	for (const f of text.filter((f) => f.endsWith('.html'))) {
 		const tags = read(f).match(/<script\b[^>]*>[\s\S]*?<\/script>|<script\b[^>]*>/gi) ?? [];
-		assert.deepEqual(tags, ['search.html', 'skills.html'].includes(f) ? [COUNT_TAG, SEARCH_TAG] : [COUNT_TAG], f);
+		assert.deepEqual(tags, f === 'skills.html' ? [COUNT_TAG, SEARCH_TAG] : [COUNT_TAG], f);
 	}
-	// search.js does nothing unless the page has all four of its elements: both pages filter as you type.
-	for (const f of ['search.html', 'skills.html']) {
-		for (const id of ['search-form', 'search-q', 'search-status', 'search-results']) assert.match(read(f), new RegExp(`id="${id}"`), `${f} #${id}`);
-	}
+	// search.js does nothing unless the page has all four of its elements.
+	for (const id of ['search-form', 'search-q', 'search-status', 'search-results']) assert.match(read('skills.html'), new RegExp(`id="${id}"`), id);
 	assert.doesNotMatch(read('search.js'), /innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function|document\.write/, 'search.js builds results with textContent only');
 	// Beyond the Site itself, the CSP allows only GoatCounter: its script host and its count endpoint.
 	assert.match(read('_headers'), /img-src 'self' https:\/\/skillforge\.goatcounter\.com; style-src 'self'; script-src 'self' https:\/\/gc\.zgo\.at; connect-src 'self' https:\/\/skillforge\.goatcounter\.com;/);
 	assert.doesNotMatch(read('_headers'), /unsafe-/);
 });
 
-test('the home page marks Evaluate as Coming, or Partly live once the console is live, in the ring and on its card', () => {
+test('the home page marks Evaluate as Coming, or Live with the video once the console is live', () => {
 	const home = read('index.html');
-	const [cls, label] = process.env.CONSOLE_LIVE === '1' ? ['partial', 'Partly live'] : ['coming', 'Coming'];
-	assert.match(home, new RegExp(`>${label}</text>[\\s\\S]{0,300}>Evaluate</text>`), 'ring');
+	const live = process.env.CONSOLE_LIVE === '1';
+	const [cls, label] = live ? ['live', 'Live'] : ['coming', 'Coming'];
 	assert.match(home, new RegExp(`class="status ${cls}[^"]*"[^>]*>${label}</span>[\\s\\S]{0,200}<h3[^>]*>Evaluate</h3>`), 'card');
-	if (process.env.CONSOLE_LIVE !== '1') assert.doesNotMatch(home, /Partly live|Usage tracking is live/);
+	const videos = home.match(/<video\b[\s\S]*?<\/video>/g) ?? [];
+	assert.equal(videos.length, live ? 1 : 0, 'one video, in the hero');
+	if (!live) return;
+	assert.match(read('_headers'), /; media-src 'self';/);
+	// It has sound, so it waits for a click.
+	assert.match(home, /<section class="hero[^"]*">(?:(?!<\/section>)[\s\S])*<video/);
+	assert.match(videos[0], /^<video[^>]*\bcontrols\b/);
+	assert.doesNotMatch(videos[0], /autoplay/);
+	for (const [, file] of home.matchAll(/(?:src|poster)="\/(video\/[^"]+)"/g)) assert.ok(files.includes(file), file);
 });
 
 test('the search index lists every skill', () => {
@@ -191,10 +197,12 @@ test('a skill with a showcase shows each section it has, and every image it name
 	}
 });
 
-test('Pages files: 404 page, headers, robots, llms.txt and no redirects', () => {
+test('Pages files: 404 page, headers, robots, llms.txt and the two redirects', () => {
 	assert.ok(files.includes('404.html'));
 	assert.match(read('404.html'), /href="\/_app\//, '404.html uses absolute asset URLs');
-	assert.ok(!files.includes('_redirects'));
+	// The old search and harness pages. Pages keeps the query string, so /search?q=x opens the same search on /skills.
+	assert.equal(read('_redirects'), '/search /skills 301\n/harness /docs#cloud-sessions 301\n');
+	for (const f of ['search.html', 'harness.html']) assert.ok(!files.includes(f), f);
 	assert.match(read('_headers'), /X-Content-Type-Options: nosniff/);
 	assert.match(read('_headers'), /^  Strict-Transport-Security: max-age=31536000$/m); // HTTPS only (DD vcbw)
 	assert.match(read('robots.txt'), /^Sitemap: https:\/\/[^\s]+\/sitemap\.xml$/m);
@@ -220,41 +228,34 @@ test('Sign in appears only when the console is live', () => {
 test('the hero has one primary action, Browse skills, and a secondary button to the agent guide', () => {
 	const hero = read('index.html').match(/<section class="hero[^"]*">([\s\S]*?)<\/section>/)?.[1] ?? '';
 	assert.deepEqual([...hero.matchAll(/<a class="button primary[^"]*" href="([^"]+)"/g)].map((m) => m[1]), ['/skills']);
-	assert.deepEqual([...hero.matchAll(/<a class="button(?! primary)[^"]*" href="([^"]+)"/g)].map((m) => m[1]), ['#agents']);
-	assert.match(read('index.html'), /id="agents"/);
+	assert.deepEqual([...hero.matchAll(/<a class="button(?! primary)[^"]*" href="([^"]+)"/g)].map((m) => m[1]), ['/docs#agents']);
+	assert.match(read('docs.html'), /id="agents"/);
 });
 
 test('the agent guide: the prompt on the page names llms.txt, and the MCP URL matches llms.txt', () => {
 	assert.ok(MCP_URL && SITE_URL, 'links.ts exports MCP_URL and SITE_URL');
-	const home = read('index.html');
+	const docs = read('docs.html');
 	const llms = read('llms.txt');
 	const prompt = `Read ${SITE_URL}/llms.txt and help me set up Skill Forge.`;
-	assert.ok(home.includes(prompt), 'prompt on the home page');
+	assert.ok(docs.includes(prompt), 'prompt on the docs page');
 	assert.ok(llms.includes(prompt), 'prompt in llms.txt');
-	assert.match(home, /href="\/llms\.txt"/);
+	assert.match(docs, /href="\/llms\.txt"/);
 	if (process.env.CONSOLE_LIVE === '1') {
-		assert.ok(home.includes(`>${MCP_URL}<`), 'MCP URL on the home page');
+		assert.ok(docs.includes(`>${MCP_URL}<`), 'MCP URL on the docs page');
 		assert.ok(llms.includes(`Server URL: ${MCP_URL}\n`), 'MCP URL in llms.txt');
 	} else {
 		for (const f of text) assert.doesNotMatch(read(f), /mcp\.skillforgecloud\.com|Connect over MCP/, f);
 	}
 });
 
-test('the harness page: linked from the header and the home page, usage push Coming until the console is live', () => {
-	const page = read('harness.html');
-	for (const f of ['index.html', 'skills.html', 'harness.html']) assert.match(read(f), /<a href="\/harness"[^>]*>Harness<\/a>/, `header link: ${f}`);
-	assert.match(read('index.html'), /<a href="\/harness"[^>]*>See how the harness works<\/a>/);
-	assert.ok(read('sitemap.xml').includes('/harness</loc>'), 'sitemap');
-	assert.ok(read('llms.txt').includes(`${SITE_URL}/harness`), 'llms.txt');
-	const usage = page.match(/<li class="panel[^"]*" id="usage">([\s\S]*?)<\/li>/)?.[1] ?? '';
-	assert.ok(usage, 'usage push part');
-	if (process.env.CONSOLE_LIVE === '1') {
-		assert.match(usage, /class="status live[^"]*">Live</);
-		assert.doesNotMatch(page, /Usage push \(Coming\)/);
-	} else {
-		assert.match(usage, /class="status coming[^"]*">Coming</);
-		assert.match(page, /Usage push \(Coming\)/);
-	}
+test('the docs page is linked from the header and holds what /harness explained, usage only once the console is live', () => {
+	const docs = read('docs.html');
+	for (const f of ['index.html', 'skills.html']) assert.match(read(f), /<a href="\/docs"[^>]*>Docs<\/a>/, `header link: ${f}`);
+	assert.match(docs, /id="cloud-sessions"/, 'the section /harness redirects to');
+	assert.ok(read('sitemap.xml').includes('/docs</loc>'), 'sitemap');
+	assert.ok(read('llms.txt').includes(`${SITE_URL}/docs#cloud-sessions`), 'llms.txt');
+	assert.equal(/Record use, if you switch it on/.test(docs), process.env.CONSOLE_LIVE === '1');
+	for (const f of text.filter((f) => f.endsWith('.html'))) assert.doesNotMatch(read(f), /href="\/(harness|search)[?#"]/, `${f}: links to a page that is gone`);
 });
 
 test('home page sections follow the ranking table in README.md', () => {

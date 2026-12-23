@@ -14,7 +14,7 @@
 	description="Every skill in the Skill Forge public catalog, grouped by what it is for, with its version and a one-line summary."
 	path="/skills"
 />
-<!-- /search.js lists matches under the field as you type; without it, Search opens /search. -->
+<!-- /search.js lists matches under the field as you type and shows the form; without it, the groups and tags below. -->
 <svelte:head>
 	<script src="/search.js" defer></script>
 </svelte:head>
@@ -24,7 +24,7 @@
 	{catalog.counts.skills} skills in the public catalog, as of {snapshotDate()}, grouped by what they are for.
 </p>
 
-<form id="search-form" class="find" role="search" action="/search" method="get">
+<form id="search-form" class="find" role="search" action="/skills" method="get" hidden>
 	<label class="visually-hidden" for="search-q">Search skills</label>
 	<input id="search-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search skills, tags and groups" />
 	<button class="button" type="submit">Search</button>
@@ -102,6 +102,10 @@
 		gap: var(--space-2);
 		margin-top: var(--space-4);
 		max-width: 40rem;
+	}
+
+	.find[hidden] {
+		display: none;
 	}
 
 	.find input {

@@ -23,7 +23,7 @@ function prune(dir) {
 	}
 }
 
-// The one script the Site ships: static/search.js, loaded only by /search. Kept at the build root.
+// The one script the Site ships: static/search.js, loaded only by /skills. Kept at the build root.
 const KEEP = join(build, 'search.js');
 
 prune(build);

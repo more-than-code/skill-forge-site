@@ -8,9 +8,7 @@
 
 	const NAV = [
 		{ href: '/skills', label: 'Skills' },
-		{ href: '/harness', label: 'Harness' },
-		{ href: '/#agents', label: 'Agent setup' },
-		{ href: '/search', label: 'Search' }
+		{ href: '/docs', label: 'Docs' }
 	];
 </script>
 
@@ -29,11 +27,11 @@
 	<script data-goatcounter={COUNT_URL} async src={COUNT_SCRIPT}></script>
 </svelte:head>
 
-<!-- One header row at every width. Below 640 px the four page links and GitHub move behind "Menu", a <details>
+<!-- One header row at every width. Below 640 px the page links and GitHub move behind "Menu", a <details>
      disclosure (the Site runs no script of its own here), and the row stays at the top of the screen as you scroll. -->
 <header>
 	<nav class="wrap" aria-label="Main">
-		<!-- Below 360 px and from 641 to 699 px the name shortens to "SKF Cloud" (see .short below);
+		<!-- Below 360 px the name shortens to "SKF Cloud" (see .short below);
 		     the link's accessible name is the full name at every width. -->
 		<a class="brand" href="/" aria-label="Skill Forge Cloud">
 			<img src="/favicon.svg" alt="" width="28" height="28" />
@@ -45,8 +43,8 @@
 				<a class="wide-only" href={link.href}>{link.label}</a>
 			{/each}
 			<!-- The source link is GitHub's mark with the word GitHub (landing-page doctrine 8): in the row on wide
-			     screens (the mark alone from 641 to 739 px, see .word below), and as the menu's last row on phones. -->
-			<a class="github wide-only" href={REPO_URL} aria-label="Skill Forge on GitHub">{@render githubMark()} <span class="word">GitHub</span></a>
+			     screens, and as the menu's last row on phones. -->
+			<a class="github wide-only" href={REPO_URL} aria-label="Skill Forge on GitHub">{@render githubMark()} GitHub</a>
 			{#if data.consoleLive}
 				<a class="button primary" href={SIGN_IN_URL}>Sign in</a>
 			{/if}
@@ -118,9 +116,8 @@
 		display: none;
 	}
 
-	/* Below 360 px, and just above the phone boundary where the brand shares the row with every link
-	   (641-699 px), the name shortens to "SKF Cloud" so the header stays one row. */
-	@media (max-width: 359px), (min-width: 641px) and (max-width: 699px) {
+	/* Below 360 px the name shortens to "SKF Cloud" so the header stays one row. */
+	@media (max-width: 359px) {
 		.brand .full {
 			display: none;
 		}
@@ -140,9 +137,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		/* Just above the phone boundary the five links and Sign in need tighter gaps to stay on one row;
-		   from about 660 px on, the gap is the full space-4. */
-		gap: 0 clamp(var(--space-3), calc(100vw - 645px), var(--space-4)); /* off-scale: 645px tracks the 640 px boundary */
+		gap: 0 var(--space-4);
 	}
 
 	.links > a {
@@ -164,15 +159,6 @@
 	.links > a.github {
 		justify-content: center;
 		gap: var(--space-2);
-		min-width: 44px; /* the tap target when the word hides and the mark stands alone */
-	}
-
-	/* Just above the phone boundary the row has no room for the word: from 641 to 739 px the link is the
-	   mark alone (its accessible name stays "Skill Forge on GitHub"); the word shows from 740 px. */
-	@media (min-width: 641px) and (max-width: 739px) {
-		.links > a.github .word {
-			display: none;
-		}
 	}
 
 	.links > a.github:focus-visible {
