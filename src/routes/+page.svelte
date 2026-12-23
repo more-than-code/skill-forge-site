@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import { catalog } from '$lib/catalog';
-	import { ACCESS_URL, REPO_URL, SIGN_IN_URL } from '$lib/links';
+	import { ACCESS_URL, REPO_URL } from '$lib/links';
 	import WhereDiagram from '$lib/home/WhereDiagram.svelte';
 
 	let { data } = $props();
@@ -23,7 +23,7 @@
 			name: 'Evaluate',
 			status: data.consoleLive ? 'live' : 'coming',
 			text: data.consoleLive
-				? 'Give the same real task to two set-ups, such as with and without a skill. See which one passes, its cost and its time. Runs in Claude Projects today, by invitation.'
+				? 'Give the same real task to two set-ups, such as with and without a skill. See which one passes, its cost and its time. Runs in Claude Projects (online workspaces for Claude), by invitation.'
 				: 'Skill Forge Cloud will compare set-ups on the same real task, with and without a skill.',
 			link: data.consoleLive ? { href: '/docs#test-a-skill', label: 'How to test a skill' } : undefined
 		},
@@ -50,9 +50,9 @@
 	<div class="hero-text">
 		<h1>A skill only matters if it works in your workflow.</h1>
 		<p class="lead">
-			A skill is a written guide your coding agents follow, such as how your team reviews code. Skill Forge
-			{data.consoleLive ? 'lets you test whether a skill helps on your own work, and ' : ''}keeps the same skills in every
-			project, for Claude Code, Codex, Copilot CLI and Grok Build.
+			A skill is a written guide your coding agents follow, such as how your team reviews code. {data.consoleLive
+				? 'Skill Forge lets you test whether one helps on your own work, by invitation for now. It'
+				: 'Skill Forge'} keeps the same skills in every project, for Claude Code, Codex, Copilot CLI and Grok Build.
 		</p>
 		<div class="actions">
 			<a class="button primary" href="/skills">Browse skills</a>
@@ -115,7 +115,7 @@
 		</li>
 		<li class="panel">
 			<h3>Cloud sessions that start ready</h3>
-			<p>New Claude cloud sessions start with your project's skills, so nobody explains them again.</p>
+			<p>When Claude works on your project online, it starts with your skills, so nobody explains them again.</p>
 		</li>
 	</ul>
 </section>
@@ -202,7 +202,7 @@
 				<td data-label="Claude Code plugins">Skills, subagents, hooks and MCP servers, bundled as plugins.</td>
 				<td data-label="skills CLI (skills.sh)">Skills.</td>
 				<td data-label="OpenSkills">Skills, listed for agents in <code>AGENTS.md</code>.</td>
-				<td data-label="Skillry">Ready-made skills from the Skillry team, for images, video, slides and web pages.</td>
+				<td data-label="Skillry">Ready-made skills, from Skillry and independent creators, for images, video, slides and web pages.</td>
 			</tr>
 			<tr>
 				<th scope="row">Which agents?</th>
@@ -239,11 +239,11 @@
 				</tr>
 				<tr>
 					<th scope="row">License or price</th>
-					<td data-label="Skill Forge">Apache 2.0.</td>
+					<td data-label="Skill Forge">Registry and CLI: Apache 2.0.{#if data.consoleLive}{' '}Skill Forge Cloud is a hosted service, by invitation for now.{/if}</td>
 					<td data-label="Claude Code plugins">Part of Claude Code.</td>
 					<td data-label="skills CLI (skills.sh)">MIT.</td>
 					<td data-label="OpenSkills">Apache 2.0.</td>
-					<td data-label="Skillry">Free skills, plus paid plans for the rest.</td>
+					<td data-label="Skillry">Free skills; paid ones by plan or one at a time.</td>
 				</tr>
 			</tbody>
 		</table>
@@ -255,22 +255,18 @@
 		<a href="https://github.com/vercel-labs/skills">skills CLI</a>,
 		<a href="https://github.com/numman-ali/openskills">OpenSkills</a> and
 		<a href="https://skillry.dev/learn/agents/claude-code">Skillry</a>
-		(<a href="https://skillry.dev/pricing">pricing</a>).
+		(<a href="https://skillry.dev/pricing">pricing</a>, <a href="https://skillry.dev/creators">creators</a>).
 		<a href="https://github.com/more-than-code/skill-forge/issues">Tell us</a> if something here is out of date.
 	</p>
 </section>
 
 {#if data.consoleLive}
 	<section aria-labelledby="console">
-		<h2 id="console">Test a skill, and see which ones get used</h2>
+		<h2 id="console">See which skills get used</h2>
 		<p>
-			Skill Forge Cloud is open by invitation for now. Once you are in, connect a Claude Project to test skills on your own work
-			and see which ones it uses.
+			Skill Forge Cloud also shows which skills each of your Claude Projects uses. It is open by invitation for now.
 		</p>
-		<p class="band-actions">
-			<a class="button" href={ACCESS_URL}>Ask for access on GitHub</a>
-			<a class="button" href={SIGN_IN_URL}>Sign in</a>
-		</p>
+		<a class="button" href={ACCESS_URL}>Ask for access on GitHub</a>
 	</section>
 {/if}
 

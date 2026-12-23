@@ -35,7 +35,7 @@ const ALLOWED_URL = [
 	/^https:\/\/code\.claude\.com\/docs\/en\/(discover-plugins|plugins-reference|plugin-evals)$/,
 	/^https:\/\/github\.com\/vercel-labs\/skills$/,
 	/^https:\/\/github\.com\/numman-ali\/openskills$/,
-	/^https:\/\/skillry\.dev\/(learn\/agents\/claude-code|pricing)$/,
+	/^https:\/\/skillry\.dev\/(learn\/agents\/claude-code|pricing|creators)$/,
 	// Sister products in the footer.
 	/^https:\/\/defectdrainer\.com\/$/,
 	/^https:\/\/deploybot\.dev\/$/,
@@ -228,7 +228,7 @@ test('Sign in appears only when the console is live', () => {
 	const home = read('index.html');
 	if (process.env.CONSOLE_LIVE === '1') {
 		const signIn = [...home.matchAll(/href="https:\/\/console\.skillforgecloud\.com\/"/g)];
-		assert.ok(signIn.length >= 2, 'header Sign in and the usage section link to the console');
+		assert.equal(signIn.length, 1, 'one Sign in, in the header');
 		assert.match(home, /id="console"/);
 		// Only invited GitHub accounts can sign in for now, so every page that offers it says so and how to ask.
 		for (const f of ['index.html', 'docs.html', 'llms.txt']) {
