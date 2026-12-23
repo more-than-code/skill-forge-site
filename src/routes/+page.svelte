@@ -61,7 +61,8 @@
 	{#if data.consoleLive}
 		<div class="player">
 			<!-- The video's first picture, drawn in the page: it shows with the headline, before anything has loaded.
-			     The video covers it once it plays. Its poster is an empty picture: without one, Chrome paints the
+			     It lies over the waiting video, so every browser looks the same, lets clicks through to it, and goes
+			     away once it plays (see .cover). The video's poster is an empty picture: without one, Chrome paints the
 			     waiting video dark grey. -->
 			<div class="cover" aria-hidden="true">
 				<div class="cover-text">
@@ -295,6 +296,7 @@
 	/* Always light, like the film, also in the dark theme. */
 	.player {
 		position: relative;
+		isolation: isolate;
 		aspect-ratio: 16 / 9;
 		container-type: inline-size;
 		color-scheme: light;
@@ -312,7 +314,7 @@
 		height: 100%;
 	}
 
-	/* The words end above the middle: Safari, Firefox and phones put their own play button there. */
+	/* The words end above the middle, where the play button is. */
 	.cover {
 		position: absolute;
 		inset: 0;
@@ -340,20 +342,66 @@
 		line-height: 1.2;
 	}
 
-	/* Only Chrome and Edge on a computer show no play button of their own in the middle, so only they get
-	   ours; -webkit-app-region is known to them alone. Elsewhere there would be two. */
 	.cover svg {
 		display: none;
+		position: absolute;
+		inset: 0;
+		margin: auto;
+		width: 13cqw;
 	}
 
+	/* Safari greys the waiting video, and Safari, Firefox and phones draw their own play button on it, so the
+	   picture and our button lie over all that. A click goes through to the video, which plays. The endless
+	   delay keeps the cover away when the video is paused later. */
+	@supports selector(:has(video:playing)) {
+		.cover {
+			z-index: 1;
+			background: var(--surface-2);
+			pointer-events: none;
+			transition: visibility 0s 1000000s;
+		}
+
+		.cover svg {
+			display: block;
+		}
+
+		/* The bottom strip takes the clicks meant for controls nobody can see yet. */
+		.cover::after {
+			content: '';
+			position: absolute;
+			inset: auto 0 0;
+			height: min(30%, 5rem);
+			pointer-events: auto;
+		}
+
+		.player:has(video:playing) .cover {
+			visibility: hidden;
+			transition: none;
+		}
+
+		/* A keyboard user sees the video's own controls, and where the focus is. */
+		.player:has(video:focus-visible) .cover {
+			z-index: auto;
+		}
+	}
+
+	/* Chrome and Edge, known by -webkit-app-region. On a touch screen a tap on the video doesn't play it, so
+	   there the cover stays behind the video and its controls. Our button shows wherever a mouse is the main
+	   pointer; a phone draws its own. */
 	@supports (-webkit-app-region: none) {
+		@media (any-pointer: coarse) {
+			.cover {
+				z-index: auto;
+			}
+
+			.cover svg {
+				display: none;
+			}
+		}
+
 		@media (hover: hover) and (pointer: fine) {
 			.cover svg {
 				display: block;
-				position: absolute;
-				inset: 0;
-				margin: auto;
-				width: 13cqw;
 			}
 		}
 	}
