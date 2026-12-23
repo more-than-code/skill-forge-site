@@ -43,6 +43,7 @@
       "paths": [
         "src/**",
         "static/**",
+        "showcase/**",
         "scripts/**",
         "tests/**",
         "package.json",

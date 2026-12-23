@@ -20,7 +20,7 @@ These apply only to work in `more-than-code/skill-forge-site`, the public landin
 - Design tokens: edit `src/lib/tokens/tokens.json`, then regenerate `tokens.css` and run the token check (README).
   Never edit `tokens.css` by hand.
 - `src/lib/catalog.json` and `static/showcase/` come from `pnpm catalog <skill-forge checkout>`: refresh them
-  together, never edit them by hand.
+  together, never edit them by hand. A skill's showcase is written in `showcase/<skill>/`: commit it, then refresh.
 - Registry skills come from `skill-forge.json`; `.agents/skills/` copies are generated and git-ignored.
 
 ## Merging into dev

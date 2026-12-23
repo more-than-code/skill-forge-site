@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
@@ -10,6 +11,7 @@ import {
 	SHOWCASE_LIMITS,
 	SHOWCASE_PATTERNS,
 	buildCatalog,
+	checkFits,
 	checkImage,
 	checkShowcase,
 	cloudSkills,
@@ -137,12 +139,12 @@ test('the committed snapshot is well formed', () => {
 		// sitemap.xml, llms.txt and URLs unescaped.
 		assert.match(s.name, s.source ? PATTERNS.SKILL_NAME : PATTERNS.NAME);
 		assert.match(s.version, PATTERNS.VERSION);
-		// A third-party catalog skill's path is in its author's repository, at its own pinned commit.
+		// A catalog skill's path is in its own repository, at its pinned commit.
 		if (s.source) {
 			assert.match(s.source.repo, /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/, `${s.name}: source repo`);
 			assert.match(s.source.commit, /^[0-9a-f]{40}$/, `${s.name}: source commit`);
 			assert.match(s.path, PATTERNS.FILE_PATH);
-			assert.equal(s.origin.official, false, `${s.name}: a catalog skill is third-party`);
+			assert.equal(s.origin.official, s.source.repo === 'more-than-code/skill-forge', `${s.name}: official only from Skill Forge`);
 		} else assert.match(s.path, PATTERNS.SKILL_PATH);
 		for (const tag of s.tags) assert.match(tag, PATTERNS.NAME);
 		for (const file of s.files) assert.match(file, PATTERNS.FILE_PATH);
@@ -377,10 +379,10 @@ test('checkShowcase enforces explainer limits', () => {
 	assert.throws(bad((d) => (d.useCases = [{ ask: 'a', get: 'g' }])), /2 to 6/);
 });
 
-test('buildCatalog refuses a fit part marked as a skill that is not in the catalog', () => {
-	const withShowcase = () => ({ ...read(), showcase: explainer() });
-	assert.doesNotThrow(() => buildCatalog(registry([skill(), skill({ name: 'a-skill' })]), withShowcase, LIC));
-	assert.throws(() => buildCatalog(registry([skill()]), withShowcase, LIC), /fit part a-skill is not a catalog skill/);
+test('checkFits refuses a fit part marked as a skill that is not in the catalog', () => {
+	const shown = { name: 'b-skill', showcase: checkShowcase(explainer(), 'b-skill') };
+	assert.doesNotThrow(() => checkFits([shown, { name: 'a-skill', showcase: null }]));
+	assert.throws(() => checkFits([shown]), /fit part a-skill is not a catalog skill/);
 });
 
 const explained = () => ({
@@ -454,10 +456,10 @@ const row = (over = {}) => ({
 	files: { 'SKILL.md': 'sha256-x', 'ref/api.md': 'sha256-y' }, ...over
 });
 
-test('cloudSkills keeps live third-party rows the registry lacks, read from their own repository and commit', () => {
+test('cloudSkills keeps live rows the registry lacks, read from their own repository and commit', () => {
 	const seen = [];
 	const out = cloudSkills(
-		{ v: 1, skills: [row(), row({ name: 'official-one', official: true }), row({ name: 'waiting', status: 'superseded' }), row({ name: 'landing-page' })] },
+		{ v: 1, skills: [row(), row({ name: 'waiting', status: 'superseded' }), row({ name: 'landing-page' })] },
 		new Set(['landing-page']),
 		(skill) => (seen.push(skill), DATES)
 	);
@@ -480,6 +482,32 @@ test('cloudSkills keeps live third-party rows the registry lacks, read from thei
 		assert.deepEqual(dropped.droppedRequires, ['postiz']);
 	}
 	assert.equal(cloudSkills({ v: 1, skills: [row({ requires: 'x'.repeat(200) })] }, new Set(), () => DATES).skills[0].requires, 'x'.repeat(200));
+});
+
+test('cloudSkills takes an official skill with its stored SKILL.md and its showcase', () => {
+	const long = 'Uses 主色 primary. ' + 'word '.repeat(150) + 'end.';
+	const text = Buffer.from(`---\nname: demo\ndescription: ${long}\n---\n`);
+	const integrity = `sha256-${createHash('sha256').update(text).digest('base64')}`;
+	const official = row({ name: 'demo', official: true, source: 'github:more-than-code/skill-forge', path: 'inventory/skills/demo', author: 'Skill Forge', license: 'Apache-2.0', summary: 'Cut…', files: { 'SKILL.md': integrity } });
+	const get = (/** @type {any} */ body) => cloudSkills({ v: 1, skills: [official, row(), { ...official, name: 'gone', status: 'retired' }] }, new Set(), () => DATES, () => body, (name) => (name === 'demo' ? showcase() : null)).skills;
+	const [demo, postiz] = get(text);
+	assert.equal(demo.description, long.replace('主色 ', ''));
+	assert.deepEqual(demo.origin, { official: true, author: 'Skill Forge', license: 'Apache-2.0' });
+	assert.deepEqual(demo.source, { repo: 'more-than-code/skill-forge', commit: PIN });
+	assert.equal(demo.showcase.value, 'Saves time.');
+	assert.equal(postiz.showcase, null);
+	assert.throws(() => get(Buffer.from('changed')), /does not match the catalog's hash/);
+});
+
+test('showcase/ holds exactly the showcases and images the snapshot shows', () => {
+	const snapshot = JSON.parse(readFileSync(new URL('../src/lib/catalog.json', import.meta.url), 'utf8'));
+	const dir = fileURLToPath(new URL('../showcase/', import.meta.url));
+	assert.deepEqual(readdirSync(dir).sort(), snapshot.skills.filter((s) => s.showcase).map((s) => s.name));
+	for (const s of snapshot.skills.filter((s) => s.showcase)) {
+		assert.deepEqual(checkShowcase(JSON.parse(readFileSync(join(dir, s.name, 'showcase.json'), 'utf8')), s.name), s.showcase, `${s.name}: run pnpm catalog`);
+		const images = s.showcase.inAction.filter((i) => i.kind === 'image').map((i) => i.file);
+		assert.deepEqual(readdirSync(join(dir, s.name)).sort(), [...images, 'showcase.json'].sort(), s.name);
+	}
 });
 
 test('cloudSkills takes a skill declared by its full name, beside a registry skill of the same short name', () => {

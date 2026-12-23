@@ -1,10 +1,12 @@
 // Regenerates src/lib/catalog.json, the snapshot of the public catalog the site is built from.
 //
-//   pnpm catalog <path to a clean more-than-code/skill-forge checkout> [--cloud <url or file>]
+//   pnpm catalog <path to a clean more-than-code/skill-forge checkout> [--cloud <url>]
 //
-// Third-party skills come from SKF Cloud's public catalog (GET /catalog/v1/skills, no token; skill-forge
-// issue #190): its live third-party rows the registry lacks, each with dates from its author's history at the
-// pinned commit. --cloud reads another catalog URL or a saved answer (a file), for tests and offline refreshes.
+// Skills come from SKF Cloud's public catalog (GET /catalog/v1/skills, no token): the official ones
+// (skill-forge-cloud issue #163) and the third-party ones (skill-forge issue #190), each with dates from its
+// repository's history at the pinned commit. --cloud reads another catalog URL.
+// The checkout gives the counts of the other artifacts, and the third-party copies still in its inventory.
+// Showcases are this repository's own: showcase/<skill>/, read from the commit.
 //
 // The build never fetches anything: it reads only the committed snapshot, so a deploy is
 // reproducible from its commit. The snapshot records the skill-forge commit it came from.
@@ -14,11 +16,11 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CLOUD_CATALOG_URL, buildCatalog, checkImage, cloudSkills, repoLicense, frontmatterDescription, skillDates, trackedBlob } from './catalog-lib.mjs';
+import { CLOUD_CATALOG_URL, buildCatalog, checkFits, checkImage, cloudSkills, repoLicense, frontmatterDescription, skillDates, trackedBlob } from './catalog-lib.mjs';
 
 const [root, flag, cloudArg] = process.argv.slice(2);
-if (!root || (flag !== undefined && (flag !== '--cloud' || !cloudArg))) {
-	console.error('usage: pnpm catalog <path to a skill-forge checkout> [--cloud <catalog url or file>]');
+if (!root || (flag !== undefined && (flag !== '--cloud' || !/^https?:\/\//.test(cloudArg ?? '')))) {
+	console.error('usage: pnpm catalog <path to a skill-forge checkout> [--cloud <catalog url>]');
 	process.exit(2);
 }
 const cloud = cloudArg ?? CLOUD_CATALOG_URL;
@@ -35,16 +37,19 @@ if (git('status', '--porcelain') !== '') {
 	process.exit(1);
 }
 
-/** showcase/<name>/showcase.json at HEAD, if committed as a regular file; buildCatalog checks its content. */
+const site = fileURLToPath(new URL('..', import.meta.url));
+
+/** This repository's showcase/<name>/showcase.json at HEAD, if committed as a regular file; cloudSkills checks its content. */
 function readShowcase(/** @type {string} */ name) {
-	const bytes = trackedBlob(repo, `showcase/${name}/showcase.json`);
+	const bytes = trackedBlob(site, `showcase/${name}/showcase.json`);
 	return bytes === null ? null : JSON.parse(bytes.toString('utf8'));
 }
 
 const registry = JSON.parse(readFileSync(join(repo, 'registry.json'), 'utf8'));
 const licenseBytes = trackedBlob(repo, 'LICENSE');
 if (licenseBytes === null) throw new Error('catalog: LICENSE is not a committed regular file');
-const catalog = buildCatalog(registry, (skill) => {
+const copies = registry.skills.filter((/** @type {any} */ skill) => skill.upstream !== undefined);
+const catalog = buildCatalog({ ...registry, skills: copies }, (skill) => {
 	// buildCatalog has already checked skill.path against inventory/skills/<name>. Only tracked files
 	// are listed, so nothing git-ignored in the checkout can reach the public snapshot.
 	const files = git('ls-files', '-z', '--', skill.path)
@@ -55,17 +60,21 @@ const catalog = buildCatalog(registry, (skill) => {
 	return {
 		...skillDates(repo, skill.path, files),
 		description: frontmatterDescription(readFileSync(join(repo, skill.path, 'SKILL.md'), 'utf8')),
-		files,
-		showcase: readShowcase(skill.name)
+		files
 	};
 }, repoLicense(licenseBytes.toString('utf8')));
 
-// Third-party skills from SKF Cloud. Each author's repository is cloned once, without file contents, to
-// read the skill's history at its pinned commit; nothing from it reaches the snapshot but dates.
-async function readCloud() {
-	if (!/^https?:\/\//.test(cloud)) return JSON.parse(readFileSync(cloud, 'utf8'));
+// Skills from SKF Cloud. Each repository is cloned once, without file contents, to read a skill's history
+// at its pinned commit; nothing from it reaches the snapshot but dates.
+function readCloud(/** @type {string} */ url) {
 	// curl, not fetch: it honours HTTPS_PROXY, as git does.
-	return JSON.parse(execFileSync('curl', ['-fsSL', '--max-time', '30', cloud], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }));
+	return JSON.parse(execFileSync('curl', ['-fsSL', '--retry', '3', '--max-time', '30', url], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }));
+}
+/** The stored SKILL.md of an official skill; cloudSkills checks it against the catalog's hash. */
+function readText(/** @type {any} */ row) {
+	const file = readCloud(`${cloud}/${[row.namespace, row.short_name, row.version].map(encodeURIComponent).join('/')}`).files?.['SKILL.md'];
+	if (typeof file?.content !== 'string') throw new Error(`catalog: SKF Cloud has no text for ${row.name} ${row.version}`);
+	return Buffer.from(file.content, 'base64');
 }
 const authors = mkdtempSync(join(tmpdir(), 'catalog-authors-'));
 const cloned = new Map();
@@ -77,16 +86,21 @@ function authorRepo(/** @type {string} */ repo) {
 	}
 	return cloned.get(repo);
 }
-let third;
+let listed;
 try {
-	third = cloudSkills(await readCloud(), new Set(catalog.skills.map((skill) => skill.name)), ({ repo, commit, path, files }) =>
-		skillDates(authorRepo(repo), path, files, commit)
+	listed = cloudSkills(
+		readCloud(cloud),
+		new Set(catalog.skills.map((skill) => skill.name)),
+		({ repo, commit, path, files }) => skillDates(authorRepo(repo), path, files, commit),
+		readText,
+		readShowcase
 	);
 } finally {
 	rmSync(authors, { recursive: true, force: true });
 }
-for (const name of third.droppedRequires) console.warn(`catalog: ${name}'s requires is not plain text of up to 200 characters; left out`);
-catalog.skills = [...catalog.skills, ...third.skills].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+for (const name of listed.droppedRequires) console.warn(`catalog: ${name}'s requires is not plain text of up to 200 characters; left out`);
+catalog.skills = [...catalog.skills, ...listed.skills].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+checkFits(catalog.skills);
 catalog.counts.skills = catalog.skills.length;
 
 // Showcase images come from the commit, never through a link in the worktree. They are written to a
@@ -99,7 +113,7 @@ try {
 		for (const item of skill.showcase?.inAction ?? []) {
 			if (item.kind !== 'image') continue;
 			const rel = `showcase/${skill.name}/${item.file}`;
-			const bytes = trackedBlob(repo, rel);
+			const bytes = trackedBlob(site, rel);
 			if (bytes === null) throw new Error(`catalog: ${rel} is not a committed regular file`);
 			checkImage(bytes, rel);
 			mkdirSync(join(staging, skill.name), { recursive: true });
@@ -118,12 +132,12 @@ const snapshot = {
 		commit: git('rev-parse', 'HEAD'),
 		committedAt: git('log', '-1', '--format=%cI')
 	},
-	// Where the third-party skills came from (their own source and commit are on each skill).
+	// Where the skills with a source came from (their own source and commit are on each skill).
 	// readAt: when the catalog was read, so the Site's "as of" date counts skills approved after the registry commit.
-	cloud: { url: /^https?:\/\//.test(cloud) ? cloud : 'file', readAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), skills: third.skills.length },
+	cloud: { url: cloud, readAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), skills: listed.skills.length },
 	...catalog
 };
 
 const out = fileURLToPath(new URL('../src/lib/catalog.json', import.meta.url));
 writeFileSync(out, JSON.stringify(snapshot, null, '\t') + '\n');
-console.log(`catalog: ${catalog.skills.length} skills from ${snapshot.source.commit}, ${third.skills.length} of them from the SKF Cloud catalog`);
+console.log(`catalog: ${catalog.skills.length} skills from ${snapshot.source.commit}, ${listed.skills.length} of them from the SKF Cloud catalog`);

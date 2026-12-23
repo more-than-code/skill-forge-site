@@ -44,7 +44,7 @@ const ALLOWED_URL = [
 	/^https:\/\/skillforge\.goatcounter\.com\/count$/,
 	/^http:\/\/www\.w3\.org\/2000\/svg$/,
 	/^http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9$/,
-	// A third-party catalog skill's files, in its author's repository at the catalog's pinned commit (skill-forge #190).
+	// A catalog skill's files, in its repository at the catalog's pinned commit (skill-forge #190).
 	...(snapshot.skills ?? [])
 		.filter((skill) => skill.source)
 		.map((skill) => new RegExp(`^https://github\\.com/${skill.source.repo.replace(/[.]/g, '\\.')}/(tree|raw)/${skill.source.commit}/`))
@@ -165,12 +165,12 @@ test('every skill page offers Try it once and Keep it in your repo, and its llms
 		assert.ok(guide.includes(commands), `${s.name}: guide lists the commands`);
 		// Skills install into a folder of their short name, whatever the namespace.
 		assert.ok(guide.includes(`into ~/.claude/skills/${s.name.split('/').at(-1)}/ so`), `${s.name}: guide names the folder`);
-		// A third-party catalog skill is read from its author's repository at the catalog's pinned commit.
+		// A catalog skill is read from its repository at the catalog's pinned commit.
 		const raw = s.source ? `https://github.com/${s.source.repo}/raw/${s.source.commit}` : `${repo}/raw/${snapshot.source.commit}`;
 		for (const file of s.files) {
 			assert.ok(guide.includes(`- ${file}: ${raw}/${s.path}/${file}\n`), `${s.name}: ${file} at its commit`);
 		}
-		if (s.source) assert.ok(guide.includes(`By ${s.origin.author}, licence ${s.origin.license}`), `${s.name}: guide names its author and licence`);
+		if (!s.origin.official && s.source) assert.ok(guide.includes(`By ${s.origin.author}, licence ${s.origin.license}`), `${s.name}: guide names its author and licence`);
 		// What a skill needs is shown in full on its page and in its guide, however long.
 		if (s.requires) {
 			assert.ok(page.includes(s.requires.replaceAll('&', '&amp;')), `${s.name}: page shows its requires`);

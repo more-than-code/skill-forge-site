@@ -48,10 +48,9 @@ Pull requests go into `dev`.
 
 ## The catalog snapshot
 
-The build never fetches anything. It reads `src/lib/catalog.json`, a committed snapshot of the
-public registry (`more-than-code/skill-forge`): installable skills (not those tagged `retired`,
-which are stubs that name their replacement) with version, tags, the
-`description` from each `SKILL.md`, and file list, plus counts and the source commit and date.
+The build never fetches anything. It reads `src/lib/catalog.json`, a committed snapshot of the skills in
+SKF Cloud's public catalog, official and third-party (live ones only), with version, tags, description,
+file list and dates, plus the counts of the other artifacts in `more-than-code/skill-forge`.
 Every number on the site is computed from it; there are no live usage or evaluation figures yet.
 
 The catalog page groups skills by purpose. `src/lib/groups.js` holds the groups (each with an icon in
@@ -59,27 +58,29 @@ The catalog page groups skills by purpose. `src/lib/groups.js` holds the groups 
 visitors; the full `description` stays on the skill's page. `pnpm test` fails when a skill in the
 snapshot has no entry, so a refresh that adds a skill must place it.
 
-Refresh it from a clean skill-forge checkout at the commit you want published (normally `main`):
+Refresh it with a clean skill-forge checkout at `main`, which gives those counts:
 
 ```bash
 pnpm catalog ../path/to/skill-forge
 ```
 
-Third-party skills come from SKF Cloud's public catalog (`GET https://ingest.skillforgecloud.com/catalog/v1/skills`,
-no token; skill-forge issue #190). The refresh adds every live third-party row whose name the registry
-lacks (the registry wins a name both have, as the installer does). A skill added since namespaces has a full
+Skills come from `GET https://ingest.skillforgecloud.com/catalog/v1/skills` (no token; skill-forge issue #190,
+skill-forge-cloud issue #163). An official skill's description is its whole `SKILL.md` description, from the text
+SKF Cloud stores (`/<namespace>/<skill>/<version>` under that address), and the refresh stops when the text does
+not match the catalog's hash. A third-party copy still in the checkout's `inventory/` is read from there and wins
+its name, as the installer does; official skills in the checkout are ignored. A skill added since namespaces has a full
 name, `<GitHub owner>/<skill>` (skill-forge-cloud issue #122): that name is its page's address
 (`/skills/<owner>/<skill>`) and its key in `groups.js`. Each row comes with its author, licence, tags, summary
 (as the description), files and short `requires`; a `requires` too long for the chip is left out with a
 warning. Each such skill carries `source` (`repo`, `commit`): its files are linked, and its `llms.txt` points
-agents at them, in the author's GitHub repository at the catalog's pinned commit, and the guard allows
-exactly those repositories and commits. Its dates come from the author's history at that commit: the script
-clones each author's repository without file contents (git, so `HTTPS_PROXY` applies) and runs the same
-`skillDates`. `--cloud <url or file>` reads another catalog or a saved answer. Official skills, their
-showcases and their dates still come from the checkout.
+agents at them, in its GitHub repository at the catalog's pinned commit, and the guard allows
+exactly those repositories and commits. Its dates come from that repository's history at that commit: the script
+clones each repository without file contents (git, so `HTTPS_PROXY` applies) and runs the same
+`skillDates`. `--cloud <url>` reads another catalog.
 
-It also reads each skill's optional showcase (`showcase/<skill>/showcase.json` in skill-forge, see its
-`docs/SHOWCASE.md`), checks it, stores it in the snapshot and copies the images it names to
+It also reads each official skill's optional showcase, `showcase/<skill>/showcase.json` in this repository (its
+fields are in skill-forge's `docs/SHOWCASE.md`), as committed at HEAD, so commit a changed showcase before the
+refresh. It checks it, stores it in the snapshot and copies the images it names to
 `static/showcase/<skill>/`. A skill with a showcase gets four extra sections on its page (value, how it
 works, workflow, see it in action); the diagram and colour swatches are drawn from the data with the
 shared diagram classes, so they follow the tokens and need no inline styles.

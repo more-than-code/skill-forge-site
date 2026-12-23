@@ -86,8 +86,8 @@ export function showcaseOf(skill: Skill): Showcase | null {
 	return (skill.showcase as Showcase | null) ?? null;
 }
 
-/** Where a skill's files live: a third-party catalog skill in its author's GitHub repository at the
- *  catalog's pinned commit, every other skill in the snapshot's registry commit. Snapshots from before
+/** Where a skill's files live: its GitHub repository at the SKF Cloud catalog's
+ *  pinned commit; a skill without a source (a third-party copy in the registry) in the snapshot's registry commit. Snapshots from before
  *  the SKF Cloud catalog have no `source` key. */
 export function skillSource(skill: Skill): { repo: string; commit: string } {
 	const own = (skill as { source?: { repo: string; commit: string } | null }).source;
