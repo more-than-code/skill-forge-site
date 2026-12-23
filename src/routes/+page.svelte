@@ -2,7 +2,6 @@
 	import Head from '$lib/Head.svelte';
 	import { catalog, findSkill, snapshotDate, tagCounts } from '$lib/catalog';
 	import { AGENT_PROMPT, INSTALL_COMMAND, MCP_URL, REPO_URL, SIGN_IN_URL, keepCommands, sourceUrl } from '$lib/links';
-	import HeroVideo from '$lib/home/HeroVideo.svelte';
 	import ReviewDiagram from '$lib/home/ReviewDiagram.svelte';
 	import LockDiagram from '$lib/home/LockDiagram.svelte';
 	import AgentsDiagram from '$lib/home/AgentsDiagram.svelte';
@@ -42,7 +41,7 @@
 			name: 'Evaluate',
 			status: data.consoleLive ? 'live' : 'coming',
 			text: data.consoleLive
-				? 'Compare two set-ups on the same real task: with and without a skill, two models or two tech stacks. Skill Forge Cloud shows which one passes, what it cost and how long it took, and which skills your agents load.'
+				? 'Compare set-ups on the same real task: a skill against no skill, its previous version or a similar skill, or two models or tech stacks. Skill Forge Cloud shows which one passes, what it cost and how long it took.'
 				: 'Skill Forge Cloud will compare set-ups on the same real task, with and without a skill.'
 		},
 		{
@@ -66,7 +65,7 @@
 	path="/"
 />
 
-<section class="hero" class:with-video={data.consoleLive}>
+<section class="hero">
 	<div class="hero-text">
 		<p class="eyebrow">Bring your own skills</p>
 		<h1>A skill only matters if it works in your workflow.</h1>
@@ -80,37 +79,26 @@
 			<a class="button" href="#agents">Set up with your agent</a>
 		</div>
 	</div>
-	{#if data.consoleLive}<HeroVideo />{/if}
-</section>
-
-{#if data.consoleLive}
-	<section class="watch" aria-labelledby="watch">
-		<header class="section-head">
-			<p class="eyebrow">Skill Forge Cloud in one minute</p>
-			<h2 id="watch">How to find out if a skill is worth it</h2>
-			<p>
-				Give the same real task to two set-ups, with and without the skill. Skill Forge Cloud shows which one
-				passes, what it cost and how long it took, so you keep the skills that earn their place.
-			</p>
-		</header>
+	{#if data.consoleLive}
 		<!-- All its words are on screen and the sound is music only, so the text below stands in for captions. -->
 		<!-- svelte-ignore a11y_media_has_caption -->
-		<video controls playsinline preload="none" width="1920" height="1080" poster="/video/pitch.jpg" aria-label="Skill Forge Cloud in one minute" aria-describedby="watch-text">
+		<video controls playsinline preload="none" width="1920" height="1080" poster="/video/pitch.jpg" aria-label="Is this skill worth it? Skill Forge Cloud in about a minute" aria-describedby="video-text">
 			<source src="/video/pitch.mp4" type="video/mp4" />
 		</video>
 		<details class="more">
 			<summary>Read what the video says</summary>
-			<p id="watch-text">
-				Is this skill worth it? Your team keeps adding skills, and nobody knows which ones help. Skill Forge shows
-				which skills earn their place: give the same real task to two set-ups, and keep the one that passes for
-				less. Skills in your account follow you into every session, needed or not. Copies drift apart between
-				projects and tools, and every tool sets up a session its own way. So each project keeps one list of its
-				skills, and everyone works from the same checked copies. A skill only matters if it works in your
-				workflow. The numbers in the video are illustrative.
+			<p id="video-text">
+				Is this skill worth it? Your team keeps adding skills, and nobody knows which ones help. Skills in your
+				account follow you into every session, needed or not. Copies drift apart between projects and tools, and
+				every tool sets up a session its own way. With Skill Forge, each project keeps one list of skills, and
+				everyone works from the same checked copies. Then see which skills earn their place: give the same real
+				task to two set-ups, and keep the one that passes for less. Compare a skill with no skill, with its
+				previous version or with a similar skill. A skill only matters if it works in your workflow. The numbers
+				and results in the video are illustrative.
 			</p>
 		</details>
-	</section>
-{/if}
+	{/if}
+</section>
 
 <section aria-labelledby="loop">
 	<header class="section-head">
@@ -487,22 +475,16 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 		padding-top: var(--space-5);
 	}
 
-	.hero.with-video {
-		display: grid;
-		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-		gap: var(--space-6);
-		align-items: center;
-	}
-
-	.watch video {
+	.hero video {
 		display: block;
 		width: 100%;
 		height: auto;
+		margin-top: var(--space-6);
 		border-radius: var(--r-lg);
 		box-shadow: var(--edge);
 	}
 
-	.watch .more p {
+	.hero .more p {
 		max-width: 48rem;
 		color: var(--ink-2);
 	}
@@ -511,13 +493,13 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 	.hero h1 {
 		font-size: clamp(var(--fs-3xl), 4.6vw, var(--fs-5xl));
 		margin: 0 0 var(--space-4);
-		max-width: 18ch;
+		max-width: 26ch;
 	}
 
 	.lead {
 		font-size: var(--fs-lg);
 		color: var(--ink-2);
-		max-width: 52ch;
+		max-width: 68ch;
 		margin: 0;
 	}
 
@@ -832,7 +814,6 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 		}
 
-		.hero.with-video,
 		.walk li {
 			grid-template-columns: minmax(0, 1fr);
 		}
