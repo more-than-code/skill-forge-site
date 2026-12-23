@@ -264,7 +264,7 @@
 	<section aria-labelledby="console">
 		<h2 id="console">See which skills get used</h2>
 		<p>
-			Skill Forge Cloud also shows which skills each of your Claude Projects uses. It is open by invitation for now.
+			Connect a Claude Project, and Skill Forge Cloud shows which skills it uses. It is open by invitation for now.
 		</p>
 		<a class="button" href={ACCESS_URL}>Ask for access on GitHub</a>
 	</section>
@@ -590,6 +590,12 @@
 	}
 
 	@media (max-width: 640px) {
+		.stages li a {
+			display: flex;
+			align-items: center;
+			width: fit-content;
+		}
+
 		.stages li {
 			grid-template-columns: auto minmax(0, 1fr) auto;
 		}
