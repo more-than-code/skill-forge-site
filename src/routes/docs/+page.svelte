@@ -123,8 +123,9 @@
 		<li><strong>Ask first:</strong> it never adds a skill nobody asked for. A new skill waits for your yes.</li>
 		{#if data.consoleLive}
 			<li>
-				<strong>Record use, if you switch it on:</strong> Skill Forge Cloud gets the skills installed and used, the
-				model and the token counts, never your prompts, the answers or file paths.
+				<strong>Record use, if you switch it on:</strong> Skill Forge Cloud gets details such as which skills were
+				installed and used, when, in which repository and for which work item, the model and the token counts. It
+				never gets your prompts, the answers or file paths.
 			</li>
 		{/if}
 	</ul>
