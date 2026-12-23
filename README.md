@@ -127,7 +127,7 @@ Change this table in the same PR as the page, with the owner's OK for a new rank
 | `agents` | How do I use it from my coding agent? | 2 | highlight panel: a short text, a simple diagram (`WhereDiagram.svelte`, once the console is live) and a button to `/docs`, where the hero secondary button and the header link go too |
 | `proof` | Where do these skills come from? | 5 | plain |
 | `compare` | How does it compare with other skill tools? | 4 | compact table, full table behind an expander |
-| `console` | Where do I see my own agents' usage? | 5 | plain, `CONSOLE_LIVE` only |
+| `console` | What do I get when I sign in? | 5 | plain, `CONSOLE_LIVE` only |
 | `start` | How do I begin? | 1 | closing band, repeats the primary action |
 
 The home page says what a team gets, at a glance. The header links `/docs`
@@ -161,7 +161,7 @@ claim is absent from the output while its flag is off, so the site says only wha
 
 | Flag | Turns on | Set to 1 when |
 |---|---|---|
-| `CONSOLE_LIVE` | Sign in (header), the "See which skills your team uses" section, Evaluate marked Live, the hero's video (`static/video/`), and the MCP connect card and its `llms.txt` section | the console accepts sign-ins |
+| `CONSOLE_LIVE` | Sign in (header), the "Test a skill, and see which ones get used" section, Evaluate as live (no Coming label), its row in the comparison and its part of `/docs`, the hero's video (`static/video/`), and the MCP connect card and its `llms.txt` section | the console accepts sign-ins |
 
 ## The hero's video
 
@@ -191,7 +191,7 @@ pnpm guard   # tests/guard.build.mjs over build/
 `guard` checks: no `.js` file but `search.js`, and no `<script>` except GoatCounter's one `count.js` tag on every page and the `search.js` tag on `skills.html`, with the elements the script fills; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
 `github.com/more-than-code/skill-forge` (and the Site's own repo), the MCP server URL, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
 with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present, and `_redirects` with its two rules (the old `/search` and `/harness` addresses), with no link left to either; no
-robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Live, with the hero's video, only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the CSP allows only GoatCounter's script and count hosts beyond the Site; the agent prompt is the same on `/docs` and in `llms.txt`, every skill page's Use it box (under the summary) carries its Try it once prompt and Keep it in your repo commands and its `llms.txt` says the same and links the skill's files at the snapshot commit, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on `/docs` and `llms.txt` only with `CONSOLE_LIVE=1`. The docs page is linked from the header, and its line on usage shows only with `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
+robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as live, with the hero's video, only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the CSP allows only GoatCounter's script and count hosts beyond the Site; the agent prompt is the same on `/docs` and in `llms.txt`, every skill page's Use it box (under the summary) carries its Try it once prompt and Keep it in your repo commands and its `llms.txt` says the same and links the skill's files at the snapshot commit, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on `/docs` and `llms.txt` only with `CONSOLE_LIVE=1`. The docs page is linked from the header, and its line on usage shows only with `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
 
 ## Deploy
 

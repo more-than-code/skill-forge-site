@@ -21,7 +21,8 @@ export function GET() {
 
 Skill Forge Cloud records which skills your agent sessions load, at which versions, and in which
 projects and repositories. It also compares set-ups (skills, models or tech stacks) on one real task:
-which one passes, what it cost and how long it took. Its MCP server lets an agent read that, find the
+which one passes, what it cost and how long it took. Usage and comparisons read Claude Project threads
+today (how to: ${SITE_URL}/docs#test-a-skill). Its MCP server lets an agent read that, find the
 skills that fit a task, and do what the person could do in the console.
 
 - Server URL: ${MCP_URL}
@@ -67,11 +68,11 @@ Limits:
 Console: ${SIGN_IN_URL}
 `
 		: '';
-	const body = `# Skill Forge
+	const body = `# Skill Forge Cloud
 
-> A git registry of versioned skills, instructions and subagents for coding agents. Repositories
-> declare skills and version ranges in skill-forge.json; \`skf sync\` vendors exact copies with a
-> SHA-256 lockfile.
+> Keeps the same skills (written guides that coding agents follow) in every project${CONSOLE_LIVE ? ', and tests whether a skill helps on your own work' : ''}. Skill Forge, its open-source part, is a git registry of versioned skills,
+> instructions and subagents: repositories declare skills and version ranges in skill-forge.json, and
+> \`skf sync\` vendors exact copies with a SHA-256 lockfile.
 
 If a person pasted "${AGENT_PROMPT}", help them with the steps below.
 

@@ -74,7 +74,7 @@
 			</p>
 		</article>
 		{#if data.consoleLive}
-			<article class="guide panel">
+			<article class="guide panel" id="mcp">
 				<h3>Connect Skill Forge Cloud over MCP</h3>
 				<p>Let your agent find skills that fit a task, see which ones your sessions load, compare set-ups on one task, and manage projects as you would in the console.</p>
 				<dl class="facts">
@@ -90,6 +90,26 @@
 		{/if}
 	</div>
 </section>
+
+{#if data.consoleLive}
+	<!-- The short form of skill-forge-cloud docs/EVALUATE.md. -->
+	<section aria-labelledby="test-a-skill">
+		<header class="section-head">
+			<h2 id="test-a-skill">Test a skill on your own work</h2>
+			<p>
+				Build one real task twice, once on each side, and compare the results. For now this runs in Claude Project threads
+				that send their usage to Skill Forge Cloud and are connected to it <a href="#mcp">over MCP</a>.
+			</p>
+		</header>
+		<ol class="install-steps">
+			<li><strong>Describe the task.</strong> In the console, an owner or admin opens the project's Evaluate section and picks New evaluation: the task, how to tell it is done, and the sides, such as with and without a skill.</li>
+			<li><strong>Build each side.</strong> Paste the line shown for each side into a new Claude Project thread. Its agent builds the task there.</li>
+			<li><strong>Judge it.</strong> Paste the judge's line into another new thread, which took no part in the work. It checks each result against your criteria.</li>
+			<li><strong>Compare.</strong> The evaluation's page shows which side passes, its cost at list prices, and its working time.</li>
+		</ol>
+		<p>You can compare two models or tech stacks the same way.</p>
+	</section>
+{/if}
 
 <section aria-labelledby="parts">
 	<header class="section-head">

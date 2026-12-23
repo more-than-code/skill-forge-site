@@ -8,7 +8,7 @@ export const SITE_URL = 'https://skillforgecloud.com';
 
 /** The link-preview image every page names in og:image and twitter:image (static/og.png, 1200x630). */
 export const OG_IMAGE_URL = `${SITE_URL}/og.png`;
-export const OG_IMAGE_ALT = 'Skill Forge Cloud: engineering skills for AI coding agents';
+export const OG_IMAGE_ALT = 'Skill Forge Cloud: keep the skills that help your coding agents';
 
 /** The console (a different host); its home page offers Sign in with GitHub. Shown only with CONSOLE_LIVE=1. */
 export const SIGN_IN_URL = 'https://console.skillforgecloud.com/';
