@@ -9,7 +9,7 @@
 	const NAV = [
 		{ href: '/skills', label: 'Skills' },
 		{ href: '/docs', label: 'Docs' },
-		{ href: '/#agents', label: 'Agent setup' },
+		{ href: '/docs#agents', label: 'Agent setup' },
 		{ href: '/search', label: 'Search' }
 	];
 </script>

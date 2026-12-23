@@ -57,7 +57,7 @@ export const rawUrl = (commit: string, path: string) =>
 	`${REPO_URL}/raw/${commit}/${path.split('/').map(encodeURIComponent).join('/')}`;
 
 /** Skill Forge Cloud's MCP server (Streamable HTTP, OAuth sign-in through the console). Shown only with
- * CONSOLE_LIVE=1, like the console. The guard checks the home page and llms.txt both carry this URL. */
+ * CONSOLE_LIVE=1, like the console. The guard checks the docs page and llms.txt both carry this URL. */
 export const MCP_URL = 'https://mcp.skillforgecloud.com/mcp';
 
 /** GoatCounter visit counting, site code "skillforge": every page loads GoatCounter's count.js (in the layout),

@@ -228,20 +228,20 @@ test('Sign in appears only when the console is live', () => {
 test('the hero has one primary action, Browse skills, and a secondary button to the agent guide', () => {
 	const hero = read('index.html').match(/<section class="hero[^"]*">([\s\S]*?)<\/section>/)?.[1] ?? '';
 	assert.deepEqual([...hero.matchAll(/<a class="button primary[^"]*" href="([^"]+)"/g)].map((m) => m[1]), ['/skills']);
-	assert.deepEqual([...hero.matchAll(/<a class="button(?! primary)[^"]*" href="([^"]+)"/g)].map((m) => m[1]), ['#agents']);
-	assert.match(read('index.html'), /id="agents"/);
+	assert.deepEqual([...hero.matchAll(/<a class="button(?! primary)[^"]*" href="([^"]+)"/g)].map((m) => m[1]), ['/docs#agents']);
+	assert.match(read('docs.html'), /id="agents"/);
 });
 
 test('the agent guide: the prompt on the page names llms.txt, and the MCP URL matches llms.txt', () => {
 	assert.ok(MCP_URL && SITE_URL, 'links.ts exports MCP_URL and SITE_URL');
-	const home = read('index.html');
+	const docs = read('docs.html');
 	const llms = read('llms.txt');
 	const prompt = `Read ${SITE_URL}/llms.txt and help me set up Skill Forge.`;
-	assert.ok(home.includes(prompt), 'prompt on the home page');
+	assert.ok(docs.includes(prompt), 'prompt on the docs page');
 	assert.ok(llms.includes(prompt), 'prompt in llms.txt');
-	assert.match(read('docs.html'), /href="\/llms\.txt"/);
+	assert.match(docs, /href="\/llms\.txt"/);
 	if (process.env.CONSOLE_LIVE === '1') {
-		for (const f of ['index.html', 'docs.html']) assert.ok(read(f).includes(`>${MCP_URL}<`), `MCP URL: ${f}`);
+		assert.ok(docs.includes(`>${MCP_URL}<`), 'MCP URL on the docs page');
 		assert.ok(llms.includes(`Server URL: ${MCP_URL}\n`), 'MCP URL in llms.txt');
 	} else {
 		for (const f of text) assert.doesNotMatch(read(f), /mcp\.skillforgecloud\.com|Connect over MCP/, f);

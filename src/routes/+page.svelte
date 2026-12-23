@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import { catalog } from '$lib/catalog';
-	import { AGENT_PROMPT, MCP_URL, REPO_URL, SIGN_IN_URL } from '$lib/links';
+	import { REPO_URL, SIGN_IN_URL } from '$lib/links';
 
 	let { data } = $props();
 	// The forge loop. Each stage is live or coming, marked on its card: say only what ships. Evaluate needs
@@ -54,7 +54,7 @@
 		</p>
 		<div class="actions">
 			<a class="button primary" href="/skills">Browse skills</a>
-			<a class="button" href="#agents">Set up with your agent</a>
+			<a class="button" href="/docs#agents">Set up with your agent</a>
 		</div>
 	</div>
 	{#if data.consoleLive}
@@ -105,27 +105,16 @@
 </section>
 
 <section class="agents" aria-labelledby="agents">
-	<header class="section-head">
-		<h2 id="agents">{data.consoleLive ? 'Connect your coding agent' : 'Let your coding agent do the setup'}</h2>
-		{#if data.consoleLive}
-			<p>Then ask it in plain words: which skills your team uses, which fit a task, or to compare two set-ups for you.</p>
-		{/if}
-	</header>
-	<div class="connect">
-		{#if data.consoleLive}
-			<div>
-				<h3>Connect over MCP</h3>
-				<p>Add this address to your agent, then sign in with GitHub.</p>
-				<p class="paste" aria-label="MCP server address">{MCP_URL}</p>
-			</div>
-		{/if}
-		<div>
-			{#if data.consoleLive}<h3>Or let it do the setup</h3>{/if}
-			<p>Paste this into your agent's chat. It reads the guide and sets Skill Forge up in your project with you.</p>
-			<p class="paste" aria-label="Prompt to paste">{AGENT_PROMPT}</p>
-		</div>
-	</div>
-	<p class="agents-actions"><a class="button" href="/docs#agents">See the full setup</a></p>
+	<h2 id="agents">Use it from your coding agent</h2>
+	{#if data.consoleLive}
+		<p>
+			Skill Forge Cloud works with your coding agent through MCP. Ask in plain words which skills your team uses,
+			which ones fit a task, or to compare two set-ups for you.
+		</p>
+	{:else}
+		<p>Your coding agent can read the setup guide and set Skill Forge up in your project with you.</p>
+	{/if}
+	<p class="agents-actions"><a class="button" href="/docs#agents">How to connect your agent</a></p>
 </section>
 
 <section aria-labelledby="loop">
@@ -324,52 +313,20 @@
 		margin-top: var(--space-5);
 	}
 
-	/* The second-ranked path (after browsing skills): a highlighted section the hero links to. */
+	/* The second-ranked path (after browsing skills): a highlighted pointer to the docs. */
+	.agents h2 {
+		margin-top: 0;
+	}
+
+	.agents p {
+		max-width: 48rem;
+	}
+
 	.agents {
 		padding: var(--space-6);
 		border-radius: var(--r-lg);
 		box-shadow: inset 0 0 0 2px var(--accent);
 		outline: 1px solid transparent;
-	}
-
-	/* No copy button on a page without JavaScript: one click selects the whole prompt or URL. */
-	.paste {
-		user-select: all;
-		font-family: var(--font-mono);
-		font-size: var(--fs-sm);
-		color: var(--ink);
-		overflow-wrap: anywhere;
-	}
-
-	p.paste {
-		padding: var(--space-3) var(--space-4);
-		background: var(--surface-2);
-		border-radius: var(--r-md);
-	}
-
-	.connect {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-		gap: var(--space-5);
-	}
-
-	/* The two addresses line up when the text above them wraps differently. */
-	.connect > div {
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.connect h3 {
-		margin: 0 0 var(--space-2);
-	}
-
-	.connect p {
-		margin: 0 0 var(--space-3);
-	}
-
-	.connect .paste {
-		margin: auto 0 0;
 	}
 
 	.agents-actions {
