@@ -105,20 +105,6 @@
 	</ul>
 </section>
 
-<section class="agents" aria-labelledby="agents">
-	<h2 id="agents">Use it from your coding agent</h2>
-	{#if data.consoleLive}
-		<p>
-			Skill Forge Cloud works with your coding agent through MCP. Ask in plain words which skills your team uses,
-			which ones fit a task, or to compare two set-ups for you.
-		</p>
-		<WhereDiagram />
-	{:else}
-		<p>Your coding agent can read the setup guide and set Skill Forge up in your project with you.</p>
-	{/if}
-	<p class="agents-actions"><a class="button" href="/docs#agents">How to connect your agent</a></p>
-</section>
-
 <section aria-labelledby="loop">
 	<header class="section-head">
 		<p class="eyebrow">The forge loop</p>
@@ -140,6 +126,20 @@
 			</li>
 		{/each}
 	</ol>
+</section>
+
+<section class="agents" aria-labelledby="agents">
+	<h2 id="agents">Use it from your coding agent</h2>
+	{#if data.consoleLive}
+		<p>
+			Skill Forge Cloud works with your coding agent through MCP. Ask in plain words which skills your team uses,
+			which ones fit a task, or to compare two set-ups for you.
+		</p>
+		<WhereDiagram />
+	{:else}
+		<p>Your coding agent can read the setup guide and set Skill Forge up in your project with you.</p>
+	{/if}
+	<p class="agents-actions"><a class="button" href="/docs#agents">How to connect your agent</a></p>
 </section>
 
 <section aria-labelledby="proof">
