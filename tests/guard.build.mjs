@@ -89,12 +89,14 @@ test('the home page marks Evaluate as Coming, or shows it with a next step and t
 	assert.doesNotMatch(videos[0], /autoplay/);
 	assert.match(videos[0], /preload="metadata"/, 'with preload="none" Chrome ignores a click on the play button');
 	// What a visitor sees before any image has loaded.
-	assert.match(home, /<div class="cover[^"]*" aria-hidden="true">(?:(?!<video)[\s\S])*Watch the video/);
+	assert.match(home, /<div class="cover[^"]*" aria-hidden="true">\s*<img src="\/video\/[^"]+\.webp"(?:(?!<video)[\s\S])*Watch the video, about 1 minute/, 'the cover: a scene from the film, and its length');
+	const name = (pattern) => home.match(pattern)?.[1];
+	assert.equal(name(/\/video\/([^"]+)\.webp"/), name(/\/video\/([^"]+)\.mp4"/), 'the cover is from the film it covers');
 	// The cover lies over the waiting video, so it must let clicks through and go away once the video plays.
 	const css = files.filter((f) => f.endsWith('.css')).map(read).join('');
 	assert.match(css, /\.cover[^{}]*\{[^}]*pointer-events:\s*none/, 'clicks reach the video');
 	assert.match(css, /:has\(video[^{}]*:playing\)[^{}]*\.cover[^{}]*\{[^}]*visibility:\s*hidden/, 'the cover goes away');
-	assert.match(videos[0], /poster="\/video\/clear\.svg"/, 'an empty poster, so the placeholder shows through');
+	assert.match(videos[0], /poster="\/video\/clear\.svg"/, 'an empty poster, so the cover shows through');
 	for (const [, file] of home.matchAll(/(?:src|poster)="\/(video\/[^"]+)"/g)) assert.ok(files.includes(file), file);
 });
 
