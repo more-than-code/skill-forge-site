@@ -137,8 +137,8 @@
 		<li class="panel">
 			<AgentsDiagram />
 			<p class="illustrative">Illustrative</p>
-			<h3>One source for every agent tool</h3>
-			<p>Instructions and subagents are written for Claude Code, Codex, Copilot CLI and Grok from one inventory; Claude cloud sessions install the same skills at start-up.</p>
+			<h3>One list of skills per project</h3>
+			<p>Each project lists the skills it uses and the versions it accepts. One sync puts the same copies in the repo for Claude Code, Codex and Copilot CLI, so everyone on the team works from the same set.</p>
 		</li>
 	</ul>
 </section>
@@ -239,8 +239,8 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			<p class="paste" aria-label="Prompt to paste">{AGENT_PROMPT}</p>
 			<p class="guide-actions"><a class="button" href="/llms.txt">Read the guide (llms.txt)</a></p>
 			<p class="guide-note">
-				Need one skill for one task? Every skill page has a <strong>Try it once</strong> prompt: your agent reads
-				that skill and uses it, with nothing added to your repo. See <a href="/skills/{firstSkill}">{firstSkill}</a>.
+				Need a skill for just one task? Paste its <strong>Try it once</strong> prompt. Your agent reads the skill,
+				uses it for that task, and nothing is added to your repo. See <a href="/skills/{firstSkill}">{firstSkill}</a>.
 			</p>
 		</article>
 		{#if data.consoleLive}
@@ -272,8 +272,8 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			<p>Pin <code>security-baseline</code> in every repo; an update reaches each of them on its next sync.</p>
 		</li>
 		<li class="panel">
-			<h3>Cloud sessions that match your laptop</h3>
-			<p>A Claude cloud environment's setup script installs the repo's declared skills, and a doctor reports what is missing.</p>
+			<h3>Start every Claude cloud session ready to work</h3>
+			<p>A new cloud session knows nothing about the skills on your laptop. Set it up once, and each new Claude cloud session or Project thread starts with the skills your repos list, every file checked.</p>
 		</li>
 		<li class="panel">
 			<h3>Instructions per project</h3>
