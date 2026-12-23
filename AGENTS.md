@@ -4,8 +4,10 @@ These apply only to work in `more-than-code/skill-forge-site`, the public landin
 (skillforgecloud.com). `README.md` holds the full facts; read it before changing the Site.
 
 - Pull requests go into `dev`. `main` only fast-forwards from `dev`, and a push to `main` deploys production.
-- Load the `landing-page` skill (declared in `skill-forge.json`) before any change to the Site's pages, header,
-  footer or navigation, even a phone, layout or copy fix, and check the change against it.
+- Load the `landing-page` skill before any change to the Site's pages, header, footer or navigation, even a phone,
+  layout or copy fix, and check the change against it. It is More Than Code's own skill (`more-than-code/landing-page`
+  in SKF Cloud), on the Project's skill list there and not in `skill-forge.json`: this repository is public and
+  `skf sync` cannot read an organization's skills. The public `landing-page` in the registry is an older version.
 - Work items: Defect Drainer project "Skill Forge" (prj_04cbc9005cfa7d06). Every fix or feature starts from an item there.
 - Gates: the list under "Merging into dev" below, in that order.
 - Path map: `.github/path-gates.json` (Skill Forge core rule `gates`, skill `ci-gates`), read from the base by the product-kit

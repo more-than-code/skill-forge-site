@@ -32,11 +32,6 @@
       "integrity": "sha256-n3yx4LscM6/Pi67+o7JFZbQWtyFVNZiVY67Bic4rG6M=",
       "source": "registry"
     },
-    "landing-page": {
-      "version": "0.7.0",
-      "integrity": "sha256-qp3wBm074kJ/AsNW5U0CfaVzkTFF3bYuE5LppJxzRbA=",
-      "source": "registry"
-    },
     "review-checklist": {
       "version": "0.1.2",
       "integrity": "sha256-vTSnFSR5dk/lzateRe24c7qBmlaerzjeR5NwX5NUO8A=",
