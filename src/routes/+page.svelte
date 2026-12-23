@@ -2,7 +2,7 @@
 	import Head from '$lib/Head.svelte';
 	import { catalog, findSkill, snapshotDate, tagCounts } from '$lib/catalog';
 	import { AGENT_PROMPT, INSTALL_COMMAND, MCP_URL, REPO_URL, SIGN_IN_URL, keepCommands, sourceUrl } from '$lib/links';
-	import LoopDiagram, { type Stage } from '$lib/home/LoopDiagram.svelte';
+	import HeroVideo from '$lib/home/HeroVideo.svelte';
 	import ReviewDiagram from '$lib/home/ReviewDiagram.svelte';
 	import LockDiagram from '$lib/home/LockDiagram.svelte';
 	import AgentsDiagram from '$lib/home/AgentsDiagram.svelte';
@@ -24,40 +24,34 @@
 		{ value: catalog.counts.instructionVariants, label: 'instruction variants' }
 	];
 	const baseline = findSkill('security-baseline');
-	// The forge loop. Each stage is live, partly live or coming, marked the same in the ring and on its
-	// card: say only what ships. Evaluate is partly live once the console accepts sign-ins, since usage
-	// tracking needs a token from the console; evaluations are not built yet.
-	const statusLabel = { live: 'Live', partial: 'Partly live', coming: 'Coming' } as const;
-	const loop: (Stage & { text: string })[] = $derived([
+	// The forge loop. Each stage is live or coming, marked on its card: say only what ships. Evaluate needs
+	// the console, so it is live only once the console accepts sign-ins.
+	const statusLabel = { live: 'Live', coming: 'Coming' } as const;
+	const loop: { name: string; status: 'live' | 'coming'; text: string }[] = $derived([
 		{
 			name: 'Bring',
-			hint: 'from your workflow',
 			status: 'live',
 			text: 'Start from how you already work. Write the skills your team uses to review, test, ship and operate, as plain SKILL.md files in a git registry you own.'
 		},
 		{
 			name: 'Use',
-			hint: 'pinned',
 			status: 'live',
 			text: 'Pin them in each repo, for Claude Code, Codex, Copilot CLI and Grok. skf sync vendors exact, hash-locked copies, and Claude cloud sessions install the same ones at start-up.'
 		},
 		{
 			name: 'Evaluate',
-			hint: 'measured',
-			status: data.consoleLive ? 'partial' : 'coming',
+			status: data.consoleLive ? 'live' : 'coming',
 			text: data.consoleLive
-				? 'Usage tracking is live: sign in to Skill Forge Cloud, create a token for your environments, and see which skills your agents load. Coming: runs of each new version against no skill and against the previous version.'
-				: 'Skill Forge Cloud will run each new version against no skill and against the previous version, and gather signals from real use.'
+				? 'Compare two set-ups on the same real task: with and without a skill, two models or two tech stacks. Skill Forge Cloud shows which one passes, what it cost and how long it took, and which skills your agents load.'
+				: 'Skill Forge Cloud will compare set-ups on the same real task, with and without a skill.'
 		},
 		{
 			name: 'Evolve',
-			hint: 'new versions',
 			status: 'live',
 			text: 'Revise the skill as it meets real work and ship a new version through a reviewed pull request. Repos on a version range pick it up on their next sync.'
 		},
 		{
 			name: 'Share',
-			hint: 'PR or fork',
 			status: 'live',
 			text: 'Propose what works to the public registry through a pull request. Once merged, others install it as it is, or fork it for their own workflow, and the loop starts again for them.'
 		}
@@ -72,7 +66,7 @@
 	path="/"
 />
 
-<section class="hero">
+<section class="hero" class:with-video={data.consoleLive}>
 	<div class="hero-text">
 		<p class="eyebrow">Bring your own skills</p>
 		<h1>A skill only matters if it works in your workflow.</h1>
@@ -86,8 +80,37 @@
 			<a class="button" href="#agents">Set up with your agent</a>
 		</div>
 	</div>
-	<LoopDiagram stages={loop} />
+	{#if data.consoleLive}<HeroVideo />{/if}
 </section>
+
+{#if data.consoleLive}
+	<section class="watch" aria-labelledby="watch">
+		<header class="section-head">
+			<p class="eyebrow">Skill Forge Cloud in one minute</p>
+			<h2 id="watch">How to find out if a skill is worth it</h2>
+			<p>
+				Give the same real task to two set-ups, with and without the skill. Skill Forge Cloud shows which one
+				passes, what it cost and how long it took, so you keep the skills that earn their place.
+			</p>
+		</header>
+		<!-- All its words are on screen and the sound is music only, so the text below stands in for captions. -->
+		<!-- svelte-ignore a11y_media_has_caption -->
+		<video controls playsinline preload="none" width="1920" height="1080" poster="/video/pitch.jpg" aria-label="Skill Forge Cloud in one minute" aria-describedby="watch-text">
+			<source src="/video/pitch.mp4" type="video/mp4" />
+		</video>
+		<details class="more">
+			<summary>Read what the video says</summary>
+			<p id="watch-text">
+				Is this skill worth it? Your team keeps adding skills, and nobody knows which ones help. Skill Forge shows
+				which skills earn their place: give the same real task to two set-ups, and keep the one that passes for
+				less. Skills in your account follow you into every session, needed or not. Copies drift apart between
+				projects and tools, and every tool sets up a session its own way. So each project keeps one list of its
+				skills, and everyone works from the same checked copies. A skill only matters if it works in your
+				workflow. The numbers in the video are illustrative.
+			</p>
+		</details>
+	</section>
+{/if}
 
 <section aria-labelledby="loop">
 	<header class="section-head">
@@ -95,7 +118,7 @@
 		<h2 id="loop">How a skill goes from your workflow to every repo</h2>
 		<p>
 			Skill Forge is for growing your own skills from practice: write them, run the same pinned version in
-			every repo, revise them and share them. Checking that each version works is coming next.
+			every repo, {data.consoleLive ? 'check that they help, ' : ''}revise them and share them.
 		</p>
 	</header>
 	<ol class="stages" role="list">
@@ -461,11 +484,27 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 	}
 
 	.hero {
+		padding-top: var(--space-5);
+	}
+
+	.hero.with-video {
 		display: grid;
 		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
 		gap: var(--space-6);
 		align-items: center;
-		padding-top: var(--space-5);
+	}
+
+	.watch video {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: var(--r-lg);
+		box-shadow: var(--edge);
+	}
+
+	.watch .more p {
+		max-width: 48rem;
+		color: var(--ink-2);
 	}
 
 	/* Display size only in the hero, smaller on phones. */
@@ -620,10 +659,6 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 
 	.status.live {
 		background: var(--good-wash);
-	}
-
-	.status.partial {
-		background: var(--accent-wash);
 	}
 
 	.status.coming {
@@ -797,7 +832,7 @@ Wrote skill-forge.lock.json (${pinned.length} registry, 0 local skill(s)).`}</co
 			grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 		}
 
-		.hero,
+		.hero.with-video,
 		.walk li {
 			grid-template-columns: minmax(0, 1fr);
 		}

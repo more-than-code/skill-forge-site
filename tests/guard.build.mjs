@@ -73,12 +73,20 @@ test('the only JavaScript is search.js on /search and /skills and GoatCounter on
 	assert.doesNotMatch(read('_headers'), /unsafe-/);
 });
 
-test('the home page marks Evaluate as Coming, or Partly live once the console is live, in the ring and on its card', () => {
+test('the home page marks Evaluate as Coming, or Live with its videos once the console is live', () => {
 	const home = read('index.html');
-	const [cls, label] = process.env.CONSOLE_LIVE === '1' ? ['partial', 'Partly live'] : ['coming', 'Coming'];
-	assert.match(home, new RegExp(`>${label}</text>[\\s\\S]{0,300}>Evaluate</text>`), 'ring');
+	const live = process.env.CONSOLE_LIVE === '1';
+	const [cls, label] = live ? ['live', 'Live'] : ['coming', 'Coming'];
 	assert.match(home, new RegExp(`class="status ${cls}[^"]*"[^>]*>${label}</span>[\\s\\S]{0,200}<h3[^>]*>Evaluate</h3>`), 'card');
-	if (process.env.CONSOLE_LIVE !== '1') assert.doesNotMatch(home, /Partly live|Usage tracking is live/);
+	const videos = home.match(/<video\b[\s\S]*?<\/video>/g) ?? [];
+	assert.equal(videos.length, live ? 2 : 0, 'the hero loop and the one-minute video');
+	if (!live) return;
+	assert.match(read('_headers'), /; media-src 'self';/);
+	// The loop plays by itself, so it is muted and can be paused; the one with sound waits for a click.
+	for (const attr of ['autoplay', 'muted', 'loop', 'playsinline', 'controls']) assert.match(videos[0], new RegExp(`^<video[^>]*\\b${attr}\\b`), attr);
+	assert.match(videos[1], /^<video[^>]*\bcontrols\b/);
+	assert.doesNotMatch(videos[1], /autoplay/);
+	for (const [, file] of home.matchAll(/(?:src|srcset|poster)="\/(video\/[^"]+)"/g)) assert.ok(files.includes(file), file);
 });
 
 test('the search index lists every skill', () => {

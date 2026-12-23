@@ -1,6 +1,7 @@
 // The search index, written at build time: one entry per skill, tag and group, plus the site's
 // main pages. /search.js fetches it and searches in the browser; nothing runs on a server.
 import { catalog, tagCounts } from '$lib/catalog';
+import { CONSOLE_LIVE } from '$lib/flags.js';
 import { GROUPS, groupSkills, skillGroup, skillLine } from '$lib/groups.js';
 
 export const prerender = true;
@@ -29,7 +30,7 @@ export function GET() {
 		keys: [group.title, '', '', group.blurb].map((s) => s.toLowerCase())
 	}));
 	const pages = [
-		{ title: 'Home: the forge loop', url: '/', line: 'Bring, use, evolve and share your own skills; evaluation is coming.', text: 'home forge loop bring your own skills byos evaluate evolve share agent engineering' },
+		{ title: 'Home: the forge loop', url: '/', line: CONSOLE_LIVE ? 'Bring, use, evaluate, evolve and share your own skills.' : 'Bring, use, evolve and share your own skills; evaluation is coming.', text: 'home forge loop bring your own skills byos evaluate evolve share agent engineering' },
 		{ title: 'How to install skf', url: '/#install', line: 'Install the CLI and pin your first skill.', text: 'install skf cli npm sync pin lock' },
 		{ title: 'Compared with other tools', url: '/#compare', line: 'Claude Code plugins, skills CLI, OpenSkills and Skillry.', text: 'compare comparison claude code plugins skills.sh skills cli openskills skillry marketplace' },
 		{ title: 'The harness', url: '/harness', line: 'How rules and skills reach every Claude cloud thread: setup, refresh hook, doctor, usage push.', text: 'harness cloud threads setup script installer refresh hook doctor usage push rules skf-cloud' },

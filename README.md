@@ -121,7 +121,8 @@ Change this table in the same PR as the page, with the owner's OK for a new rank
 
 | Section id | Question it answers | Rank | Weight |
 |---|---|---|---|
-| `loop` | How does a skill go from my workflow to every repo and back? | 3 | stage cards under the hero's loop diagram |
+| `watch` | How do I find out if a skill is worth it? | 3 | one-minute video under the hero's silent loop, `CONSOLE_LIVE` only |
+| `loop` | How does a skill go from my workflow to every repo and back? | 3 | stage cards |
 | `value` | What kind of skills is Skill Forge for? | 3 | plain |
 | `action` | What does using a skill look like, step by step? | 3 | plain |
 | `agents` | How do I let my coding agent set it up? | 2 | highlight panel, hero secondary button |
@@ -160,7 +161,7 @@ claim is absent from the output while its flag is off, so the site says only wha
 
 | Flag | Turns on | Set to 1 when |
 |---|---|---|
-| `CONSOLE_LIVE` | Sign in (header), the "Your own usage" section, Evaluate marked Partly live (usage tracking), and the MCP connect card and its `llms.txt` section | the console accepts sign-ins |
+| `CONSOLE_LIVE` | Sign in (header), the "Your own usage" section, Evaluate marked Live with its two videos (`static/video/`), and the MCP connect card and its `llms.txt` section | the console accepts sign-ins |
 
 ## Commands
 
@@ -177,7 +178,7 @@ pnpm guard   # tests/guard.build.mjs over build/
 `guard` checks: no `.js` file but `search.js`, and no `<script>` except GoatCounter's one `count.js` tag on every page and the `search.js` tag on `search.html` and `skills.html`, both with the elements the script fills; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
 `github.com/more-than-code/skill-forge` (and the Site's own repo), the MCP server URL, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
 with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present and no `_redirects`; no
-robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Partly live only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the CSP allows only GoatCounter's script and count hosts beyond the Site; the agent prompt is the same on the home page and in `llms.txt`, every skill page's Use it box (under the summary) carries its Try it once prompt and Keep it in your repo commands and its `llms.txt` says the same and links the skill's files at the snapshot commit, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on both only with `CONSOLE_LIVE=1`. The harness page is linked from the header and the home page, and its usage push part shows Coming until `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
+robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in, the usage section and Evaluate as Live, with its videos, only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the CSP allows only GoatCounter's script and count hosts beyond the Site; the agent prompt is the same on the home page and in `llms.txt`, every skill page's Use it box (under the summary) carries its Try it once prompt and Keep it in your repo commands and its `llms.txt` says the same and links the skill's files at the snapshot commit, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on both only with `CONSOLE_LIVE=1`. The harness page is linked from the header and the home page, and its usage push part shows Coming until `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
 
 ## Deploy
 
