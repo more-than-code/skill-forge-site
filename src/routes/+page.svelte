@@ -71,10 +71,10 @@
 				<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" /><path d="M39 28v44l36-22z" /></svg>
 			</div>
 			<!-- preload="metadata": with "none", Chrome ignores a click on the picture and its play button. -->
-			<!-- All its words are on screen and the sound is music only, so the text below stands in for captions. -->
+			<!-- Every line the voice speaks is also on screen, so the text below stands in for captions. -->
 			<!-- svelte-ignore a11y_media_has_caption -->
 			<video controls playsinline preload="metadata" width="1920" height="1080" poster="/video/clear.svg" aria-label="Is this skill worth it? Skill Forge Cloud in about a minute" aria-describedby="video-text">
-				<source src="/video/pitch.mp4" type="video/mp4" />
+				<source src="/video/pitch-voice.mp4" type="video/mp4" />
 			</video>
 		</div>
 		<details class="more">

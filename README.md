@@ -170,6 +170,9 @@ it shows before anything has loaded. The poster, `static/video/clear.svg`, is an
 poster Chrome paints the waiting video dark grey. Safari, Firefox and phones put their own play button in
 the middle of a video, so ours shows only in Chrome and Edge on a computer.
 
+Browsers and Cloudflare keep a video file for hours: give a changed video a new file name. The voiceover is synthesized
+with Kokoro (open weights, Apache 2.0); the music and effects are our own.
+
 ## Commands
 
 ```bash
