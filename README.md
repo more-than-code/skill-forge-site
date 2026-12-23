@@ -165,9 +165,10 @@ claim is absent from the output while its flag is off, so the site says only wha
 
 ## The hero's video
 
-The player shows its placeholder (`.cover` in `src/routes/+page.svelte`) with the page itself, before any image has
-loaded. The poster, `static/video/pitch.jpg`, is a 1920x1080 screenshot of that placeholder: change one, take the
-other again.
+The player's first picture (`.cover` in `src/routes/+page.svelte`) is drawn in the page itself, behind the video, so
+it shows before anything has loaded. The poster, `static/video/clear.svg`, is an empty picture on purpose: without a
+poster Chrome paints the waiting video dark grey. Safari, Firefox and phones put their own play button in
+the middle of a video, so ours shows only in Chrome and Edge on a computer.
 
 ## Commands
 

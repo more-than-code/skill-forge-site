@@ -45,12 +45,6 @@
 	path="/"
 />
 
-<svelte:head>
-	{#if data.consoleLive}
-		<link rel="preload" as="image" href="/video/pitch.jpg" fetchpriority="high" />
-	{/if}
-</svelte:head>
-
 <section class="hero">
 	<div class="hero-text">
 		<h1>A skill only matters if it works in your workflow.</h1>
@@ -66,16 +60,20 @@
 	</div>
 	{#if data.consoleLive}
 		<div class="player">
-			<!-- The same picture as the poster, drawn in the page itself: it shows with the headline, before any
-			     image has loaded. The video covers it. -->
+			<!-- The video's first picture, drawn in the page: it shows with the headline, before anything has loaded.
+			     The video covers it once it plays. Its poster is an empty picture: without one, Chrome paints the
+			     waiting video dark grey. -->
 			<div class="cover" aria-hidden="true">
-				<span class="cover-note">Watch the video, about 1 minute</span>
-				<span class="cover-title">Is this skill worth it?</span>
+				<div class="cover-text">
+					<span class="cover-note">Watch the video, about 1 minute</span>
+					<span class="cover-title">Is this skill worth it?</span>
+				</div>
 				<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" /><path d="M39 28v44l36-22z" /></svg>
 			</div>
+			<!-- preload="metadata": with "none", Chrome ignores a click on the picture and its play button. -->
 			<!-- All its words are on screen and the sound is music only, so the text below stands in for captions. -->
 			<!-- svelte-ignore a11y_media_has_caption -->
-			<video controls playsinline preload="none" width="1920" height="1080" poster="/video/pitch.jpg" aria-label="Is this skill worth it? Skill Forge Cloud in about a minute" aria-describedby="video-text">
+			<video controls playsinline preload="metadata" width="1920" height="1080" poster="/video/clear.svg" aria-label="Is this skill worth it? Skill Forge Cloud in about a minute" aria-describedby="video-text">
 				<source src="/video/pitch.mp4" type="video/mp4" />
 			</video>
 		</div>
@@ -294,7 +292,7 @@
 		padding-top: var(--space-5);
 	}
 
-	/* Always light, like the film and its poster, also in the dark theme. */
+	/* Always light, like the film, also in the dark theme. */
 	.player {
 		position: relative;
 		aspect-ratio: 16 / 9;
@@ -314,18 +312,20 @@
 		height: 100%;
 	}
 
-	/* Sized by the player's width, so it matches the poster at every size; near the top, clear of the
-	   browser's own control bar on a phone. */
+	/* The words end above the middle: Safari, Firefox and phones put their own play button there. */
 	.cover {
 		position: absolute;
 		inset: 0;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 2.5cqw;
-		padding-top: 7cqw;
 		color: var(--ink);
 		text-align: center;
+	}
+
+	.cover-text {
+		position: absolute;
+		inset: auto 0 calc(50% + max(2.4rem, 8.5cqw));
+		display: flex;
+		flex-direction: column;
+		gap: 1.5cqw;
 	}
 
 	.cover-title {
@@ -334,8 +334,28 @@
 		line-height: 1.1;
 	}
 
+	.cover-note {
+		font-size: 3.6cqw;
+		font-weight: 600;
+		line-height: 1.2;
+	}
+
+	/* Only Chrome and Edge on a computer show no play button of their own in the middle, so only they get
+	   ours; -webkit-app-region is known to them alone. Elsewhere there would be two. */
 	.cover svg {
-		width: 13cqw;
+		display: none;
+	}
+
+	@supports (-webkit-app-region: none) {
+		@media (hover: hover) and (pointer: fine) {
+			.cover svg {
+				display: block;
+				position: absolute;
+				inset: 0;
+				margin: auto;
+				width: 13cqw;
+			}
+		}
 	}
 
 	.cover circle {
@@ -344,11 +364,6 @@
 
 	.cover path {
 		fill: var(--ink);
-	}
-
-	.cover-note {
-		font-size: 3.6cqw;
-		font-weight: 600;
 	}
 
 	.hero .more p {
