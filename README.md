@@ -161,7 +161,7 @@ claim is absent from the output while its flag is off, so the site says only wha
 
 | Flag | Turns on | Set to 1 when |
 |---|---|---|
-| `CONSOLE_LIVE` | Sign in (header), the "Test a skill, and see which ones get used" section, Evaluate as live (no Coming label), its row in the comparison and its part of `/docs`, the hero's video (`static/video/`), and the MCP connect card and its `llms.txt` section | the console accepts sign-ins |
+| `CONSOLE_LIVE` | Sign in (header), the "Test a skill, and see which ones get used" section, Evaluate as live (no Coming label), its row in the comparison and its part of `/docs`, the hero's video (`static/video/`), and the MCP connect card and its `llms.txt` section | the console accepts sign-ins. While it accepts only invited GitHub accounts, the home page, `/docs` and `llms.txt` say "by invitation" and link `ACCESS_URL` (`src/lib/links.ts`) |
 
 ## The hero's video
 

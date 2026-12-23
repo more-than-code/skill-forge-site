@@ -230,6 +230,11 @@ test('Sign in appears only when the console is live', () => {
 		const signIn = [...home.matchAll(/href="https:\/\/console\.skillforgecloud\.com\/"/g)];
 		assert.ok(signIn.length >= 2, 'header Sign in and the usage section link to the console');
 		assert.match(home, /id="console"/);
+		// Only invited GitHub accounts can sign in for now, so every page that offers it says so and how to ask.
+		for (const f of ['index.html', 'docs.html', 'llms.txt']) {
+			assert.match(read(f), /by invitation for now/, f);
+			assert.ok(read(f).includes('/issues/new?title=Access+to+Skill+Forge+Cloud'), f);
+		}
 		assert.match(read('skills.html'), /href="https:\/\/console\.skillforgecloud\.com\/"/, 'header on other pages');
 	} else {
 		for (const f of text) assert.doesNotMatch(read(f), /console\.skillforgecloud\.com|id="console"/, f);

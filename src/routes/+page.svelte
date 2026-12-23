@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import { catalog } from '$lib/catalog';
-	import { REPO_URL, SIGN_IN_URL } from '$lib/links';
+	import { ACCESS_URL, REPO_URL, SIGN_IN_URL } from '$lib/links';
 	import WhereDiagram from '$lib/home/WhereDiagram.svelte';
 
 	let { data } = $props();
@@ -23,7 +23,7 @@
 			name: 'Evaluate',
 			status: data.consoleLive ? 'live' : 'coming',
 			text: data.consoleLive
-				? 'Give the same real task to two set-ups, such as with and without a skill. See which one passes, its cost and its time. Runs in Claude Project threads today.'
+				? 'Give the same real task to two set-ups, such as with and without a skill. See which one passes, its cost and its time. Runs in Claude Projects today, by invitation.'
 				: 'Skill Forge Cloud will compare set-ups on the same real task, with and without a skill.',
 			link: data.consoleLive ? { href: '/docs#test-a-skill', label: 'How to test a skill' } : undefined
 		},
@@ -35,13 +35,13 @@
 		{
 			name: 'Share',
 			status: 'live',
-			text: 'Offer a skill that works to the public registry, for others to use or adapt.'
+			text: 'Offer a skill that works to the public catalog, for others to use or adapt.'
 		}
 	]);
 </script>
 
 <Head
-	title="Skill Forge Cloud: engineering skills for AI coding agents"
+	title="Skill Forge Cloud: keep the skills that help your coding agents"
 	description={`A skill only matters if it works in your workflow. Keep the same skills in every project, for Claude Code, Codex, Copilot CLI and Grok Build${data.consoleLive ? ', and test whether a skill helps on your own work' : ''}.`}
 	path="/"
 />
@@ -50,10 +50,9 @@
 	<div class="hero-text">
 		<h1>A skill only matters if it works in your workflow.</h1>
 		<p class="lead">
-			A skill is a written guide your coding agents follow, such as how your team reviews code. Skill Forge keeps
-			the same skills in every project, for Claude Code, Codex, Copilot CLI and Grok Build.{data.consoleLive
-				? ' You can also test whether a skill helps on your own work.'
-				: ''}
+			A skill is a written guide your coding agents follow, such as how your team reviews code. Skill Forge
+			{data.consoleLive ? 'lets you test whether a skill helps on your own work, and ' : ''}keeps the same skills in every
+			project, for Claude Code, Codex, Copilot CLI and Grok Build.
 		</p>
 		<div class="actions">
 			<a class="button primary" href="/skills">Browse skills</a>
@@ -145,8 +144,8 @@
 	<h2 id="agents">Use it from your coding agent</h2>
 	{#if data.consoleLive}
 		<p>
-			Your coding agent connects to Skill Forge Cloud through MCP, a standard way for agents to use other services.
-			Ask it in plain words which skills fit a task, or to set up a test for you.
+			Your coding agent connects through MCP, a standard way for agents to use other services. Ask it which skills
+			fit a task, or to set up a test. It changes something only if you allow it.
 		</p>
 		<WhereDiagram />
 	{:else}
@@ -190,7 +189,7 @@
 			{#if data.consoleLive}
 				<tr>
 					<th scope="row">Can I test whether a skill helps?</th>
-					<td data-label="Skill Forge">Yes: on a real task from your own work, built with each set-up. A separate judge scores the results beside cost and time. Runs in Claude Project threads today.</td>
+					<td data-label="Skill Forge">Yes: on a real task from your own work, built with each set-up. A separate judge scores the results beside cost and time. Runs in Claude Projects today.</td>
 					<td data-label="Claude Code plugins">Yes: on test cases written for the plugin, run with and without it, with a score, cost and time.</td>
 					<td data-label="skills CLI (skills.sh)">None described in its docs.</td>
 					<td data-label="OpenSkills">None described in its docs.</td>
@@ -228,7 +227,7 @@
 					<td data-label="Claude Code plugins">Official marketplaces update on their own; for others you can switch that on.</td>
 					<td data-label="skills CLI (skills.sh)">A check lists available updates and local changes.</td>
 					<td data-label="OpenSkills">An update refreshes installed skills.</td>
-					<td data-label="Skillry">No check described; you update by installing again.</td>
+					<td data-label="Skillry">Over MCP, your agent can check for updates; with its CLI you install again.</td>
 				</tr>
 				<tr>
 					<th scope="row">How is a version pinned?</th>
@@ -244,7 +243,7 @@
 					<td data-label="Claude Code plugins">Part of Claude Code.</td>
 					<td data-label="skills CLI (skills.sh)">MIT.</td>
 					<td data-label="OpenSkills">Apache 2.0.</td>
-					<td data-label="Skillry">Free skills, plus a paid Pro plan for premium skills.</td>
+					<td data-label="Skillry">Free skills, plus paid plans for the rest.</td>
 				</tr>
 			</tbody>
 		</table>
@@ -265,9 +264,13 @@
 	<section aria-labelledby="console">
 		<h2 id="console">Test a skill, and see which ones get used</h2>
 		<p>
-			Sign in and connect a Claude Project. Then test a skill on your own work, and see which skills each project uses.
+			Skill Forge Cloud is open by invitation for now. Once you are in, connect a Claude Project to test skills on your own work
+			and see which ones it uses.
 		</p>
-		<a class="button" href={SIGN_IN_URL}>Sign in with GitHub</a>
+		<p class="band-actions">
+			<a class="button" href={ACCESS_URL}>Ask for access on GitHub</a>
+			<a class="button" href={SIGN_IN_URL}>Sign in</a>
+		</p>
 	</section>
 {/if}
 
