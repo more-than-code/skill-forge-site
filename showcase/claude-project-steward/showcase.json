@@ -1,0 +1,212 @@
+{
+  "value": "Every thread in a Project starts with the same rules, skills and subagents, each loaded once. When one is missing or doubled, the steward names the layer at fault and drafts the exact fix for whoever can make it.",
+  "model": {
+    "title": "A thread loads its setup in layers at start, and every line belongs in exactly one",
+    "layers": [
+      {
+        "name": "Topic line and Project instructions",
+        "holds": "what the Project is and how it works across repos",
+        "owner": "Owner pastes the steward's draft"
+      },
+      {
+        "name": "~/.claude from the setup script",
+        "holds": "workflow rules, subagents, each declared skill once",
+        "owner": "Owner approves the steward's card",
+        "ownerNote": "repos declare skills by PR",
+        "accent": true
+      },
+      {
+        "name": "Project skills",
+        "holds": "skills about the Project, whatever repo the task is in",
+        "owner": "Owner in the Console, or on ask"
+      },
+      {
+        "name": "Each repo's CLAUDE.md = @AGENTS.md",
+        "holds": "that repo's facts and gates, from its default branch",
+        "owner": "Threads, by PR"
+      },
+      {
+        "name": "Account connectors and plugins",
+        "holds": "tools, in every chat of the account",
+        "owner": "Owner, in claude.ai"
+      },
+      {
+        "name": "Project memory",
+        "holds": "preferences, tested facts, terms; an index of pointers",
+        "owner": "Sessions write",
+        "ownerNote": "trimmed on the owner's yes"
+      }
+    ],
+    "caption": "From the skill's layer table, tested in Project threads. Repo hooks never run in a thread, so they are not a layer."
+  },
+  "operation": {
+    "title": "It finds the layer at fault, then hands each fix to whoever can make it",
+    "reads": [
+      {
+        "name": "Doctor report",
+        "lines": [
+          "the installer's check of setup,",
+          "repos, skills and version"
+        ],
+        "step": 1
+      },
+      {
+        "name": "Start-up context",
+        "lines": [
+          "Project instructions and the",
+          "setup-script block received"
+        ],
+        "step": 1
+      },
+      {
+        "name": "Each repo",
+        "lines": [
+          "CLAUDE.md, AGENTS.md,",
+          "skill-forge.json, branches"
+        ],
+        "step": 1
+      },
+      {
+        "name": "Its own tool list",
+        "lines": [
+          "connectors and skills the",
+          "Project never uses"
+        ],
+        "step": 1
+      }
+    ],
+    "steps": [
+      {
+        "name": "Diagnose",
+        "where": "in this thread",
+        "lines": [
+          "doctor, then the checklist;",
+          "a skill gap report per repo"
+        ]
+      },
+      {
+        "name": "Draft",
+        "where": "in this thread",
+        "lines": [
+          "exact text and setup script",
+          "for the owner"
+        ]
+      },
+      {
+        "name": "Fix repos by PR",
+        "where": "in this thread",
+        "lines": [
+          "one per repo, into the base;",
+          "it never merges"
+        ]
+      },
+      {
+        "name": "Verify",
+        "gate": "Owner pastes and merges",
+        "where": "in a new thread",
+        "lines": [
+          "doctor shows no issues,",
+          "each skill once"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "Fixed in this thread",
+        "lines": [
+          "install --top-up adds missing",
+          "skills; --refresh updates",
+          "this thread to main"
+        ],
+        "step": 1
+      },
+      {
+        "name": "For the owner",
+        "lines": [
+          "the setup script on an",
+          "approval card; topic line",
+          "and instructions to paste"
+        ],
+        "step": 2
+      },
+      {
+        "name": "PRs, one per repo",
+        "lines": [
+          "CLAUDE.md = @AGENTS.md, no",
+          "committed skill copies,",
+          "declared skills added or dropped"
+        ],
+        "step": 3
+      }
+    ],
+    "caption": "Operating model: diagnose, draft and fix run in this thread; the check runs in a new one, because pasted settings and merged PRs reach only new threads."
+  },
+  "fit": {
+    "title": "It runs Skill Forge's cloud installer and calls on two other skills",
+    "parts": [
+      {
+        "name": "skf-cloud.mjs",
+        "relation": "calls",
+        "lines": [
+          "runs its doctor, install",
+          "--top-up and --refresh"
+        ]
+      },
+      {
+        "name": "skill-forge-import",
+        "relation": "calls",
+        "lines": [
+          "finds skills the registry",
+          "lacks, trusted sources only"
+        ],
+        "skill": true
+      },
+      {
+        "name": "Thread-start refresh hook",
+        "lines": [
+          "brings each new thread to",
+          "main; setup installs it"
+        ]
+      },
+      {
+        "name": "skill-forge-project",
+        "relation": "instead",
+        "lines": [
+          "proposes skills in local",
+          "sessions without the report"
+        ],
+        "skill": true
+      }
+    ],
+    "caption": "It also recommends each repo's opt-in ensure hook, so local sessions on any machine install the declared skills."
+  },
+  "useCases": [
+    {
+      "ask": "Set up Skill Forge for this Project.",
+      "get": "The setup-script block, topic line and Project instructions to paste, and one PR per repo."
+    },
+    {
+      "ask": "Why does this thread miss rules or skills?",
+      "get": "Doctor's findings grouped by who fixes them; a declared skill added now with install --top-up."
+    },
+    {
+      "ask": "Why do rules load twice?",
+      "get": "The duplicated managed block or vendored copy, and the PR that removes it."
+    },
+    {
+      "ask": "Which skills are my repos missing or not using?",
+      "get": "A gap report per repo: skills to add and drop, each with its evidence and a confidence."
+    },
+    {
+      "ask": "A local session lacks the repo's skills.",
+      "get": "ensure installs or upgrades the declared skills, on any OS."
+    }
+  ],
+  "workflow": [
+    "Run doctor (read-only), also on the Project instructions and setup-script block the thread received, then work the diagnose checklist.",
+    "Report findings grouped by who fixes them, each with the exact fix, and fix the thread-owned ones now.",
+    "Draft the setup-script block, topic line and Project instructions for the owner to paste.",
+    "Fix each repo with one pull request into the Project's base branch.",
+    "Verify: a new thread runs doctor and shows no issues, one rules file and each skill once."
+  ]
+}
