@@ -95,6 +95,15 @@
 	<header class="section-head">
 		<h2 id="parts">How the parts fit together</h2>
 	</header>
+	<p>
+		{#if data.consoleLive}
+			Skill Forge Cloud holds the skill catalog and your organization's private skills. For now, the text of our
+			public skills, instructions and subagents still comes from our open repository on GitHub, and third-party
+			skills from their authors' repositories.
+		{:else}
+			The registry is our open collection of skills, kept in git on GitHub.
+		{/if}
+	</p>
 	<ArchitectureDiagram cloudLive={data.consoleLive} />
 </section>
 
