@@ -1,4 +1,6 @@
-// Checks the built site in build/ (run `pnpm build` first). Every rule is about what visitors get.
+// Checks what is particular to this Site in build/ (run `pnpm build` first). Every rule is about what visitors get.
+// Scripts, addresses, links, link previews and crawler files are checked by Product Kit's site-check
+// (site-check.config.mjs), which `pnpm guard` runs first.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -22,47 +24,7 @@ const links = readFileSync(new URL('../src/lib/links.ts', import.meta.url), 'utf
 const MCP_URL = links.match(/export const MCP_URL = '([^']+)'/)?.[1];
 const SITE_URL = links.match(/export const SITE_URL = '([^']+)'/)?.[1];
 
-// The site's own hosts, the public registry on GitHub,
-// and XML namespaces.
-const ALLOWED_URL = [
-	/^https:\/\/skillforgecloud\.com(\/|$)/,
-	/^https:\/\/console\.skillforgecloud\.com\//,
-	/^https:\/\/mcp\.skillforgecloud\.com\/mcp$/,
-	// The Site's own repo ("Site source" in the footer).
-	/^https:\/\/github\.com\/more-than-code\/skill-forge-site$/,
-	/^https:\/\/github\.com\/more-than-code\/skill-forge(\.git)?(\/|$)/,
-	// Sources for the home page comparison.
-	/^https:\/\/code\.claude\.com\/docs\/en\/(discover-plugins|plugins-reference|plugin-evals)$/,
-	/^https:\/\/github\.com\/vercel-labs\/skills$/,
-	/^https:\/\/github\.com\/numman-ali\/openskills$/,
-	/^https:\/\/skillry\.dev\/(learn\/agents\/claude-code|pricing|creators)$/,
-	// Sister products in the footer.
-	/^https:\/\/defectdrainer\.com\/$/,
-	/^https:\/\/deploybot\.dev\/$/,
-	// GoatCounter visit counting (site code skillforge): its script and its count endpoint.
-	/^https:\/\/gc\.zgo\.at\/count\.js$/,
-	/^https:\/\/skillforge\.goatcounter\.com\/count$/,
-	/^http:\/\/www\.w3\.org\/2000\/svg$/,
-	/^http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9$/,
-	// A catalog skill's files, in its repository at the catalog's pinned commit (skill-forge #190).
-	...(snapshot.skills ?? [])
-		.filter((skill) => skill.source)
-		.map((skill) => new RegExp(`^https://github\\.com/${skill.source.repo.replace(/[.]/g, '\\.')}/(tree|raw)/${skill.source.commit}/`))
-];
-
-// The Site's one script: search.js, loaded only by /skills with a single external tag. Every page also
-// loads GoatCounter's count.js for visit counting, the one third-party script.
-const SEARCH_TAG = '<script src="/search.js" defer=""></script>';
-const COUNT_TAG = '<script data-goatcounter="https://skillforge.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>';
-
-test('the only JavaScript is search.js on /skills and GoatCounter on every page; no SvelteKit client data ships', () => {
-	assert.deepEqual(files.filter((f) => f.endsWith('.js') || f.endsWith('__data.json') || f.endsWith('version.json')), ['search.js']);
-	// No markup file (svg, xml, css, txt, headers) may carry a script at all.
-	for (const f of text.filter((f) => !/\.(html|js|json)$/.test(f))) assert.doesNotMatch(read(f), /<script/i, f);
-	for (const f of text.filter((f) => f.endsWith('.html'))) {
-		const tags = read(f).match(/<script\b[^>]*>[\s\S]*?<\/script>|<script\b[^>]*>/gi) ?? [];
-		assert.deepEqual(tags, f === 'skills.html' ? [COUNT_TAG, SEARCH_TAG] : [COUNT_TAG], f);
-	}
+test('search.js has its elements and builds no markup, and the CSP allows only GoatCounter beyond the Site', () => {
 	// search.js does nothing unless the page has all four of its elements.
 	for (const id of ['search-form', 'search-q', 'search-status', 'search-results']) assert.match(read('skills.html'), new RegExp(`id="${id}"`), id);
 	assert.doesNotMatch(read('search.js'), /innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function|document\.write/, 'search.js builds results with textContent only');
@@ -98,7 +60,6 @@ test('the home page marks Evaluate as Coming, or shows it with a next step and t
 	assert.match(css, /\.cover[^{}]*\{[^}]*pointer-events:\s*none/, 'clicks reach the video');
 	assert.match(css, /:has\(video[^{}]*:playing\)[^{}]*\.cover[^{}]*\{[^}]*visibility:\s*hidden/, 'the cover goes away');
 	assert.match(videos[0], /poster="\/video\/clear\.svg"/, 'an empty poster, so the cover shows through');
-	for (const [, file] of home.matchAll(/(?:src|poster)="\/(video\/[^"]+)"/g)) assert.ok(files.includes(file), file);
 });
 
 test('the search index lists every skill', () => {
@@ -123,31 +84,10 @@ test('the site is in English: no CJK characters in any built page or text file',
 	for (const f of text) assert.doesNotMatch(read(f), cjk, f);
 });
 
-test('every absolute URL is on an allowed host', () => {
-	for (const f of text) {
-		if (f === '_headers') continue;
-		for (const [url] of read(f).matchAll(/https?:\/\/[^\s"'<>)`]+/g)) {
-			assert.ok(ALLOWED_URL.some((re) => re.test(url)), `${f}: ${url}`);
-		}
-	}
-});
-
-test('every skill and tag has a page, and the sitemap lists them', () => {
-	const sitemap = read('sitemap.xml');
+test('every skill and tag has a page, and llms.txt lists every skill', () => {
 	const tags = new Set(snapshot.skills.flatMap((s) => s.tags));
-	for (const s of snapshot.skills) {
-		assert.ok(files.includes(`skills/${s.name}.html`), s.name);
-		assert.ok(sitemap.includes(`/skills/${s.name}</loc>`), `sitemap: ${s.name}`);
-	}
-	for (const t of tags) {
-		assert.ok(files.includes(`tags/${t}.html`), t);
-		assert.ok(sitemap.includes(`/tags/${t}</loc>`), `sitemap: ${t}`);
-	}
-	// And the other way: every sitemap URL is a built page.
-	for (const [, path] of sitemap.matchAll(/<loc>https:\/\/[^/<]+(\/[^<]*)?<\/loc>/g)) {
-		const file = path ? `${path.slice(1)}.html` : 'index.html';
-		assert.ok(files.includes(file), `sitemap URL without a page: ${path ?? '/'}`);
-	}
+	for (const s of snapshot.skills) assert.ok(files.includes(`skills/${s.name}.html`), s.name);
+	for (const t of tags) assert.ok(files.includes(`tags/${t}.html`), t);
 	const llms = read('llms.txt');
 	for (const s of snapshot.skills) assert.ok(llms.includes(`[${s.name}](`), `llms.txt: ${s.name}`);
 });
@@ -190,7 +130,7 @@ test('every skill page offers Try it once and Keep it in your repo, and its llms
 	}
 });
 
-test('a skill with a showcase shows each section it has, and every image it names is built', () => {
+test('a skill with a showcase shows each section it has, and shows every image it names', () => {
 	for (const s of snapshot.skills.filter((s) => s.showcase)) {
 		const page = read(`skills/${s.name}.html`);
 		const c = s.showcase;
@@ -202,7 +142,6 @@ test('a skill with a showcase shows each section it has, and every image it name
 		assert.ok(page.indexOf('id="use-title"') < page.indexOf('id="value-title"'), `${s.name}: Use it before value`);
 		assert.match(page, /<details class="full[^"]*"><summary[^>]*><h2[^>]*>Full description<\/h2>/, `${s.name}: description folded`);
 		for (const item of s.showcase.inAction.filter((i) => i.kind === 'image')) {
-			assert.ok(files.includes(`showcase/${s.name}/${item.file}`), `${s.name}: ${item.file}`);
 			assert.ok(page.includes(`src="/showcase/${s.name}/${item.file}"`), `${s.name}: img ${item.file}`);
 		}
 	}
@@ -211,15 +150,12 @@ test('a skill with a showcase shows each section it has, and every image it name
 	}
 });
 
-test('Pages files: 404 page, headers, robots, llms.txt and the two redirects', () => {
-	assert.ok(files.includes('404.html'));
-	assert.match(read('404.html'), /href="\/_app\//, '404.html uses absolute asset URLs');
+test('Pages files: headers, the two redirects and the name in llms.txt', () => {
 	// The old search and harness pages. Pages keeps the query string, so /search?q=x opens the same search on /skills.
 	assert.equal(read('_redirects'), '/search /skills 301\n/harness /docs#cloud-sessions 301\n');
 	for (const f of ['search.html', 'harness.html']) assert.ok(!files.includes(f), f);
 	assert.match(read('_headers'), /X-Content-Type-Options: nosniff/);
 	assert.match(read('_headers'), /^  Strict-Transport-Security: max-age=31536000$/m); // HTTPS only (DD vcbw)
-	assert.match(read('robots.txt'), /^Sitemap: https:\/\/[^\s]+\/sitemap\.xml$/m);
 	assert.match(read('llms.txt'), /^# Skill Forge Cloud\n/);
 });
 
@@ -271,7 +207,6 @@ test('the docs page is linked from the header and holds what /harness explained,
 	const docs = read('docs.html');
 	for (const f of ['index.html', 'skills.html']) assert.match(read(f), /<a href="\/docs"[^>]*>Docs<\/a>/, `header link: ${f}`);
 	assert.match(docs, /id="cloud-sessions"/, 'the section /harness redirects to');
-	assert.ok(read('sitemap.xml').includes('/docs</loc>'), 'sitemap');
 	assert.ok(read('llms.txt').includes(`${SITE_URL}/docs#cloud-sessions`), 'llms.txt');
 	assert.equal(/Record use, if you switch it on/.test(docs), process.env.CONSOLE_LIVE === '1');
 	for (const f of text.filter((f) => f.endsWith('.html'))) assert.doesNotMatch(read(f), /href="\/(harness|search)[?#"]/, `${f}: links to a page that is gone`);
@@ -286,21 +221,6 @@ test('home page sections follow the ranking table in README.md', () => {
 	const expected = rows.filter((r) => live || !r.weight.includes('CONSOLE_LIVE')).map((r) => r.id);
 	const actual = [...read('index.html').split('</main>')[0].matchAll(/<section\b[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
 	assert.deepEqual(actual, expected);
-});
-
-test('every page with a canonical URL names the brand link-preview image for Open Graph and X', () => {
-	const png = readFileSync(join(build, 'og.png'));
-	assert.equal(png.toString('ascii', 1, 4), 'PNG', 'og.png is a PNG');
-	assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], 'og.png is 1200x630');
-	const pages = files.filter((f) => f.endsWith('.html') && f !== '404.html');
-	assert.ok(pages.length > 10, 'pages found');
-	for (const f of pages) {
-		const html = read(f);
-		assert.match(html, /<meta property="og:image" content="https:\/\/skillforgecloud\.com\/og\.png"/, f);
-		assert.match(html, /<meta name="twitter:card" content="summary_large_image"/, f);
-		assert.match(html, /<meta name="twitter:image" content="https:\/\/skillforgecloud\.com\/og\.png"/, f);
-		assert.match(html, /<meta property="og:image:alt" content="[^"]+"/, f);
-	}
 });
 
 test("every page's header links to GitHub with the GitHub mark and the word GitHub, in the row and in the phone menu", () => {

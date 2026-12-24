@@ -12,8 +12,8 @@ Pull requests go into `dev`.
 
 - SvelteKit 2 with `@sveltejs/adapter-static` (`strict: true`). `src/routes/+layout.js` sets
   `prerender = true`, `csr = false` and `trailingSlash = 'never'`, so every page is HTML written at
-  build time. `scripts/postbuild.mjs` deletes the `.js`, `__data.json` and `version.json` files
-  SvelteKit still emits, except `search.js` (below).
+  build time. `site-check prune` (Product Kit, see Commands) deletes the `.js`, `__data.json` and `version.json`
+  files SvelteKit still emits, except `search.js` (below).
 - Search is the one script: `/skills` loads `static/search.js`, which fetches
   `/search-index.json` (prerendered by `src/routes/search-index.json/+server.js`: every skill, tag and
   group plus the main pages) and lists matches in the browser as you type, building results with
@@ -184,16 +184,25 @@ with Kokoro (open weights, Apache 2.0); the music and effects are our own.
 pnpm install --frozen-lockfile
 pnpm check   # svelte-check, warnings fail
 pnpm test    # catalog parser and validation, and the committed snapshot
-pnpm build   # vite build + postbuild prune -> build/
-pnpm guard   # tests/guard.build.mjs over build/
+pnpm build   # vite build + site-check prune -> build/
+pnpm guard   # site-check, then tests/guard.build.mjs, over build/
 ```
 
 `pnpm dev` and `pnpm preview` use `127.0.0.1:5200`. Local preview does not apply `_headers`.
 
-`guard` checks: no `.js` file but `search.js`, and no `<script>` except GoatCounter's one `count.js` tag on every page and the `search.js` tag on `skills.html`, with the elements the script fills; `search.js` never parses markup; the search index lists every skill; every absolute URL is on the site's hosts, under
-`github.com/more-than-code/skill-forge` (and the Site's own repo), the MCP server URL, a comparison source, or a sister product's home page (Defect Drainer, Deploybot, linked from the footer); a page and a sitemap entry for every skill and tag; `404.html`
-with absolute asset URLs; `_headers`, `robots.txt` and `llms.txt` present, and `_redirects` with its two rules (the old `/search` and `/harness` addresses), with no link left to either; no
-robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); every sitemap URL is a built page and `llms.txt` lists every skill; Sign in (one, in the header), the usage section and Evaluate as live, with the hero's video, only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the CSP allows only GoatCounter's script and count hosts beyond the Site; the agent prompt is the same on `/docs` and in `llms.txt`, every skill page's Use it box (under the summary) carries its Try it once prompt and Keep it in your repo commands and its `llms.txt` says the same and links the skill's files at the snapshot commit, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on `/docs` and `llms.txt` only with `CONSOLE_LIVE=1`. The docs page is linked from the header, and its line on usage shows only with `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
+`guard` runs two checks over `build/`.
+
+**site-check**, More Than Code's shared check for landing pages (`site-check/v0.1.0` of
+[product-kit](https://github.com/more-than-code/product-kit/tree/main/site-check), pinned in `package.json`), with this
+Site's settings in `site-check.config.mjs`. It fails on a script the settings do not list (GoatCounter's one `count.js`
+tag on every page, and `search.js` on `/skills`), an absolute address outside `urls` (the Site's hosts, the registry and
+the Site's own repo, the MCP server, the comparison's sources, the sister products' home pages, and each catalog
+skill's repository at its pinned commit), a link or `#section` that is not built, missing or wrong link-preview tags or picture, and a
+missing or wrong `robots.txt`, `sitemap.xml` (exactly the built pages), `llms.txt` or `404.html`. A new address or
+script goes in the settings. A bug or a missing option goes to the Product Kit project in Defect Drainer, never a local patch.
+
+**`tests/guard.build.mjs`**, what is particular to this Site: `search.js` has the elements it fills and never parses markup; the search index lists every skill; a page for every skill and tag; `_headers` present, and `_redirects` with its two rules (the old `/search` and `/harness` addresses), with no link left to either; no
+robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); `llms.txt` lists every skill; Sign in (one, in the header), the usage section and Evaluate as live, with the hero's video, only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the CSP allows only GoatCounter's script and count hosts beyond the Site; the agent prompt is the same on `/docs` and in `llms.txt`, every skill page's Use it box (under the summary) carries its Try it once prompt and Keep it in your repo commands and its `llms.txt` says the same and links the skill's files at the snapshot commit, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on `/docs` and `llms.txt` only with `CONSOLE_LIVE=1`. The docs page is linked from the header, and its line on usage shows only with `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
 
 ## Deploy
 
@@ -231,7 +240,7 @@ Both branches block force pushes and deletion. A push to `main` deploys producti
 
 The site is the root domain, `skillforgecloud.com`; the console is `console.skillforgecloud.com`.
 
-1. `src/lib/links.ts` holds `SITE_URL` and `SIGN_IN_URL`; `tests/guard.build.mjs` allows only these hosts.
+1. `src/lib/links.ts` holds `SITE_URL` and `SIGN_IN_URL`; `site-check.config.mjs` allows only these hosts.
 2. The Pages project has `skillforgecloud.com` and `www.skillforgecloud.com` as custom domains.
 3. `www.skillforgecloud.com` redirects to `https://skillforgecloud.com` (301, path and query kept) with a Cloudflare
    redirect rule on the zone. Pages' `_redirects` matches paths only, not hosts, so it
