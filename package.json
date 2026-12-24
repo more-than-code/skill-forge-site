@@ -5,16 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build && node scripts/postbuild.mjs",
+    "build": "vite build && site-check prune",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "prepare": "svelte-kit sync || echo ''",
     "catalog": "node scripts/catalog.mjs",
     "test": "node --test tests/*.test.mjs",
-    "guard": "node --test tests/guard.build.mjs"
+    "guard": "site-check && node --test tests/guard.build.mjs"
   },
   "devDependencies": {
     "@lucide/svelte": "1.91.0",
+    "@more-than-code/product-kit-site-check": "https://github.com/more-than-code/product-kit/releases/download/site-check/v0.1.0/more-than-code-product-kit-site-check-0.1.0.tgz",
     "@sveltejs/adapter-static": "3.0.10",
     "@sveltejs/kit": "2.70.3",
     "@sveltejs/vite-plugin-svelte": "6.2.4",
