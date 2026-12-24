@@ -16,7 +16,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CLOUD_CATALOG_URL, buildCatalog, checkFits, checkImage, cloudSkills, repoLicense, frontmatterDescription, skillDates, trackedBlob } from './catalog-lib.mjs';
+import { CLOUD_CATALOG_URL, COPY_REPO, buildCatalog, checkFits, checkImage, cloudSkills, inPublicCopy, repoLicense, frontmatterDescription, skillDates, trackedBlob } from './catalog-lib.mjs';
 
 const [root, flag, cloudArg] = process.argv.slice(2);
 if (!root || (flag !== undefined && (flag !== '--cloud' || !/^https?:\/\//.test(cloudArg ?? '')))) {
@@ -87,12 +87,28 @@ function authorRepo(/** @type {string} */ repo) {
 	}
 	return cloned.get(repo);
 }
+// The public copy of the official skills, cloned only when a skill published in SKF Cloud needs it.
+const inCopy = (/** @type {string[]} */ ...args) => execFileSync('git', ['-C', authorRepo(COPY_REPO), ...args], { maxBuffer: 16 * 1024 * 1024 });
+const copy = {
+	get commit() { return inCopy('rev-parse', 'HEAD').toString().trim(); },
+	files: (/** @type {string} */ path) => inCopy('ls-tree', '-r', '-z', '--name-only', 'HEAD', '--', `${path}/`).toString().split('\0').filter(Boolean).map((file) => file.slice(path.length + 1)),
+	read: (/** @type {string} */ path) => inCopy('cat-file', 'blob', `HEAD:${path}`)
+};
+/** A skill's dates; one in the public copy was added when its first version was, there or in the registry before. */
+function readDates(/** @type {{ repo: string, commit: string, path: string, files: string[] }} */ { repo: from, commit, path, files }) {
+	const dates = skillDates(authorRepo(from), path, files, commit);
+	const old = `inventory/${path}`;
+	if (from !== COPY_REPO || git('log', '-1', '--format=%H', '--', `${old}/SKILL.md`) === '') return dates;
+	const { added } = skillDates(repo, old, ['SKILL.md']);
+	return Date.parse(added) < Date.parse(dates.added) ? { ...dates, added } : dates;
+}
 let listed;
 try {
+	const answer = readCloud(cloud);
 	listed = cloudSkills(
-		readCloud(cloud),
+		Array.isArray(answer?.skills) ? { ...answer, skills: answer.skills.map((/** @type {any} */ row) => inPublicCopy(row, copy)) } : answer,
 		new Set(catalog.skills.map((skill) => skill.name)),
-		({ repo, commit, path, files }) => skillDates(authorRepo(repo), path, files, commit),
+		readDates,
 		readText,
 		readShowcase
 	);

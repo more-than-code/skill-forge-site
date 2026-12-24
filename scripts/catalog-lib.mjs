@@ -161,6 +161,28 @@ export function buildCatalog(registry, readSkill, license) {
 export const CLOUD_CATALOG_URL = 'https://ingest.skillforgecloud.com/catalog/v1/skills';
 const COMMIT = /^[0-9a-f]{40}$/;
 
+/** The public copy of the official skills that a daily job fills from SKF Cloud. */
+export const COPY_REPO = 'more-than-code/skill-forge-skills';
+
+/**
+ * An official row published in SKF Cloud has no repository of its own (skill-forge-cloud issue #163, stage 4), so
+ * its files are linked, and dated, in the public copy at the commit `copy` has checked out. Throws unless the copy
+ * holds exactly the row's files. Any other row is returned as it is.
+ * @param {any} row
+ * @param {{ commit: string, files: (path: string) => string[], read: (path: string) => Uint8Array }} copy
+ */
+export function inPublicCopy(row, copy) {
+	if (row?.official !== true || row.status !== 'live' || row.commit) return row;
+	const name = String(row.name);
+	if (!NAME.test(name)) throw new Error(`catalog: bad skill name: ${name}`);
+	const path = `skills/${name}`;
+	const listed = Object.entries(row.files ?? {});
+	const same = copy.files(path).length === listed.length && listed.every(([file, hash]) =>
+		FILE_PATH.test(file) && copy.files(path).includes(file) && `sha256-${createHash('sha256').update(copy.read(`${path}/${file}`)).digest('base64')}` === hash);
+	if (!same) throw new Error(`catalog: ${COPY_REPO} does not hold ${name} ${row.version} yet; run its fill workflow, then refresh again`);
+	return { ...row, source: `github:${COPY_REPO}`, commit: copy.commit, path };
+}
+
 /**
  * The live skills of SKF Cloud's public catalog (GET /catalog/v1/skills), official and third-party, that the
  * registry snapshot lacks, in the snapshot's skill shape: each at the catalog's pinned commit of its GitHub repository.
