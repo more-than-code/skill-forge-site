@@ -76,7 +76,9 @@ warning. Each such skill carries `source` (`repo`, `commit`): its files are link
 agents at them, in its GitHub repository at the catalog's pinned commit, and the guard allows
 exactly those repositories and commits. Its dates come from that repository's history at that commit: the script
 clones each repository without file contents (git, so `HTTPS_PROXY` applies) and runs the same
-`skillDates`. `--cloud <url>` reads another catalog.
+`skillDates`. An official version published in SKF Cloud itself has no commit in the catalog: its links and dates come from
+[skill-forge-skills](https://github.com/more-than-code/skill-forge-skills), the public copy a daily job fills, and the
+refresh stops until that copy holds exactly the version's files. `--cloud <url>` reads another catalog.
 
 It also reads each official skill's optional showcase, `showcase/<skill>/showcase.json` in this repository (its
 fields are in skill-forge's `docs/SHOWCASE.md`), as committed at HEAD, so commit a changed showcase before the

@@ -18,6 +18,7 @@ import {
 	englishOnly,
 	repoLicense,
 	frontmatterDescription,
+	inPublicCopy,
 	skillDates,
 	trackedBlob
 } from '../scripts/catalog-lib.mjs';
@@ -144,7 +145,7 @@ test('the committed snapshot is well formed', () => {
 			assert.match(s.source.repo, /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/, `${s.name}: source repo`);
 			assert.match(s.source.commit, /^[0-9a-f]{40}$/, `${s.name}: source commit`);
 			assert.match(s.path, PATTERNS.FILE_PATH);
-			assert.equal(s.origin.official, s.source.repo === 'more-than-code/skill-forge', `${s.name}: official only from Skill Forge`);
+			assert.equal(s.origin.official, ['more-than-code/skill-forge', 'more-than-code/skill-forge-skills'].includes(s.source.repo), `${s.name}: official only from Skill Forge`);
 		} else assert.match(s.path, PATTERNS.SKILL_PATH);
 		for (const tag of s.tags) assert.match(tag, PATTERNS.NAME);
 		for (const file of s.files) assert.match(file, PATTERNS.FILE_PATH);
@@ -497,6 +498,24 @@ test('cloudSkills takes an official skill with its stored SKILL.md and its showc
 	assert.equal(demo.showcase.value, 'Saves time.');
 	assert.equal(postiz.showcase, null);
 	assert.throws(() => get(Buffer.from('changed')), /does not match the catalog's hash/);
+});
+
+test('inPublicCopy points a skill published in SKF Cloud at the public copy, once the copy has exactly its files', () => {
+	const hash = (/** @type {string} */ text) => `sha256-${createHash('sha256').update(text).digest('base64')}`;
+	const published = row({ name: 'demo', official: true, source: 'skill-forge', path: 'demo', commit: '', files: { 'SKILL.md': hash('New.'), 'a/b.md': hash('B.') } });
+	const copyOf = (/** @type {Record<string, string>} */ files) => ({
+		commit: PIN,
+		files: (/** @type {string} */ path) => (path === 'skills/demo' ? Object.keys(files) : []),
+		read: (/** @type {string} */ path) => Buffer.from(files[path.slice('skills/demo/'.length)])
+	});
+	const found = inPublicCopy(published, copyOf({ 'SKILL.md': 'New.', 'a/b.md': 'B.' }));
+	assert.deepEqual([found.source, found.commit, found.path], ['github:more-than-code/skill-forge-skills', PIN, 'skills/demo']);
+	for (const behind of [{ 'SKILL.md': 'Old.', 'a/b.md': 'B.' }, { 'SKILL.md': 'New.' }, { 'SKILL.md': 'New.', 'a/b.md': 'B.', 'c.md': 'C.' }]) {
+		assert.throws(() => inPublicCopy(published, copyOf(behind)), /does not hold demo .* yet/);
+	}
+	for (const other of [row(), row({ name: 'demo', official: true, commit: PIN }), { ...published, status: 'retired' }]) {
+		assert.equal(inPublicCopy(other, copyOf({})), other);
+	}
 });
 
 test('showcase/ holds exactly the showcases and images the snapshot shows', () => {
