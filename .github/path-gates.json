@@ -52,6 +52,7 @@
         ".node-version",
         "svelte.config.js",
         "vite.config.js",
+        "site-check.config.mjs",
         "tsconfig.json",
         ".gitignore",
         ".github/**"
