@@ -17,9 +17,9 @@ export default {
 	urls: [
 		'https://console.skillforgecloud.com',
 		/https:\/\/mcp\.skillforgecloud\.com\/mcp/,
-		// The public registry, and the Site's own repo ("Site source" in the footer).
+		// The public registry, and the Site's own repo ("Site source" in the footer) with its skill list.
 		'https://github.com/more-than-code/skill-forge',
-		/https:\/\/github\.com\/more-than-code\/skill-forge(\.git|-site)/,
+		/https:\/\/github\.com\/more-than-code\/skill-forge(\.git|-site(\/blob\/main\/skill-forge\.json)?)/,
 		// Sources for the home page comparison.
 		/https:\/\/code\.claude\.com\/docs\/en\/(discover-plugins|plugins-reference|plugin-evals)/,
 		/https:\/\/github\.com\/(vercel-labs\/skills|numman-ali\/openskills)/,
