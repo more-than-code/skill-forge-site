@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import { catalog } from '$lib/catalog';
-	import { ACCESS_URL, REPO_URL } from '$lib/links';
+	import { ACCESS_URL, SITE_REPO_URL } from '$lib/links';
 	import WhereDiagram from '$lib/home/WhereDiagram.svelte';
 
 	let { data } = $props();
@@ -50,10 +50,9 @@
 	<div class="hero-text">
 		<h1>A skill only matters if it works in your workflow.</h1>
 		<p class="lead">
-			A skill is a written guide your coding agents follow, such as how your team reviews code.
-			{#if data.consoleLive}Skill Forge lets you test whether one helps on your own work,
-				<a href={ACCESS_URL}>by invitation for now</a>. It{:else}Skill Forge{/if}
-			keeps the same skills in every project, for Claude Code, Codex, Copilot CLI and Grok Build.
+			A skill is a written guide for coding agents (AI tools that write code), such as how your team reviews code.
+			Skill Forge keeps the same skills in every project{#if data.consoleLive}, and lets you test which ones help
+				on your own work, by invitation for now{/if}.
 		</p>
 		<div class="actions">
 			<a class="button primary" href="/skills">Browse skills</a>
@@ -100,7 +99,7 @@
 		{#if data.consoleLive}
 			<li class="panel">
 				<h3>Keep only the skills that help</h3>
-				<p>Decide from results on your own work, not from a guess.</p>
+				<p>See which ones get used and how they do in a test, instead of guessing.</p>
 			</li>
 		{/if}
 		<li class="panel">
@@ -143,7 +142,10 @@
 	{#if data.consoleLive}
 		<p>
 			Your coding agent connects through MCP, a standard way for agents to use other services. Ask it which skills
-			fit a task, or to set up a test. It changes something only if you allow it.
+			fit a task, which ones your Claude Projects use, or to set up a test. It changes something only if you allow it.
+		</p>
+		<p>
+			This part is by invitation for now. <a class="tap" href={ACCESS_URL}>Ask for access on GitHub</a>
 		</p>
 		<WhereDiagram />
 	{:else}
@@ -163,7 +165,7 @@
 			ourselves. The other {byOthers} are by other authors, named on each skill's page.
 		</p>
 		<p class="proof-actions">
-			<a class="tap" href="{REPO_URL}/commits/main/inventory/skills">See how the skills changed</a>
+			<a class="tap" href="{SITE_REPO_URL}/blob/main/skill-forge.json">See this site's own skill list</a>
 		</p>
 	</div>
 </section>
@@ -174,7 +176,7 @@
 		<h2 id="compare">How it compares with other skill tools</h2>
 		<p>
 			{data.consoleLive
-				? 'Skill Forge keeps the same skills across coding agents, and tests them on real tasks from your own work.'
+				? 'Skill Forge keeps the same skills across coding agents.'
 				: 'Skill Forge keeps the same skills across coding agents, and a check catches a copy that no longer matches the versions a project accepts.'}
 			If your team only uses Claude Code, its plugins may be all you need.
 		</p>
@@ -257,16 +259,6 @@
 		<a href="https://github.com/more-than-code/skill-forge/issues">Tell us</a> if something here is out of date.
 	</p>
 </section>
-
-{#if data.consoleLive}
-	<section aria-labelledby="console">
-		<h2 id="console">See which skills get used</h2>
-		<p>
-			Connect a Claude Project, and Skill Forge Cloud shows which skills it uses. It is open by invitation for now.
-		</p>
-		<a class="button" href={ACCESS_URL}>Ask for access on GitHub</a>
-	</section>
-{/if}
 
 <section class="band panel" aria-labelledby="start">
 	<h2 id="start">Start with one skill</h2>
