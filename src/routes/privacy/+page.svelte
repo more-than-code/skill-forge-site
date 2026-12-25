@@ -21,7 +21,8 @@
 	<ul>
 		<li>the page's title and address, including any search words in the address</li>
 		<li>the address of the page that brought you here, if your browser shares it</li>
-		<li>the width of your screen</li>
+		<li>the size of your screen and its pixel density (GoatCounter keeps only the width)</li>
+		<li>whether your browser looks automated, so that robots are left out of the count</li>
 	</ul>
 	<p>
 		Your browser also sends its name and version, your operating system and your IP address, as it does to every
