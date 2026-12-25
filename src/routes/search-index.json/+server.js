@@ -35,6 +35,7 @@ export function GET() {
 		{ title: 'Compared with other tools', url: '/#compare', line: 'Claude Code plugins, skills CLI, OpenSkills and Skillry.', text: 'compare comparison claude code plugins skills.sh skills cli openskills skillry marketplace' },
 		{ title: 'Docs', url: '/docs', line: 'Install, set up with your agent, and the full documentation on GitHub.', text: 'docs documentation manifest skill-forge.json lockfile sync check ci registry architecture mcp agent setup' },
 		{ title: 'Claude cloud sessions', url: '/docs#cloud-sessions', line: 'How cloud sessions get your rules and skills and stay up to date.', text: 'harness cloud threads setup script installer refresh hook doctor usage push rules skf-cloud' },
+		{ title: 'Privacy', url: '/privacy', line: 'What this website records when you visit.', text: 'privacy cookies ip address visit counting analytics goatcounter cloudflare' },
 		{ title: 'All skills', url: '/skills', line: `The full catalog, ${catalog.counts.skills} skills by group.`, text: 'all skills catalog browse list' }
 	].map((page) => ({ kind: 'Page', title: page.title, url: page.url, line: page.line, keys: [page.title, '', '', page.text].map((s) => s.toLowerCase()) }));
 	return new Response(JSON.stringify([...skills, ...groups, ...tags, ...pages]), {

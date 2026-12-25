@@ -2,7 +2,7 @@
 
 The public landing site, at the root domain (`skillforgecloud.com`, with `www.skillforgecloud.com` redirecting to it): the home page, the public skill catalog (`/skills`, one page per skill
 and per tag), the docs page (`/docs`: the basics, and links to the documentation on GitHub; its cloud sessions section is the short form of
-skill-forge's `docs/HARNESS.md`), a 404 page, `robots.txt`, `sitemap.xml` and `llms.txt`, plus a short `llms.txt` per skill (`/skills/<name>/llms.txt`). Visitors browse without
+skill-forge's `docs/HARNESS.md`), a privacy page (`/privacy`), a 404 page, `robots.txt`, `sitemap.xml` and `llms.txt`, plus a short `llms.txt` per skill (`/skills/<name>/llms.txt`). Visitors browse without
 signing in; using the platform means signing in to the console, a separate app at `console.skillforgecloud.com`.
 The site is static, on Cloudflare Pages (project `skill-forge-site`), built from this public repo,
 which releases at its own pace, apart from the private platform repo (API and console).
@@ -26,7 +26,7 @@ Pull requests go into `dev`.
   after the build, `site-check count` (Product Kit, see Commands) puts its script,
   `https://gc.zgo.at/count.v5.js`, on every page and `404.html`, pinned by its hash, so the browser refuses
   any other file. The code is `goatcounter` in `site-check.config.mjs`. It sends each visit's address with its
-  query, page title, referrer and screen size to `https://skillforge.goatcounter.com/count`. It sets no cookie.
+  query, page title, referrer, screen size and an automated-browser flag to `https://skillforge.goatcounter.com/count`. It sets no cookie.
   This is the one third-party script: the CSP allows
   `https://gc.zgo.at` in `script-src` and the count host in `connect-src` and `img-src`, and nothing
   else outside the Site. Preview hosts count too.
@@ -136,6 +136,19 @@ Change this table in the same PR as the page, with the owner's OK for a new rank
 
 The home page says what a team gets, at a glance. The header links `/docs`
 (`src/routes/docs`): install, the agent guide and links. Details stay in skill-forge's own docs on GitHub, never copied here.
+
+## Privacy page
+
+`/privacy` says what a visit records, linked from every footer. Joe approves its wording. Change it in the same PR as
+anything that changes what a visit sends (a script, the CSP, the host). What its lines rest on:
+
+- What the browser sends: GoatCounter's `count.v5.js` (path, title, referrer, screen width, height and pixel ratio, automated-browser flag,
+  query). Read that version's file, not `count.js`, which sends less. GoatCounter stores only the screen width (`memstore.go`).
+- Browser, operating system, country, and region for the US, Russia and China: GoatCounter's default settings
+  (`settings.go`). Check the page against the site's own settings when they change.
+- "Less than a day": GoatCounter's session store holds the IP address and browser string for 8 hours after the last
+  visit, and its request limiter for up to about 18. Never write that IP addresses are not stored: the session store is
+  saved to its database when its server stops, and deleted at the next start.
 
 ## Header record
 

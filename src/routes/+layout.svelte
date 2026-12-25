@@ -69,6 +69,7 @@
 		<p class="more-links">
 			<a class="tap" href="/llms.txt">Guide for AI agents (llms.txt)</a>
 			<a class="tap" href={SITE_REPO_URL}>Site source</a>
+			<a class="tap" href="/privacy">Privacy</a>
 		</p>
 		<p class="dates">
 			{#if data.siteUpdated}Site last changed <time datetime={data.siteUpdated}>{formatDate(data.siteUpdated)}</time>{' · '}{/if}Skill catalog as of {snapshotDate()}
