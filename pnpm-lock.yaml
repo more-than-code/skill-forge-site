@@ -12,8 +12,8 @@ importers:
         specifier: 1.91.0
         version: 1.91.0(svelte@5.57.2)
       '@more-than-code/product-kit-site-check':
-        specifier: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.1.0/more-than-code-product-kit-site-check-0.1.0.tgz
-        version: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.1.0/more-than-code-product-kit-site-check-0.1.0.tgz
+        specifier: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.2.0/more-than-code-product-kit-site-check-0.2.0.tgz
+        version: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.2.0/more-than-code-product-kit-site-check-0.2.0.tgz
       '@sveltejs/adapter-static':
         specifier: 3.0.10
         version: 3.0.10(@sveltejs/kit@2.70.3(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.2)(vite@7.3.7(@types/node@26.6.5)))(svelte@5.57.2)(typescript@5.9.3)(vite@7.3.7(@types/node@26.6.5)))
@@ -218,9 +218,9 @@ packages:
     peerDependencies:
       svelte: ^5
 
-  '@more-than-code/product-kit-site-check@https://github.com/more-than-code/product-kit/releases/download/site-check/v0.1.0/more-than-code-product-kit-site-check-0.1.0.tgz':
-    resolution: {integrity: sha512-TFNQJCTZ9J+XpglEISsWwScwKnj6BK+TUlDOpaUNG2rBT1gy3lQFdS6dEMg/l60sH7lvxg3Z5MTQWEDZh7SZqw==, tarball: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.1.0/more-than-code-product-kit-site-check-0.1.0.tgz}
-    version: 0.1.0
+  '@more-than-code/product-kit-site-check@https://github.com/more-than-code/product-kit/releases/download/site-check/v0.2.0/more-than-code-product-kit-site-check-0.2.0.tgz':
+    resolution: {integrity: sha512-bhCCvgCWkT9Yhb6blXlt03ZepTOUUwzfcjFtucCsCkG6ykvGOpeevMpfUKTMRiIJx1i00z+qx1U29WDvUQPFuA==, tarball: https://github.com/more-than-code/product-kit/releases/download/site-check/v0.2.0/more-than-code-product-kit-site-check-0.2.0.tgz}
+    version: 0.2.0
     engines: {node: '>=22'}
     hasBin: true
 
@@ -723,7 +723,7 @@ snapshots:
     dependencies:
       svelte: 5.57.2
 
-  '@more-than-code/product-kit-site-check@https://github.com/more-than-code/product-kit/releases/download/site-check/v0.1.0/more-than-code-product-kit-site-check-0.1.0.tgz': {}
+  '@more-than-code/product-kit-site-check@https://github.com/more-than-code/product-kit/releases/download/site-check/v0.2.0/more-than-code-product-kit-site-check-0.2.0.tgz': {}
 
   '@polka/url@1.0.0-next.29': {}
 

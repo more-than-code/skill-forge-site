@@ -63,8 +63,3 @@ export const MCP_URL = 'https://mcp.skillforgecloud.com/mcp';
 /** Where a visitor asks to be let in: the console accepts only invited GitHub accounts for now
  * (SKFCLOUD_ALLOWED_GITHUB_LOGINS in skill-forge-cloud). Remove it, and the lines that say so, once sign-in is open. */
 export const ACCESS_URL = `${REPO_URL}/issues/new?title=Access+to+Skill+Forge+Cloud`;
-
-/** GoatCounter visit counting, site code "skillforge": every page loads GoatCounter's count.js (in the layout),
- * which sends each visit to COUNT_URL. The one third-party script; the CSP allows only these two hosts for it. */
-export const COUNT_URL = 'https://skillforge.goatcounter.com/count';
-export const COUNT_SCRIPT = 'https://gc.zgo.at/count.js';

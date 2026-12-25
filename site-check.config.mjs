@@ -7,9 +7,9 @@ const { skills } = JSON.parse(readFileSync(new URL('./src/lib/catalog.json', imp
 /** @type {import('@more-than-code/product-kit-site-check').Settings} */
 export default {
 	origin: 'https://skillforgecloud.com',
+	// Visit counting: `site-check count` puts GoatCounter's script on every page, the one third-party script.
+	goatcounter: 'skillforge',
 	scripts: [
-		// GoatCounter visit counting, on every page: the one third-party script.
-		{ tag: '<script data-goatcounter="https://skillforge.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>' },
 		// The Site's one script of its own (static/search.js).
 		{ tag: '<script src="/search.js" defer=""></script>', pages: ['skills.html'] }
 	],

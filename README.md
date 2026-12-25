@@ -23,9 +23,11 @@ Pull requests go into `dev`.
   CSP allows `script-src 'self'` and `connect-src 'self'` for it, and `form-action 'self'` for the
   search form.
 - Visits are counted with [GoatCounter](https://www.goatcounter.com) (site code `skillforge`):
-  every page's head loads `https://gc.zgo.at/count.js` (`COUNT_SCRIPT` in `src/lib/links.ts`), which
-  sends each visit's path, referrer and screen size to `https://skillforge.goatcounter.com/count`
-  (`COUNT_URL`). It sets no cookie. This is the one third-party script: the CSP allows
+  after the build, `site-check count` (Product Kit, see Commands) puts its script,
+  `https://gc.zgo.at/count.v5.js`, on every page and `404.html`, pinned by its hash, so the browser refuses
+  any other file. The code is `goatcounter` in `site-check.config.mjs`. It sends each visit's address with its
+  query, page title, referrer and screen size to `https://skillforge.goatcounter.com/count`. It sets no cookie.
+  This is the one third-party script: the CSP allows
   `https://gc.zgo.at` in `script-src` and the count host in `connect-src` and `img-src`, and nothing
   else outside the Site. Preview hosts count too.
 - `kit.paths.relative = false`, so `404.html` loads its CSS at any depth. Pages serves `404.html`
@@ -185,7 +187,7 @@ with Kokoro (open weights, Apache 2.0); the music and effects are our own.
 pnpm install --frozen-lockfile
 pnpm check   # svelte-check, warnings fail
 pnpm test    # catalog parser and validation, and the committed snapshot
-pnpm build   # vite build + site-check prune -> build/
+pnpm build   # vite build + site-check prune and count -> build/
 pnpm guard   # site-check, then tests/guard.build.mjs, over build/
 ```
 
@@ -193,10 +195,10 @@ pnpm guard   # site-check, then tests/guard.build.mjs, over build/
 
 `guard` runs two checks over `build/`.
 
-**site-check**, More Than Code's shared check for landing pages (`site-check/v0.1.0` of
+**site-check**, More Than Code's shared check for landing pages (`site-check/v0.2.0` of
 [product-kit](https://github.com/more-than-code/product-kit/tree/main/site-check), pinned in `package.json`), with this
-Site's settings in `site-check.config.mjs`. It fails on a script the settings do not list (GoatCounter's one `count.js`
-tag on every page, and `search.js` on `/skills`), an absolute address outside `urls` (the Site's hosts, the registry and
+Site's settings in `site-check.config.mjs`. It fails on a script the settings do not list (only `search.js` on `/skills`), a page without
+GoatCounter's script or a CSP that would stop it, an absolute address outside `urls` (the Site's hosts, the registry and
 the Site's own repo, the MCP server, the comparison's sources, the sister products' home pages, and each catalog
 skill's repository at its pinned commit), a link or `#section` that is not built, missing or wrong link-preview tags or picture, and a
 missing or wrong `robots.txt`, `sitemap.xml` (exactly the built pages), `llms.txt` or `404.html`. A new address or
