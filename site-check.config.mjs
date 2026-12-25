@@ -26,6 +26,8 @@ export default {
 		/https:\/\/skillry\.dev\/(learn\/agents\/claude-code|pricing|creators)/,
 		// Sister products in the footer: their home pages only.
 		/https:\/\/(defectdrainer\.com|deploybot\.dev)\//,
+		// Privacy policies linked from /privacy.
+		/https:\/\/www\.(goatcounter\.com\/help\/privacy|cloudflare\.com\/privacypolicy\/)/,
 		// A catalog skill's files, in its repository at the catalog's pinned commit (skill-forge #190).
 		...skills
 			.filter((/** @type {any} */ skill) => skill.source)

@@ -212,6 +212,16 @@ test('the docs page is linked from the header and holds what /harness explained,
 	for (const f of text.filter((f) => f.endsWith('.html'))) assert.doesNotMatch(read(f), /href="\/(harness|search)[?#"]/, `${f}: links to a page that is gone`);
 });
 
+test('every page links the privacy page, which says how visits are counted', () => {
+	for (const f of files.filter((f) => f.endsWith('.html'))) {
+		const footer = read(f).match(/<footer[^>]*>[\s\S]*<\/footer>/)?.[0] ?? '';
+		assert.match(footer, /href="\/privacy"[^>]*>Privacy<\/a>/, f);
+	}
+	const page = read('privacy.html').replace(/\s+/g, ' ');
+	assert.match(page, /GoatCounter keeps your IP address and browser details for a short time, less than a day/);
+	assert.equal(/<h2[^>]*>The console<\/h2>/.test(page), process.env.CONSOLE_LIVE === '1');
+});
+
 test('home page sections follow the ranking table in README.md', () => {
 	const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 	const table = readme.split('## Home page sections')[1].split('\n## ')[0];
