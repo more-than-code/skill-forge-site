@@ -15,9 +15,9 @@ These apply only to work in `more-than-code/skill-forge-site`, the public landin
   `CLAUDE.md`, `.claude/`, `skill-forge.json` and its lock, `design/`) skip every step; `README.md` skips `check` and `test`
   (the guard reads it); everything else runs every step. A tracked file in no group fails the job's coverage step: add it to a group.
 - The Site is static: no client JavaScript on any page except `/skills` (`static/search.js`) and GoatCounter's
-  `count.js` (visit counting, every page, its hosts only in the CSP), no inline styles.
+  `count.v5.js` (visit counting, every page, put there by `site-check count`; its hosts only in the CSP), no inline styles.
 - English only. No CJK text on any page; the guard fails the build if one reaches the output.
-- Built pages are checked by `site-check` from the shared kit `more-than-code/product-kit` (release `site-check/v0.1.0`, pinned in
+- Built pages are checked by `site-check` from the shared kit `more-than-code/product-kit` (release `site-check/v0.2.0`, pinned in
   `package.json`; settings in `site-check.config.mjs`). It is frozen here: a bug or missing option is filed in the **Product Kit**
   Defect Drainer project. `tests/guard.build.mjs` holds only what is particular to this Site.
 - Design tokens: edit `src/lib/tokens/tokens.json`, then regenerate `tokens.css` and run the token check (README).
