@@ -29,6 +29,9 @@ export const sourceUrl = (commit: string, path: string) =>
 /** The Site's own repo, linked from the footer as "Site source". */
 export const SITE_REPO_URL = 'https://github.com/more-than-code/skill-forge-site';
 
+/** Where people write to us: a mail link in every page's footer. */
+export const SUPPORT_EMAIL = 'support@skillforgecloud.com';
+
 /** The privacy policies the privacy page links: the visit counter's and the host's. */
 export const GOATCOUNTER_PRIVACY_URL = 'https://www.goatcounter.com/help/privacy';
 export const CLOUDFLARE_PRIVACY_URL = 'https://www.cloudflare.com/privacypolicy/';

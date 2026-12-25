@@ -222,6 +222,15 @@ test('every page links the privacy page, which says how visits are counted', () 
 	assert.equal(/<h2[^>]*>The console<\/h2>/.test(page), process.env.CONSOLE_LIVE === '1');
 });
 
+test("every page's footer has the support address as a mail link", () => {
+	const email = links.match(/export const SUPPORT_EMAIL = '([^']+)'/)?.[1];
+	assert.ok(email, 'SUPPORT_EMAIL in src/lib/links.ts');
+	for (const f of files.filter((f) => f.endsWith('.html'))) {
+		const footer = read(f).match(/<footer[^>]*>[\s\S]*<\/footer>/)?.[0] ?? '';
+		assert.ok(footer.includes(`href="mailto:${email}">${email}</a>`), f);
+	}
+});
+
 test('home page sections follow the ranking table in README.md', () => {
 	const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 	const table = readme.split('## Home page sections')[1].split('\n## ')[0];
