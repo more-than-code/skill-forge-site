@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '$lib/tokens/tokens.css';
 	import '../app.css';
-	import { FAMILY, REPO_URL, SIGN_IN_URL, SITE_REPO_URL } from '$lib/links';
+	import { FAMILY, REPO_URL, SIGN_IN_URL, SITE_REPO_URL, SUPPORT_EMAIL } from '$lib/links';
 	import { formatDate, snapshotDate } from '$lib/catalog';
 
 	let { data, children } = $props();
@@ -70,6 +70,7 @@
 			<a class="tap" href="/llms.txt">Guide for AI agents (llms.txt)</a>
 			<a class="tap" href={SITE_REPO_URL}>Site source</a>
 			<a class="tap" href="/privacy">Privacy</a>
+			<a class="tap" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
 		</p>
 		<p class="dates">
 			{#if data.siteUpdated}Site last changed <time datetime={data.siteUpdated}>{formatDate(data.siteUpdated)}</time>{' · '}{/if}Skill catalog as of {snapshotDate()}
