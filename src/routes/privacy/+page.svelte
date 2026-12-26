@@ -1,7 +1,7 @@
 <script lang="ts">
 	// What this website records about a visit. Joe approves this wording; the facts behind each line are in README.md, "Privacy page".
 	import Head from '$lib/Head.svelte';
-	import { CLOUDFLARE_PRIVACY_URL, GOATCOUNTER_PRIVACY_URL, REPO_URL } from '$lib/links';
+	import { CLOUDFLARE_PRIVACY_URL, CONSOLE_PRIVACY_URL, CONSOLE_TERMS_URL, GOATCOUNTER_PRIVACY_URL, REPO_URL } from '$lib/links';
 
 	let { data } = $props();
 </script>
@@ -45,7 +45,10 @@
 
 	{#if data.consoleLive}
 		<h2>The console</h2>
-		<p>This page covers this website only. The console, where you sign in to Skill Forge Cloud, is a separate app.</p>
+		<p>
+			This page covers this website only. The console, where you sign in to Skill Forge Cloud, has its own
+			<a href={CONSOLE_PRIVACY_URL}>privacy page</a> and <a href={CONSOLE_TERMS_URL}>terms</a>.
+		</p>
 	{/if}
 
 	<h2>Questions</h2>
