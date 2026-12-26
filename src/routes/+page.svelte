@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import { catalog } from '$lib/catalog';
-	import { ACCESS_URL, SITE_REPO_URL } from '$lib/links';
+	import { SITE_REPO_URL } from '$lib/links';
 	import WhereDiagram from '$lib/home/WhereDiagram.svelte';
 
 	let { data } = $props();
@@ -23,7 +23,7 @@
 			name: 'Evaluate',
 			status: data.consoleLive ? 'live' : 'coming',
 			text: data.consoleLive
-				? 'Give the same real task to two set-ups, such as with and without a skill. See which one passes, its cost and its time. Runs in Claude Projects (online workspaces for Claude), by invitation.'
+				? 'Give the same real task to two set-ups, such as with and without a skill. See which one passes, its cost and its time. Runs in Claude Projects (online workspaces for Claude).'
 				: 'Skill Forge Cloud will compare set-ups on the same real task, with and without a skill.',
 			link: data.consoleLive ? { href: '/docs#test-a-skill', label: 'How to test a skill' } : undefined
 		},
@@ -52,7 +52,7 @@
 		<p class="lead">
 			A skill is a written guide for coding agents (AI tools that write code), such as how your team reviews code.
 			Skill Forge keeps the same skills in every project{#if data.consoleLive}, and lets you test which ones help
-				on your own work, by invitation for now{/if}.
+				on your own work{/if}.
 		</p>
 		<div class="actions">
 			<a class="button primary" href="/skills">Browse skills</a>
@@ -145,7 +145,7 @@
 			fit a task, which ones your Claude Projects use, or to set up a test. It changes something only if you allow it.
 		</p>
 		<p>
-			This part is by invitation for now. <a class="tap" href={ACCESS_URL}>Ask for access on GitHub</a>
+			This part is free, with limits. All you need is a GitHub account.
 		</p>
 		<WhereDiagram />
 	{:else}
@@ -239,7 +239,7 @@
 				</tr>
 				<tr>
 					<th scope="row">License or price</th>
-					<td data-label="Skill Forge">Registry and CLI: Apache 2.0.{#if data.consoleLive}{' '}Skill Forge Cloud is a hosted service, by invitation for now.{/if}</td>
+					<td data-label="Skill Forge">Registry and CLI: Apache 2.0.{#if data.consoleLive}{' '}Skill Forge Cloud is a hosted service, free with limits.{/if}</td>
 					<td data-label="Claude Code plugins">Part of Claude Code.</td>
 					<td data-label="skills CLI (skills.sh)">MIT.</td>
 					<td data-label="OpenSkills">Apache 2.0.</td>

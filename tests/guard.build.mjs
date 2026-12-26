@@ -168,15 +168,16 @@ test('Sign in appears only when the console is live', () => {
 	if (process.env.CONSOLE_LIVE === '1') {
 		const signIn = [...home.matchAll(/href="https:\/\/console\.skillforgecloud\.com\/"/g)];
 		assert.equal(signIn.length, 1, 'one Sign in, in the header');
-		assert.equal(home.split('/issues/new?title=Access+to+Skill+Forge+Cloud').length - 1, 1, 'one request for access');
-		// Only invited GitHub accounts can sign in for now, so every page that offers it says so and how to ask.
+		// Anyone with a GitHub account can sign in, so every page that offers it says what it costs.
 		for (const f of ['index.html', 'docs.html', 'llms.txt']) {
-			assert.match(read(f), /by invitation for now/, f);
-			assert.ok(read(f).includes('/issues/new?title=Access+to+Skill+Forge+Cloud'), f);
+			const page = read(f).replace(/\s+/g, ' ');
+			assert.match(page, /free,? with limits/, f);
+			assert.match(page, /GitHub account/, f);
+			assert.doesNotMatch(page, /by invitation|title=Access/, f);
 		}
 		assert.match(read('skills.html'), /href="https:\/\/console\.skillforgecloud\.com\/"/, 'header on other pages');
 	} else {
-		for (const f of text) assert.doesNotMatch(read(f), /console\.skillforgecloud\.com|Access\+to\+Skill\+Forge\+Cloud/, f);
+		for (const f of text) assert.doesNotMatch(read(f), /console\.skillforgecloud\.com/, f);
 	}
 });
 

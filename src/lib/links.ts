@@ -70,7 +70,3 @@ export const rawUrl = (commit: string, path: string) =>
 /** Skill Forge Cloud's MCP server (Streamable HTTP, OAuth sign-in through the console). Shown only with
  * CONSOLE_LIVE=1, like the console. The guard checks the docs page and llms.txt both carry this URL. */
 export const MCP_URL = 'https://mcp.skillforgecloud.com/mcp';
-
-/** Where a visitor asks to be let in: the console accepts only invited GitHub accounts for now
- * (SKFCLOUD_ALLOWED_GITHUB_LOGINS in skill-forge-cloud). Remove it, and the lines that say so, once sign-in is open. */
-export const ACCESS_URL = `${REPO_URL}/issues/new?title=Access+to+Skill+Forge+Cloud`;

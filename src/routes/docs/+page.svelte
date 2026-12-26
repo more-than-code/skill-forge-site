@@ -2,7 +2,7 @@
 	// The basics only: install, set up with an agent, and links to the full documentation on GitHub.
 	import Head from '$lib/Head.svelte';
 	import { findSkill } from '$lib/catalog';
-	import { ACCESS_URL, AGENT_PROMPT, INSTALL_COMMAND, MCP_URL, REPO_URL, keepCommands } from '$lib/links';
+	import { AGENT_PROMPT, CONSOLE_TERMS_URL, INSTALL_COMMAND, MCP_URL, REPO_URL, keepCommands } from '$lib/links';
 	import ArchitectureDiagram from '$lib/home/ArchitectureDiagram.svelte';
 
 	let { data } = $props();
@@ -83,7 +83,7 @@
 					<dt>Transport</dt>
 					<dd>Streamable HTTP</dd>
 					<dt>Sign-in</dt>
-					<dd>OAuth, by invitation for now. You sign in with GitHub on the console's consent page and choose the organization, the projects, and whether to allow changes.</dd>
+					<dd>OAuth. You sign in with GitHub on the console's consent page and choose the organization, the projects, and whether to allow changes.</dd>
 				</dl>
 				<p class="guide-note">Setup commands and the full tool list are in <a href="/llms.txt">the guide</a>.</p>
 			</article>
@@ -98,8 +98,8 @@
 			<h2 id="test-a-skill">Test a skill on your own work</h2>
 			<p>
 				Build one real task twice, once on each side, and compare the results. For now this runs in Claude Project threads
-				that send their usage to Skill Forge Cloud and are connected to it <a href="#mcp">over MCP</a>. Skill Forge Cloud is
-				open by invitation for now: <a href={ACCESS_URL}>ask for access</a>.
+				that send their usage to Skill Forge Cloud and are connected to it <a href="#mcp">over MCP</a>. Anyone with a
+				GitHub account can sign in. It is free, with limits: see <a href={CONSOLE_TERMS_URL}>the terms</a>.
 			</p>
 		</header>
 		<ol class="install-steps">
