@@ -220,6 +220,7 @@ test('every page links the privacy page, which says how visits are counted', () 
 	const page = read('privacy.html').replace(/\s+/g, ' ');
 	assert.match(page, /GoatCounter keeps your IP address and browser details for a short time, less than a day/);
 	assert.equal(/<h2[^>]*>The console<\/h2>/.test(page), process.env.CONSOLE_LIVE === '1');
+	for (const own of ['privacy', 'terms']) assert.equal(page.includes(`href="https://console.skillforgecloud.com/${own}"`), process.env.CONSOLE_LIVE === '1', own);
 });
 
 test("every page's footer has the support address as a mail link", () => {

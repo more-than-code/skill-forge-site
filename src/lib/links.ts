@@ -13,6 +13,10 @@ export const OG_IMAGE_ALT = 'Skill Forge Cloud: keep the skills that help your c
 /** The console (a different host); its home page offers Sign in with GitHub. Shown only with CONSOLE_LIVE=1. */
 export const SIGN_IN_URL = 'https://console.skillforgecloud.com/';
 
+/** The console's own privacy page and terms, open without signing in. Linked from this site's privacy page. */
+export const CONSOLE_PRIVACY_URL = `${SIGN_IN_URL}privacy`;
+export const CONSOLE_TERMS_URL = `${SIGN_IN_URL}terms`;
+
 /** The open-source registry and skf CLI: the public catalog's source. */
 export const REPO_URL = 'https://github.com/more-than-code/skill-forge';
 
