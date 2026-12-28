@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { PitchVideo } from '@more-than-code/product-kit-site';
+	import { VIDEO } from '$lib/links';
 	import Head from '$lib/Head.svelte';
 	import { catalog } from '$lib/catalog';
-	import { ACCESS_URL, SITE_REPO_URL, VIDEO } from '$lib/links';
+	import { ACCESS_URL, SITE_REPO_URL } from '$lib/links';
 	import WhereDiagram from '$lib/home/WhereDiagram.svelte';
 
 	let { data } = $props();
