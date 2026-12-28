@@ -2,7 +2,7 @@
 	// The basics only: install, set up with an agent, and links to the full documentation on GitHub.
 	import Head from '$lib/Head.svelte';
 	import { findSkill } from '$lib/catalog';
-	import { ACCESS_URL, AGENT_PROMPT, INSTALL_COMMAND, MCP_URL, REPO_URL, keepCommands } from '$lib/links';
+	import { ACCESS_URL, AGENT_PROMPT, INSTALL_COMMAND, MCP_URL, REPO_URL, SUPPORT_EMAIL, keepCommands } from '$lib/links';
 	import ArchitectureDiagram from '$lib/home/ArchitectureDiagram.svelte';
 
 	let { data } = $props();
@@ -99,7 +99,8 @@
 			<p>
 				Build one real task twice, once on each side, and compare the results. For now this runs in Claude Project threads
 				that send their usage to Skill Forge Cloud and are connected to it <a href="#mcp">over MCP</a>. Skill Forge Cloud is
-				open by invitation for now: <a href={ACCESS_URL}>ask for access</a>.
+				by invitation only for now. To ask for an invitation, email <a href={ACCESS_URL}>{SUPPORT_EMAIL}</a> with your
+				GitHub username.
 			</p>
 		</header>
 		<ol class="install-steps">

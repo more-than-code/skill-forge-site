@@ -168,15 +168,17 @@ test('Sign in appears only when the console is live', () => {
 	if (process.env.CONSOLE_LIVE === '1') {
 		const signIn = [...home.matchAll(/href="https:\/\/console\.skillforgecloud\.com\/"/g)];
 		assert.equal(signIn.length, 1, 'one Sign in, in the header');
-		assert.equal(home.split('/issues/new?title=Access+to+Skill+Forge+Cloud').length - 1, 1, 'one request for access');
+		assert.equal(home.split('?subject=Invitation%20to%20Skill%20Forge%20Cloud').length - 1, 1, 'one way to ask for an invitation');
 		// Only invited GitHub accounts can sign in for now, so every page that offers it says so and how to ask.
 		for (const f of ['index.html', 'docs.html', 'llms.txt']) {
-			assert.match(read(f), /by invitation for now/, f);
-			assert.ok(read(f).includes('/issues/new?title=Access+to+Skill+Forge+Cloud'), f);
+			const page = read(f).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+			assert.match(page, /by invitation (only )?for now/, f);
+			assert.match(page, /emails? support@skillforgecloud\.com with (your|their) GitHub username/, f);
+			assert.doesNotMatch(read(f), /title=Access/, f);
 		}
 		assert.match(read('skills.html'), /href="https:\/\/console\.skillforgecloud\.com\/"/, 'header on other pages');
 	} else {
-		for (const f of text) assert.doesNotMatch(read(f), /console\.skillforgecloud\.com|Access\+to\+Skill\+Forge\+Cloud/, f);
+		for (const f of text) assert.doesNotMatch(read(f), /console\.skillforgecloud\.com|Invitation%20to%20Skill/, f);
 	}
 });
 
