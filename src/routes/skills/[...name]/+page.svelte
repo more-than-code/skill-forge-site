@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { WayBack } from '@more-than-code/product-kit-site';
 	import Head from '$lib/Head.svelte';
 	import Showcase from '$lib/Showcase.svelte';
 	import { formatDate, requiresIsShort, requiresOf, showcaseOf, skillFileUrl } from '$lib/catalog';
@@ -17,7 +18,7 @@
 <!-- What it is, then how to use it: the summary and the "Use it" box come first on every page, so a visitor
      can try or keep the skill without reading on. A showcase's key points, diagrams and detail follow, then
      where it fits and the full description. -->
-<p><a class="tap" href="/skills">All skills</a></p>
+<WayBack href="/skills" label="Skills" />
 <h1>{skill.name} <span class="muted version">{skill.version}</span></h1>
 <p class="summary">{skillLine(skill.name)}</p>
 {#if requires && requiresIsShort(requires)}<p class="requires"><span class="chip">Requires {requires}</span></p>

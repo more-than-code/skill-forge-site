@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { PitchVideo } from '@more-than-code/product-kit-site';
 	import Head from '$lib/Head.svelte';
 	import { catalog } from '$lib/catalog';
-	import { ACCESS_URL, SITE_REPO_URL } from '$lib/links';
+	import { ACCESS_URL, SITE_REPO_URL, VIDEO } from '$lib/links';
 	import WhereDiagram from '$lib/home/WhereDiagram.svelte';
 
 	let { data } = $props();
@@ -60,34 +61,17 @@
 		</div>
 	</div>
 	{#if data.consoleLive}
-		<div class="player">
-			<!-- The cover: the film's own first frame, so pressing play changes nothing but the button and the note.
-			     It lies over the waiting video, so every browser looks the same, lets clicks through to it, and goes
-			     away once it plays (see .cover). The video's poster is an empty picture: without one, Chrome paints the
-			     waiting video dark grey. -->
-			<div class="cover" aria-hidden="true">
-				<img src="/video/pitch-voice-3.webp" alt="" width="1920" height="1080" fetchpriority="high" />
-				<span class="cover-note">Watch the video, 1 minute</span>
-				<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" /><path d="M39 28v44l36-22z" /></svg>
-			</div>
-			<!-- preload="metadata": with "none", Chrome ignores a click on the picture and its play button. -->
-			<!-- Every line the voice speaks is also on screen, so the text below stands in for captions. -->
-			<!-- svelte-ignore a11y_media_has_caption -->
-			<video controls playsinline preload="metadata" width="1920" height="1080" poster="/video/clear.svg" aria-label="Is this skill worth it? Skill Forge Cloud in one minute" aria-describedby="video-text">
-				<source src="/video/pitch-voice-3.mp4" type="video/mp4" />
-			</video>
+		<div class="film">
+			<PitchVideo
+				player="/video/player"
+				cover={VIDEO.cover}
+				title={VIDEO.title}
+				length="1:00"
+				words={[
+					'Is this skill worth it? Your team keeps adding skills, and nobody knows which ones help. Skills in your account follow you into every session, needed or not. Copies drift apart between projects and tools. With Skill Forge, each project keeps one list of skills, and everyone works from the same checked copies. Then see which skills earn their place: give the same real task to two set-ups, and keep the one that passes for less. Compare a skill with no skill, with its previous version or with a similar skill. A skill only matters if it works in your workflow. The numbers and results in the video are illustrative.'
+				]}
+			/>
 		</div>
-		<details class="more">
-			<summary>Read what the video says</summary>
-			<p id="video-text">
-				Is this skill worth it? Your team keeps adding skills, and nobody knows which ones help. Skills in your
-				account follow you into every session, needed or not. Copies drift apart between projects and tools. With Skill Forge, each project keeps one list of skills, and
-				everyone works from the same checked copies. Then see which skills earn their place: give the same real
-				task to two set-ups, and keep the one that passes for less. Compare a skill with no skill, with its
-				previous version or with a similar skill. A skill only matters if it works in your workflow. The numbers
-				and results in the video are illustrative.
-			</p>
-		</details>
 	{/if}
 </section>
 
@@ -278,125 +262,8 @@
 		padding-top: var(--space-5);
 	}
 
-	/* Always light, like the film, also in the dark theme. */
-	.player {
-		position: relative;
-		isolation: isolate;
-		aspect-ratio: 16 / 9;
-		container-type: inline-size;
-		color-scheme: light;
-		overflow: hidden;
+	.film {
 		margin-top: var(--space-6);
-		border-radius: var(--r-lg);
-		border: 1px solid var(--line-strong);
-		/* The cover again, for the moment between pressing play and the film's first frame. */
-		background: var(--surface-2) url('/video/pitch-voice-3.webp') 0 0 / 100% 100%;
-	}
-
-	.player video {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-	}
-
-	.cover {
-		position: absolute;
-		inset: 0;
-		color: var(--ink);
-	}
-
-	.cover img {
-		display: block;
-		width: 100%;
-		height: 100%;
-	}
-
-	/* In the free strip above the film's title. */
-	.cover-note {
-		position: absolute;
-		inset: 4.5% 0 auto;
-		text-align: center;
-		font-size: min(3.6cqw, 1.5rem);
-		font-weight: 600;
-		line-height: 1.2;
-	}
-
-	.cover svg {
-		display: none;
-		position: absolute;
-		inset: 0;
-		margin: auto;
-		width: 13cqw;
-	}
-
-	/* Safari greys the waiting video, and Safari, Firefox and phones draw their own play button on it, so the
-	   picture and our button lie over all that. A click goes through to the video, which plays. The endless
-	   delay keeps the cover away when the video is paused later. */
-	@supports selector(:has(video:playing)) {
-		.cover {
-			z-index: 1;
-			background: var(--surface-2);
-			pointer-events: none;
-			transition: visibility 0s 1000000s;
-		}
-
-		.cover svg {
-			display: block;
-		}
-
-		/* The bottom strip takes the clicks meant for controls nobody can see yet. */
-		.cover::after {
-			content: '';
-			position: absolute;
-			inset: auto 0 0;
-			height: min(30%, 5rem);
-			pointer-events: auto;
-		}
-
-		.player:has(video:playing) .cover {
-			visibility: hidden;
-			transition: none;
-		}
-
-		/* A keyboard user sees the video's own controls, and where the focus is. */
-		.player:has(video:focus-visible) .cover {
-			z-index: auto;
-		}
-	}
-
-	/* Chrome and Edge, known by -webkit-app-region. On a touch screen a tap on the video doesn't play it, so
-	   there the cover stays behind the video and its controls. Our button shows wherever a mouse is the main
-	   pointer; a phone draws its own. */
-	@supports (-webkit-app-region: none) {
-		@media (any-pointer: coarse) {
-			.cover {
-				z-index: auto;
-			}
-
-			.cover svg {
-				display: none;
-			}
-		}
-
-		@media (hover: hover) and (pointer: fine) {
-			.cover svg {
-				display: block;
-			}
-		}
-	}
-
-	.cover circle {
-		fill: var(--accent);
-	}
-
-	.cover path {
-		fill: var(--ink);
-	}
-
-	.hero .more p {
-		max-width: 48rem;
-		color: var(--ink-2);
 	}
 
 	/* Display size only in the hero, smaller on phones. */

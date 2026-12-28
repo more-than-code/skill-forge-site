@@ -13,11 +13,17 @@ Pull requests go into `dev`.
 - SvelteKit 2 with `@sveltejs/adapter-static` (`strict: true`). `src/routes/+layout.js` sets
   `prerender = true`, `csr = false` and `trailingSlash = 'never'`, so every page is HTML written at
   build time. `site-check prune` (Product Kit, see Commands) deletes the `.js`, `__data.json` and `version.json`
-  files SvelteKit still emits, except `search.js` (below).
-- Search is the one script: `/skills` loads `static/search.js`, which fetches
+  files SvelteKit still emits, except `search.js` and `docs-nav.js` (below).
+- The frame of every page is Product Kit's `site` package (`@more-than-code/product-kit-site`, pinned in `package.json`): header, footer,
+  way back, head tags, the docs side navigation, the home page's film and the footer's Updated date. Its look is the `--site-*`
+  values in `src/app.css`. It is frozen here: a gap goes to the Product Kit project in Defect Drainer.
+- `/docs` stands inside the package's `DocsNav`: a bar on the left from 1024 px, "On this page" under the header below that. It works without
+  JavaScript; one small script, `docs-nav.js` (served by `src/routes/docs-nav.js`), marks the section being read. A new section needs an `id`
+  on its `h2` and an entry in the page's `sections`; the guard compares them.
+- Search is the other script: `/skills` loads `static/search.js`, which fetches
   `/search-index.json` (prerendered by `src/routes/search-index.json/+server.js`: every skill, tag and
   group plus the main pages) and lists matches in the browser as you type, building results with
-  `textContent` only, into `src/lib/SearchResults.svelte`. No other page loads a script. Without it,
+  `textContent` only, into `src/lib/SearchResults.svelte`. No other page loads a script of the Site's own. Without it,
   the form stays hidden and the page's groups and tags list every skill. The old `/search` address redirects to
   `/skills` with its query (`static/_redirects`). The
   CSP allows `script-src 'self'` and `connect-src 'self'` for it, and `form-action 'self'` for the
@@ -108,9 +114,8 @@ list (`skillDates` in `scripts/catalog-lib.mjs`). Every file is followed across 
 
 Both are the minimum and maximum over committer dates, since those need not grow along history. The
 script needs full history, so it refuses a shallow clone (`git fetch --unshallow` first). The
-footer's "Site last changed" date is the committer date of this repository's HEAD, so any commit
-moves it (pages, docs or tests); `src/lib/build.server.js` leaves it out, with a warning, when the
-build is not in a git checkout of this repository. Every date on the Site is shown as a calendar day
+footer's "Updated" date is the last commit that changed `src/` or `static/` (Product Kit's `siteUpdated`). It needs the
+full history too: in a shallow clone, as on Cloudflare Pages, it fetches the rest from GitHub, and the build fails when it can't. Every date on the Site is shown as a calendar day
 in UTC.
 
 The script refuses a dirty checkout and rejects names, versions or tags outside the registry's
@@ -121,8 +126,8 @@ patterns. Skill and file links point at the snapshot's commit, so they always ma
 The home page's section ranking (the `landing-page` skill, doctrine 4), in page order after the
 hero. The id is the section's `aria-labelledby` anchor; rank is the visitor path it serves (1 browse
 skills, 2 set up with your agent, 3 see how it works, 4 compare and decide, 5 background); weight is
-how it is shown. `pnpm guard` fails when the built home page's sections differ from this table, in
-order or membership; a row whose weight names `CONSOLE_LIVE` is present only with that flag on.
+how it is shown. `site-check.config.mjs` reads the ids from this table, and `pnpm guard` fails when the built home page's
+sections differ from it, in order or membership.
 Change this table in the same PR as the page, with the owner's OK for a new rank.
 
 | Section id | Question it answers | Rank | Weight |
@@ -152,11 +157,9 @@ anything that changes what a visit sends (a script, the CSP, the host). What its
 
 ## Header record
 
-Every page's header is the family Site header in the `landing-page` skill's `HEADER.md` (doctrine 12),
-built in `src/routes/+layout.svelte`. These are the Site's values. `pnpm guard` reads this table and
-checks the built header on every page (404 included): the brand link, the page links in this order in the
-row and in Menu, the GitHub link (mark, the word, its accessible name and repo), Sign in as the only
-button. A change to the header changes this record in the same PR, with the owner's OK for a new or
+Every page's header is Product Kit's `SiteHeader`, set in `src/routes/+layout.svelte`: the family Site header of the `landing-page`
+skill's `HEADER.md` (doctrine 12). `site-check` compares the built header on every page with `frame` in
+`site-check.config.mjs`. A change to the header changes this record in the same PR, with the owner's OK for a new or
 removed page link.
 
 | Field | Value |
@@ -169,7 +172,7 @@ removed page link.
 | Page links, in order | Skills, Docs |
 | Sign in | `https://console.skillforgecloud.com/`, behind `CONSOLE_LIVE` |
 | Row | 64 px plus a 1 px bottom line (65 px measured); one row above 640 px, sticky at or below |
-| Exceptions to HEADER.md | none |
+| Exceptions to HEADER.md | each page link has an icon (Product Kit `site/v0.4.0`, the same on every family Site) |
 
 ## Gate flags
 
@@ -182,13 +185,10 @@ claim is absent from the output while its flag is off, so the site says only wha
 
 ## The hero's video
 
-The cover (`.cover` in `src/routes/+page.svelte`) is the film's own first frame (`static/video/pitch-voice-3.webp`), with
-the play button and the length drawn over it by the page. It lies over the waiting video, so it looks the same in every browser (Safari greys a waiting video
-and draws its own button on it). It works with CSS alone: clicks go through the cover to the video, `video:playing` hides
-it, and it stays away when the video is paused. With keyboard focus on the video the cover goes behind it, so the
-browser's own controls show. It is always behind the video in browsers without `:playing`, and in Chrome and Edge
-with a touch screen, where a tap on the picture plays nothing. The poster, `static/video/clear.svg`, is an empty picture
-on purpose: without a poster Chrome paints the waiting video dark grey.
+Product Kit's `PitchVideo` shows the cover, the film's own first frame (`VIDEO` in `src/lib/links.ts`), with the play sign and the length on it.
+A press anywhere on it opens `/video/player` in a frame, and the film plays at once, in every browser, with no JavaScript; nothing of the film loads
+before that. That page is `src/routes/video/player`, and its own block in `static/_headers` lets the Site frame it. It stays out of
+`sitemap.xml` and says `noindex`.
 
 Browsers and Cloudflare keep a video file for hours: give a changed video a new file name, and make its cover from
 its first frame again. Keep the old files: other sites play them from here (`pitch-voice.mp4`, `pitch-voice-2.mp4`). The voiceover is synthesized
@@ -208,17 +208,18 @@ pnpm guard   # site-check, then tests/guard.build.mjs, over build/
 
 `guard` runs two checks over `build/`.
 
-**site-check**, More Than Code's shared check for landing pages (`site-check/v0.2.0` of
+**site-check**, More Than Code's shared check for landing pages (`site-check/v0.3.1` of
 [product-kit](https://github.com/more-than-code/product-kit/tree/main/site-check), pinned in `package.json`), with this
-Site's settings in `site-check.config.mjs`. It fails on a script the settings do not list (only `search.js` on `/skills`), a page without
+Site's settings in `site-check.config.mjs`. It fails on a script the settings do not list (only `search.js` on `/skills` and `docs-nav.js` on `/docs`), a page without
 GoatCounter's script or a CSP that would stop it, an absolute address outside `urls` (the Site's hosts, the registry and
 the Site's own repo, the MCP server, the comparison's sources, the sister products' home pages, and each catalog
-skill's repository at its pinned commit), a link or `#section` that is not built, missing or wrong link-preview tags or picture, and a
-missing or wrong `robots.txt`, `sitemap.xml` (exactly the built pages), `llms.txt` or `404.html`. A new address or
+skill's repository at its pinned commit), a link or `#section` that is not built, missing or wrong link-preview tags or picture,
+a header, footer, way back or video that differs from `frame` in the settings (the 404 page too, when it has them), home page sections out of
+the table's order, and a missing or wrong `robots.txt`, `sitemap.xml` (exactly the built pages), `llms.txt` or `404.html`. A new address or
 script goes in the settings. A bug or a missing option goes to the Product Kit project in Defect Drainer, never a local patch.
 
 **`tests/guard.build.mjs`**, what is particular to this Site: `search.js` has the elements it fills and never parses markup; the search index lists every skill; a page for every skill and tag; `_headers` present, and `_redirects` with its two rules (the old `/search` and `/harness` addresses), with no link left to either; no
-robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); `llms.txt` lists every skill; Sign in (one, in the header), the request for access and Evaluate as live, with the hero's video, only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the home page's sections match the Home page sections table above; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the CSP allows only GoatCounter's script and count hosts beyond the Site; the agent prompt is the same on `/docs` and in `llms.txt`, every skill page's Use it box (under the summary) carries its Try it once prompt and Keep it in your repo commands and its `llms.txt` says the same and links the skill's files at the snapshot commit, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on `/docs` and `llms.txt` only with `CONSOLE_LIVE=1`. The docs page is linked from the header, and its line on usage shows only with `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
+robots meta; no inline styles (the CSP in `_headers` allows only `style-src 'self'`); `llms.txt` lists every skill; Sign in (one, in the header), the request for access and Evaluate as live, with the hero's video, only with `CONSOLE_LIVE=1`, Sign in pointing at the console; the header and footer are on every page; the docs side navigation lists every section; the hero has one primary action (Browse skills) and one secondary button (to the agent guide); the CSP allows only GoatCounter's script and count hosts beyond the Site; the agent prompt is the same on `/docs` and in `llms.txt`, every skill page's Use it box (under the summary) carries its Try it once prompt and Keep it in your repo commands and its `llms.txt` says the same and links the skill's files at the snapshot commit, and the MCP server URL (`MCP_URL` in `src/lib/links.ts`) appears on `/docs` and `llms.txt` only with `CONSOLE_LIVE=1`. The docs page's line on usage shows only with `CONSOLE_LIVE=1`. CI runs build and guard with the flag off and on.
 
 ## Deploy
 
@@ -269,5 +270,5 @@ and `X-Robots-Tag: noindex` on `pages.dev` hosts and a direct `/404`, so preview
 
 ## Third-party code
 
-- The header's source link is GitHub's mark (Octicons `mark-github`, MIT licence, Copyright (c) GitHub Inc.), inlined in `src/routes/+layout.svelte` beside the word "GitHub", with the accessible name "Skill Forge on GitHub" (landing-page `HEADER.md`, see Header record): in the row on wide screens, the last row of Menu on phones. `tests/guard.build.mjs` checks it on every page.
+- The header's GitHub mark (Octicons, MIT licence, Copyright (c) GitHub Inc.) and its link icons (Lucide, ISC licence) come with Product Kit's `site` package.
 - Explainer icons come from [Lucide](https://lucide.dev) (`@lucide/svelte`, pinned in `package.json`), under the ISC licence, Copyright (c) Lucide Icons and Contributors. They are drawn into the static pages at build time; no Lucide script reaches the browser.

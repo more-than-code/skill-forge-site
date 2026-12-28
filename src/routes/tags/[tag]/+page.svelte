@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { WayBack } from '@more-than-code/product-kit-site';
 	import Head from '$lib/Head.svelte';
 	import SkillList from '$lib/SkillList.svelte';
 
@@ -11,7 +12,7 @@
 	path="/tags/{data.tag}"
 />
 
-<p><a class="tap" href="/skills">All skills</a></p>
+<WayBack href="/skills" label="Skills" />
 <h1>Tagged <span class="chip tag">{data.tag}</span></h1>
 <p class="muted">{data.skills.length} {data.skills.length === 1 ? 'skill' : 'skills'}</p>
 

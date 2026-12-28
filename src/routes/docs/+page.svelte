@@ -1,5 +1,6 @@
 <script lang="ts">
 	// The basics only: install, set up with an agent, and links to the full documentation on GitHub.
+	import { DocsNav } from '@more-than-code/product-kit-site';
 	import Head from '$lib/Head.svelte';
 	import { findSkill } from '$lib/catalog';
 	import { ACCESS_URL, AGENT_PROMPT, INSTALL_COMMAND, MCP_URL, REPO_URL, keepCommands } from '$lib/links';
@@ -18,6 +19,15 @@
 		{ title: 'Design', line: 'The architecture, the decisions behind it and the roadmap.', url: doc('docs/DESIGN.md') },
 		{ title: 'Contribute', line: 'Propose a skill or a fix through a pull request.', url: doc('CONTRIBUTING.md') }
 	];
+	// The side navigation: every h2 below, in order. The guard compares them.
+	const sections = $derived([
+		{ id: 'install', label: 'Install' },
+		{ id: 'agents', label: 'Set up with your agent' },
+		...(data.consoleLive ? [{ id: 'test-a-skill', label: 'Test a skill' }] : []),
+		{ id: 'parts', label: 'How the parts fit' },
+		{ id: 'cloud-sessions', label: 'Claude cloud sessions' },
+		{ id: 'guides', label: 'Read more on GitHub' }
+	]);
 </script>
 
 <Head
@@ -26,6 +36,7 @@
 	path="/docs"
 />
 
+<DocsNav {sections} script="/docs-nav.js">
 <header class="page-head">
 	<h1>Docs</h1>
 	<p class="lead">The basics to get started. The full documentation is on GitHub, next to the code.</p>
@@ -166,6 +177,7 @@
 		{/each}
 	</ul>
 </section>
+</DocsNav>
 
 <style>
 	section {
@@ -197,7 +209,7 @@
 
 	.guides {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
 		gap: var(--space-4);
 	}
 
