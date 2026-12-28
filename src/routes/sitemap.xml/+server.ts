@@ -5,7 +5,7 @@ export const prerender = true;
 
 export function GET() {
 	const paths = [
-		'',
+		'/',
 		'/skills',
 		'/docs',
 		'/privacy',

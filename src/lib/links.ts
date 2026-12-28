@@ -6,8 +6,10 @@
  * so www and pages.dev copies never become canonical. */
 export const SITE_URL = 'https://skillforgecloud.com';
 
-/** The link-preview image every page names in og:image and twitter:image (static/og.png, 1200x630). */
-export const OG_IMAGE_URL = `${SITE_URL}/og.png`;
+/** The product's name: the header's brand and og:site_name. */
+export const SITE_NAME = 'Skill Forge Cloud';
+
+/** What the link-preview image shows (static/og.png, 1200x630). */
 export const OG_IMAGE_ALT = 'Skill Forge Cloud: keep the skills that help your coding agents';
 
 /** The console (a different host); its home page offers Sign in with GitHub. Shown only with CONSOLE_LIVE=1. */
@@ -22,9 +24,17 @@ export const REPO_URL = 'https://github.com/more-than-code/skill-forge';
 
 /** Sister products, linked from every page's footer. Each one links back to the others from its own site. */
 export const FAMILY = [
-	{ name: 'Defect Drainer', url: 'https://defectdrainer.com/', line: 'Bug fixes from coding agents, proven before you review.' },
-	{ name: 'Deploybot', url: 'https://deploybot.dev/', line: 'Let AI agents deploy to your own servers, without the keys.' }
+	{ name: 'Defect Drainer', href: 'https://defectdrainer.com/', line: 'Bug fixes from coding agents, proven before you review.' },
+	{ name: 'Deploybot', href: 'https://deploybot.dev/', line: 'Let AI agents deploy to your own servers, without the keys.' }
 ];
+
+/** The home page's film and its cover, the film's own first frame. A changed film gets a new file name: browsers
+ * and Cloudflare keep the old one for hours. */
+export const VIDEO = {
+	film: '/video/pitch-voice-3.mp4',
+	cover: '/video/pitch-voice-3.webp',
+	title: 'Is this skill worth it? Skill Forge Cloud in one minute'
+};
 
 /** A file or folder in the public registry at the snapshot's commit, so links match what the page shows. */
 export const sourceUrl = (commit: string, path: string) =>

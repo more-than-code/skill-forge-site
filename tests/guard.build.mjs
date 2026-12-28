@@ -17,6 +17,9 @@ const walk = (dir) =>
 assert.ok(existsSync(build), 'build/ is missing: run pnpm build first');
 const files = walk(build).map((f) => relative(build, f));
 const text = files.filter((f) => /\.(html|css|txt|xml|svg|js|json)$/.test(f) || f === '_headers');
+// Every page of the Site: all but the film's own page, which only the home page's frame shows.
+const PLAYER = 'video/player.html';
+const pages = files.filter((f) => f.endsWith('.html') && f !== PLAYER);
 const read = (f) => readFileSync(join(build, f), 'utf8');
 
 // The shared constants in src/lib/links.ts, read as text so the guard checks the built output against them.
@@ -41,25 +44,16 @@ test('the home page marks Evaluate as Coming, or shows it with a next step and t
 	assert.equal(/>Coming<\/span>/.test(evaluate), !live, 'Coming label only while the console is off');
 	assert.equal(evaluate.includes('href="/docs#test-a-skill"'), live, 'the next step');
 	assert.equal(read('docs.html').includes('id="test-a-skill"'), live, 'and its part of the docs');
-	const videos = home.match(/<video\b[\s\S]*?<\/video>/g) ?? [];
-	assert.equal(videos.length, live ? 1 : 0, 'one video, in the hero');
+	assert.equal(home.split('data-site-video').length - 1, live ? 1 : 0, 'one film');
 	if (!live) return;
+	const hero = home.match(/<section class="hero[^"]*">[\s\S]*?<\/section>/)?.[0] ?? '';
+	assert.match(hero, /data-site-video/, 'in the hero');
 	assert.match(read('_headers'), /; media-src 'self';/);
-	// It has sound, so it waits for a click.
-	assert.match(home, /<section class="hero[^"]*">(?:(?!<\/section>)[\s\S])*<video/);
-	assert.match(videos[0], /^<video[^>]*\bcontrols\b/);
-	assert.doesNotMatch(videos[0], /autoplay/);
-	assert.match(videos[0], /preload="metadata"/, 'with preload="none" Chrome ignores a click on the play button');
-	// What a visitor sees before any image has loaded.
-	assert.match(home, /<div class="cover[^"]*" aria-hidden="true">\s*<img src="\/video\/[^"]+\.webp"(?:(?!<video)[\s\S])*Watch the video, 1 minute/, 'the cover: a scene from the film, and its length');
-	const name = (pattern) => home.match(pattern)?.[1];
-	assert.equal(name(/\/video\/([^"]+)\.webp"/), name(/\/video\/([^"]+)\.mp4"/), 'the cover is from the film it covers');
-	// The cover lies over the waiting video, so it must let clicks through and go away once the video plays.
-	const css = files.filter((f) => f.endsWith('.css')).map(read).join('');
-	assert.ok(css.includes(`/video/${name(/\/video\/([^"]+)\.webp"/)}.webp`), 'the same picture lies behind the film');
-	assert.match(css, /\.cover[^{}]*\{[^}]*pointer-events:\s*none/, 'clicks reach the video');
-	assert.match(css, /:has\(video[^{}]*:playing\)[^{}]*\.cover[^{}]*\{[^}]*visibility:\s*hidden/, 'the cover goes away');
-	assert.match(videos[0], /poster="\/video\/clear\.svg"/, 'an empty poster, so the cover shows through');
+	// What a visitor sees before pressing play: a scene from the film itself, so nothing jumps when it starts.
+	const cover = hero.match(/<img src="\/video\/([^"]+)\.webp"/)?.[1];
+	assert.ok(cover, 'the cover');
+	assert.match(hero, /Watch the video<\/span>\s*<span class="length[^"]*">1:00</, 'what the button does, and the length');
+	assert.ok(read(PLAYER).includes(`src="/video/${cover}.mp4"`), 'the cover is from the film it covers');
 });
 
 test('the search index lists every skill', () => {
@@ -73,9 +67,7 @@ test('the search index lists every skill', () => {
 });
 
 test('no inline styles, so the CSP in _headers (style-src self) holds', () => {
-	for (const f of text.filter((f) => f.endsWith('.html'))) {
-		assert.doesNotMatch(read(f), /<style|\sstyle=/i, f);
-	}
+	for (const f of pages) assert.doesNotMatch(read(f), /<style|\sstyle=/i, f);
 	assert.match(read('_headers'), /Content-Security-Policy: default-src 'none'/);
 });
 
@@ -160,7 +152,7 @@ test('Pages files: headers, the two redirects and the name in llms.txt', () => {
 });
 
 test('no page has a robots meta (noindex comes from _headers on preview hosts only)', () => {
-	for (const f of text.filter((f) => f.endsWith('.html'))) assert.doesNotMatch(read(f), /name="robots"/, f);
+	for (const f of pages) assert.doesNotMatch(read(f), /name="robots"/, f);
 });
 
 test('Sign in appears only when the console is live', () => {
@@ -205,109 +197,30 @@ test('the agent guide: the prompt on the page names llms.txt, and the MCP URL ma
 	}
 });
 
-test('the docs page is linked from the header and holds what /harness explained, usage only once the console is live', () => {
+test('the docs page holds what /harness explained, usage only once the console is live', () => {
 	const docs = read('docs.html');
-	for (const f of ['index.html', 'skills.html']) assert.match(read(f), /<a href="\/docs"[^>]*>Docs<\/a>/, `header link: ${f}`);
 	assert.match(docs, /id="cloud-sessions"/, 'the section /harness redirects to');
 	assert.ok(read('llms.txt').includes(`${SITE_URL}/docs#cloud-sessions`), 'llms.txt');
 	assert.equal(/Record use, if you switch it on/.test(docs), process.env.CONSOLE_LIVE === '1');
 	for (const f of text.filter((f) => f.endsWith('.html'))) assert.doesNotMatch(read(f), /href="\/(harness|search)[?#"]/, `${f}: links to a page that is gone`);
 });
 
-test('every page links the privacy page, which says how visits are counted', () => {
-	for (const f of files.filter((f) => f.endsWith('.html'))) {
-		const footer = read(f).match(/<footer[^>]*>[\s\S]*<\/footer>/)?.[0] ?? '';
-		assert.match(footer, /href="\/privacy"[^>]*>Privacy<\/a>/, f);
-	}
+test('the privacy page says how visits are counted', () => {
 	const page = read('privacy.html').replace(/\s+/g, ' ');
 	assert.match(page, /GoatCounter keeps your IP address and browser details for a short time, less than a day/);
 	assert.equal(/<h2[^>]*>The console<\/h2>/.test(page), process.env.CONSOLE_LIVE === '1');
 	for (const own of ['privacy', 'terms']) assert.equal(page.includes(`href="https://console.skillforgecloud.com/${own}"`), process.env.CONSOLE_LIVE === '1', own);
 });
 
-test("every page's footer has the support address as a mail link", () => {
-	const email = links.match(/export const SUPPORT_EMAIL = '([^']+)'/)?.[1];
-	assert.ok(email, 'SUPPORT_EMAIL in src/lib/links.ts');
-	for (const f of files.filter((f) => f.endsWith('.html'))) {
-		const footer = read(f).match(/<footer[^>]*>[\s\S]*<\/footer>/)?.[0] ?? '';
-		assert.ok(footer.includes(`href="mailto:${email}">${email}</a>`), f);
-	}
+test('every page has the shared header and footer, the 404 page too (site-check compares what they hold)', () => {
+	assert.ok(pages.includes('404.html'));
+	for (const f of pages) for (const part of ['data-site-header', 'data-site-footer']) assert.equal(read(f).split(`${part}=`).length - 1, 1, `${f}: ${part}`);
 });
 
-test('home page sections follow the ranking table in README.md', () => {
-	const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-	const table = readme.split('## Home page sections')[1].split('\n## ')[0];
-	const rows = [...table.matchAll(/^\| `([a-z-]+)` \|.*\| (.+) \|$/gm)].map(([, id, weight]) => ({ id, weight }));
-	assert.ok(rows.length > 0, 'README.md has no Home page sections table');
-	const live = process.env.CONSOLE_LIVE === '1';
-	const expected = rows.filter((r) => live || !r.weight.includes('CONSOLE_LIVE')).map((r) => r.id);
-	const actual = [...read('index.html').split('</main>')[0].matchAll(/<section\b[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
-	assert.deepEqual(actual, expected);
-});
-
-test("every page's header links to GitHub with the GitHub mark and the word GitHub, in the row and in the phone menu", () => {
-	const pages = files.filter((f) => f.endsWith('.html'));
-	const link = (cls) =>
-		new RegExp(
-			`<a class="${cls}[^"]*" href="https://github\\.com/more-than-code/skill-forge" aria-label="Skill Forge on GitHub"><svg[^>]*aria-hidden="true"[\\s\\S]*?</svg>(<!---->)? (<span[^>]*>)?GitHub(</span>)?</a>`
-		);
-	for (const f of pages) {
-		const header = read(f).match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
-		const menu = header.match(/<details class="menu[\s\S]*?<\/details>/)?.[0] ?? '';
-		assert.match(header.replace(menu, ''), link('github wide-only'), `${f}: row link`);
-		assert.match(menu, link('github'), `${f}: menu link`);
-		assert.doesNotMatch(header, />GitHub<\/a>/, `${f}: no GitHub link without its mark`);
-	}
-});
-
-test("every page's header matches the header record in README.md (landing-page HEADER.md)", () => {
-	const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-	const table = readme.split('## Header record')[1].split('\n## ')[0];
-	const field = (name) => table.match(new RegExp(`^\\| ${name} \\| (.+) \\|$`, 'm'))?.[1];
-	const brand = field('Product name \\(brand\\)');
-	const part = field('Open-source part \\(GitHub label\\)');
-	const repo = field('Main product repo')?.replace(/`/g, '');
-	const pageLinks = field('Page links, in order')?.split(', ');
-	const signIn = field('Sign in')?.match(/`([^`]+)`/)?.[1];
-	assert.ok(brand && part && repo && pageLinks?.length && signIn, 'README.md has a complete Header record');
-	const live = process.env.CONSOLE_LIVE === '1';
-	const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-	const pages = files.filter((f) => f.endsWith('.html'));
-	assert.ok(pages.includes('404.html'), '404 page checked too');
-	for (const f of pages) {
-		const header = read(f).match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
-		const menu = header.match(/<details class="menu[\s\S]*?<\/details>/)?.[0] ?? '';
-		const row = header.replace(menu, '');
-		assert.ok(menu, `${f}: Menu`);
-
-		const brandLink = row.match(/<a class="brand[^"]*"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
-		assert.match(brandLink, new RegExp(`href="/" aria-label="${esc(brand)}"`), `${f}: brand link to / named ${brand}`);
-		assert.match(brandLink, new RegExp(`>${esc(brand)}<`), `${f}: brand text`);
-
-		// Entries in order: brand, page links, GitHub, Sign in (when gated on), Menu.
-		const entries = (html) =>
-			[...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>|<details class="menu/g)].map(([m, attrs, body]) => {
-				if (m.startsWith('<details')) return 'Menu';
-				const cls = attrs.match(/class="([^"]*)"/)?.[1] ?? '';
-				const href = attrs.match(/href="([^"]*)"/)?.[1];
-				if (cls.startsWith('brand')) return 'brand';
-				if (cls.startsWith('github')) return `GitHub ${href}`;
-				if (/\bbutton\b/.test(cls)) return `button ${body.trim()} ${href}`;
-				return body.replace(/<[^>]+>/g, '').trim();
-			});
-		const github = `GitHub ${repo}`;
-		assert.deepEqual(
-			entries(header.replace(menu, '<details class="menu')),
-			['brand', ...pageLinks, github, ...(live ? [`button Sign in ${signIn}`] : []), 'Menu'],
-			`${f}: header entries in order`
-		);
-		assert.deepEqual(entries(menu), ['Menu', ...pageLinks, github], `${f}: Menu lists the page links, then GitHub`);
-		assert.equal((header.match(/class="[^"]*\bbutton\b/g) ?? []).length, live ? 1 : 0, `${f}: Sign in is the only button`);
-		for (const a of header.match(/<a class="github[^"]*"[^>]*>[\s\S]*?<\/a>/g) ?? []) {
-			assert.match(a, new RegExp(`aria-label="${esc(part)} on GitHub"`), `${f}: GitHub accessible name`);
-			assert.match(a, /<svg[^>]*aria-hidden="true"/, `${f}: GitHub mark`);
-			assert.match(a, /GitHub(<\/span>)?<\/a>$/, `${f}: the word GitHub`);
-		}
-	}
+test('the docs side navigation lists every section of the page, in order', () => {
+	const docs = read('docs.html').split('</main>')[0];
+	const side = docs.match(/<div class="side[^"]*">[\s\S]*?<\/nav>/)?.[0] ?? '';
+	const listed = [...side.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+	assert.deepEqual(listed, [...docs.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]));
+	assert.ok(listed.length > 0 && listed.length === docs.split('<h2').length - 1, 'every section has an id');
 });

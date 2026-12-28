@@ -14,12 +14,14 @@ These apply only to work in `more-than-code/skill-forge-site`, the public landin
   `path-gates` action (pinned by SHA) as the first step of the CI job `full` (on the release PR, against `main`). Agent files (`AGENTS.md`,
   `CLAUDE.md`, `.claude/`, `skill-forge.json` and its lock, `design/`) skip every step; `README.md` skips `check` and `test`
   (the guard reads it); everything else runs every step. A tracked file in no group fails the job's coverage step: add it to a group.
-- The Site is static: no client JavaScript on any page except `/skills` (`static/search.js`) and GoatCounter's
+- The Site is static: no client JavaScript on any page except `/skills` (`static/search.js`), `/docs` (Product Kit's `docs-nav.js`) and GoatCounter's
   `count.v5.js` (visit counting, every page, put there by `site-check count`; its hosts only in the CSP), no inline styles.
 - English only. No CJK text on any page; the guard fails the build if one reaches the output.
-- Built pages are checked by `site-check` from the shared kit `more-than-code/product-kit` (release `site-check/v0.2.0`, pinned in
+- Built pages are checked by `site-check` from the shared kit `more-than-code/product-kit` (release `site-check/v0.3.1`, pinned in
   `package.json`; settings in `site-check.config.mjs`). It is frozen here: a bug or missing option is filed in the **Product Kit**
   Defect Drainer project. `tests/guard.build.mjs` holds only what is particular to this Site.
+- The header, footer, way back, head tags, docs side navigation, video player and Updated date are the kit's `site` package (`site/v0.4.0`), frozen
+  here in the same way: never a local copy or patch. `frame` in `site-check.config.mjs` checks them. Every docs page stands inside its `DocsNav`.
 - Design tokens: edit `src/lib/tokens/tokens.json`, then regenerate `tokens.css` and run the token check (README).
   Never edit `tokens.css` by hand.
 - `src/lib/catalog.json` and `static/showcase/` come from `pnpm catalog <skill-forge checkout>`: refresh them

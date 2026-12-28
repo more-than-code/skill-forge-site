@@ -14,6 +14,26 @@ body {
 	font-size: var(--fs-md);
 	line-height: var(--lh-body);
 	font-weight: var(--fw-regular);
+
+	/* The look of Product Kit's header, footer, docs navigation and video (product-kit README, "Landing page frame"). */
+	--site-bg: var(--surface);
+	--site-fg: var(--ink);
+	--site-muted: var(--ink-2);
+	--site-border: var(--line);
+	--site-primary: var(--accent);
+	--site-on-primary: var(--on-fill);
+	--site-accent: var(--accent-ink);
+	--site-radius: var(--r-md);
+	--site-width: 64rem;
+	--site-pad: var(--space-4);
+	--site-footer-bg: var(--bg);
+	--site-button-weight: var(--fw-bold);
+	--site-menu-weight: var(--fw-bold);
+	--site-menu-border: 1px solid var(--line-strong);
+	--site-video-radius: var(--r-lg);
+	/* The play sign, in the free strip above the title in the cover. */
+	--site-play-place: start center;
+	--site-play-margin: 0.9% 0 0;
 }
 
 h1,
@@ -104,6 +124,16 @@ pre {
 
 .button.primary:hover {
 	text-decoration: underline;
+}
+
+/* Product Kit's header has a button and a panel of its own, which only share these class names. */
+[data-site-sign-in] {
+	border: 0;
+}
+
+[data-site-header] .panel {
+	border-radius: 0;
+	box-shadow: none;
 }
 
 /* Tags are small and quiet: radius sm, never a pill (quiet-ui-style-guide section 2). */
@@ -377,6 +407,11 @@ table.compare {
    Every stand-alone link gets a 44 px tap target: a row's title, a chip, a "back" or file link.
    Mark one with .tap; chips that are links are covered here too. Links inside a sentence stay as they are. */
 @media (max-width: 640px) {
+	body {
+		--site-play-place: end center;
+		--site-play-margin: 0 0 3%;
+	}
+
 	/* The sticky header row is 64 px: keep anchor targets clear of it. */
 	html {
 		scroll-padding-top: calc(64px + var(--space-2)); /* off-scale: the header row's height */
