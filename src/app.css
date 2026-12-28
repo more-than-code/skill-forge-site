@@ -126,9 +126,14 @@ pre {
 	text-decoration: underline;
 }
 
-/* The header's Sign in is Product Kit's own button; it only shares the class name. */
+/* Product Kit's header has a button and a panel of its own, which only share these class names. */
 [data-site-sign-in] {
 	border: 0;
+}
+
+[data-site-header] .panel {
+	border-radius: 0;
+	box-shadow: none;
 }
 
 /* Tags are small and quiet: radius sm, never a pill (quiet-ui-style-guide section 2). */
