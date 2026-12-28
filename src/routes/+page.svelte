@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Head from '$lib/Head.svelte';
 	import { catalog } from '$lib/catalog';
-	import { ACCESS_URL, SITE_REPO_URL } from '$lib/links';
+	import { ACCESS_URL, SITE_REPO_URL, SUPPORT_EMAIL } from '$lib/links';
 	import WhereDiagram from '$lib/home/WhereDiagram.svelte';
 
 	let { data } = $props();
@@ -145,7 +145,8 @@
 			fit a task, which ones your Claude Projects use, or to set up a test. It changes something only if you allow it.
 		</p>
 		<p>
-			This part is by invitation for now. <a class="tap" href={ACCESS_URL}>Ask for access on GitHub</a>
+			This part is by invitation only for now. To ask for an invitation, email
+			<a href={ACCESS_URL}>{SUPPORT_EMAIL}</a> with your GitHub username.
 		</p>
 		<WhereDiagram />
 	{:else}

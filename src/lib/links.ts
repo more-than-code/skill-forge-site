@@ -71,6 +71,6 @@ export const rawUrl = (commit: string, path: string) =>
  * CONSOLE_LIVE=1, like the console. The guard checks the docs page and llms.txt both carry this URL. */
 export const MCP_URL = 'https://mcp.skillforgecloud.com/mcp';
 
-/** Where a visitor asks to be let in: the console accepts only invited GitHub accounts for now
- * (SKFCLOUD_ALLOWED_GITHUB_LOGINS in skill-forge-cloud). Remove it, and the lines that say so, once sign-in is open. */
-export const ACCESS_URL = `${REPO_URL}/issues/new?title=Access+to+Skill+Forge+Cloud`;
+/** Where a visitor asks to be let in: a mail to the support address, as on the console's sign-in page. New accounts are
+ * by invitation for now. Remove it, and the lines that say so, once sign-up is open. */
+export const ACCESS_URL = `mailto:${SUPPORT_EMAIL}?subject=Invitation%20to%20Skill%20Forge%20Cloud`;
