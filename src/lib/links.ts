@@ -81,6 +81,6 @@ export const rawUrl = (commit: string, path: string) =>
  * CONSOLE_LIVE=1, like the console. The guard checks the docs page and llms.txt both carry this URL. */
 export const MCP_URL = 'https://mcp.skillforgecloud.com/mcp';
 
-/** Where a visitor asks to be let in: a mail to the support address, as on the console's sign-in page. New accounts are
+/** Where a visitor asks to be let in: the console's sign-in page with its request form open. New accounts are
  * by invitation for now. Remove it, and the lines that say so, once sign-up is open. */
-export const ACCESS_URL = `mailto:${SUPPORT_EMAIL}?subject=Invitation%20to%20Skill%20Forge%20Cloud`;
+export const ACCESS_URL = `${SIGN_IN_URL}?request=invitation`;
