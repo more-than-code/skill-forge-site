@@ -181,7 +181,7 @@ claim is absent from the output while its flag is off, so the site says only wha
 
 | Flag | Turns on | Set to 1 when |
 |---|---|---|
-| `CONSOLE_LIVE` | Sign in (header), the diagram and the request for access in "Use it from your coding agent", Evaluate as live (no Coming label), its row in the comparison and its part of `/docs`, the hero's video (`static/video/`), and the MCP connect card and its `llms.txt` section | the console accepts sign-ins. While it accepts only invited GitHub accounts, the home page, `/docs` and `llms.txt` say "by invitation" and give the support address (`ACCESS_URL` in `src/lib/links.ts`) |
+| `CONSOLE_LIVE` | Sign in (header), the diagram and the request for access in "Use it from your coding agent", Evaluate as live (no Coming label), its row in the comparison and its part of `/docs`, the hero's video (`static/video/`), and the MCP connect card and its `llms.txt` section | the console accepts sign-ins. While it accepts only invited GitHub accounts, the home page, `/docs` and `llms.txt` say "by invitation" and link the console's request form (`ACCESS_URL` in `src/lib/links.ts`) |
 
 ## The hero's video
 

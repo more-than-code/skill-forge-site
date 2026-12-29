@@ -1,6 +1,6 @@
 import { catalog, findSkill } from '$lib/catalog';
 import { CONSOLE_LIVE } from '$lib/flags.js';
-import { AGENT_PROMPT, INSTALL_COMMAND, MCP_URL, REPO_URL, SIGN_IN_URL, SITE_URL, SUPPORT_EMAIL, skillGuideUrl } from '$lib/links';
+import { ACCESS_URL, AGENT_PROMPT, INSTALL_COMMAND, MCP_URL, REPO_URL, SIGN_IN_URL, SITE_URL, skillGuideUrl } from '$lib/links';
 
 export const prerender = true;
 
@@ -25,8 +25,9 @@ which one passes, what it cost and how long it took. Usage and comparisons read 
 today (how to: ${SITE_URL}/docs#test-a-skill). Its MCP server lets an agent read that, find the
 skills that fit a task, and do what the person could do in the console.
 
-Access is by invitation for now: only invited GitHub accounts can sign in. To ask for an
-invitation, the person emails ${SUPPORT_EMAIL} with their GitHub username.
+Access is by invitation for now: only invited GitHub accounts can sign in. To request an invitation,
+the person fills in the form at ${ACCESS_URL}
+with their GitHub username and email address.
 
 - Server URL: ${MCP_URL}
 - Transport: Streamable HTTP.
